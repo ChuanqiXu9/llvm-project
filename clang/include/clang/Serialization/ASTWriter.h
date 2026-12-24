@@ -23,6 +23,7 @@
 #include "clang/Sema/SemaConsumer.h"
 #include "clang/Serialization/ASTBitCodes.h"
 #include "clang/Serialization/ASTDeserializationListener.h"
+#include "clang/Serialization/DeclImpact.h"
 #include "clang/Serialization/PCHContainerOperations.h"
 #include "clang/Serialization/SourceLocationEncoding.h"
 #include "llvm/ADT/ArrayRef.h"
@@ -51,6 +52,9 @@ class ASTReader;
 class Attr;
 class CodeGenOptions;
 class CXXRecordDecl;
+class ConceptDecl;
+struct DeclInfoConstraintCache;
+class Expr;
 class FileEntry;
 class FPOptionsOverride;
 class FunctionDecl;
@@ -66,6 +70,7 @@ class ModuleFileExtension;
 class ModuleFileExtensionWriter;
 class NamedDecl;
 class ObjCInterfaceDecl;
+class ODRHash;
 class PreprocessingRecord;
 class Preprocessor;
 class RecordDecl;
@@ -168,6 +173,9 @@ private:
   /// serialization, rather than just queueing updates.
   bool WritingAST = false;
 
+  // Byte range in Buffer of the snapshot's compact reference requirements.
+  std::pair<uint64_t, uint64_t> SerializedDeclRequirementsRange = {};
+
   /// Indicates that we are done serializing the collection of decls
   /// and types to emit.
   bool DoneWritingDeclsAndTypes = false;
@@ -246,9 +254,106 @@ private:
   /// the same module as the main decl during deserialization.
   llvm::DenseMap<LocalDeclID, SmallVector<LocalDeclID, 4>> RelatedDeclsMap;
 
+  // === DeclInfo related members ===
+
+  /// Total number of DeclInfos allocated.
+  unsigned TotalDeclInfos = 0;
+
+  /// DeclInfos to emit.
+  SmallVector<serialization::DeclInfo, 16> DeclInfosToEmit;
+
+  /// Cache mapping from external declarations to their DeclInfoIDs.
+  llvm::DenseMap<const Decl *, DeclInfoID> ExternalDeclToDeclInfoID;
+
+  /// DeclInfo lookup map for the current module's local declarations.
+  /// Maps DeclInfoHash to LocalDeclID.
+  llvm::DenseMap<uint64_t, LocalDeclID> DeclInfoLookupMap;
+
+  /// Cache for computed Decl hashes, used by DeclInfoHashVisitor.
+  llvm::DenseMap<const Decl *, uint64_t> DeclHashCache;
+
+  // Writer-local storage, kept opaque to avoid exposing profiling machinery
+  // through this header. Shared ownership permits an incomplete pointee here;
+  // ASTWriter itself is not copyable.
+  std::shared_ptr<DeclInfoConstraintCache> ConstraintProfiles;
+
+  /// Bit position of DECL_INFO_PLACEHOLDERS record (for backpatching).
+  /// The blob contains two uint64_t values.
+  uint64_t DeclInfoPlaceholdersBitNo = 0;
+
+  /// Bit position of DECL_INFOS record (for backpatching the placeholder).
+  uint64_t DeclInfosRecordBitNo = 0;
+
+  /// Abbreviation ID for DECL_INFOS record (defined at AST_BLOCK entry).
+  unsigned DeclInfosAbbrevID = 0;
+
+  /// Abbreviation ID for DECLINFO_LOOKUP_TABLE record (defined at AST_BLOCK
+  /// entry).
+  unsigned DeclInfoLookupTableAbbrevID = 0;
+
+  /// Abbreviation ID for DECL_HASHES record (defined at AST_BLOCK entry).
+  unsigned DeclHashesAbbrevID = 0;
+
+  /// Bit position of DECLINFO_LOOKUP_TABLE record (for backpatching the
+  /// placeholder).
+  uint64_t DeclInfoLookupRecordBitNo = 0;
+
+  /// Bit positions of DECL_IMPACT_TABLE and MACRO_IMPACT_TABLE records (for
+  /// O(1) jumping in rebuild-query mode).
+  uint64_t DeclImpactTableRecordBitNo = 0;
+  uint64_t MacroImpactTableRecordBitNo = 0;
+
   /// Offset of each declaration in the bitstream, indexed by
   /// the declaration's ID.
   std::vector<serialization::DeclOffset> DeclOffsets;
+
+  /// Hash of each local declaration, indexed by local declaration index.
+  std::vector<uint64_t> DeclHashes;
+
+  /// Per-module declaration impact table keyed by DeclIdentity.
+  llvm::DenseMap<uint64_t, uint64_t> DeclImpactMap;
+
+  /// Constraints can connect template selection, lookup, record observations
+  /// and function bodies. Keep the observation kinds distinct, but compute
+  /// their strongly connected components in a single traversal.
+  enum class ImpactKind : unsigned {
+    Declaration, Reference, Lookup, Subobject, Property, ABI, Legacy
+  };
+  using ImpactKey = std::pair<const Decl *, ImpactKind>;
+  struct PendingImpact {
+    ImpactKey Key;
+    unsigned LowLink;
+    uint64_t Local;
+  };
+  llvm::DenseMap<ImpactKey, uint64_t> ImpactCache;
+  llvm::DenseMap<ImpactKey, unsigned> PendingIndices;
+  SmallVector<PendingImpact, 8> ImpactStack;
+  unsigned CurrentImpact = 0;
+
+  uint64_t getOrComputeImpact(ImpactKey Key,
+                              llvm::function_ref<uint64_t()> Compute);
+  uint64_t computeClassObservationImpact(const RecordDecl *Record,
+                                         llvm::StringRef Kind);
+
+  /// Cache for canonical semantic type hashes (keyed by canonical QualType
+  /// opaque pointer).
+  llvm::DenseMap<const void *, uint64_t> SemanticTypeHashCache;
+
+public:
+  llvm::DenseMap<const void *, uint64_t> &getSemanticTypeHashCache() {
+    return SemanticTypeHashCache;
+  }
+
+private:
+
+  /// Per-module macro impact table keyed by macro name.
+  llvm::StringMap<uint64_t> MacroImpactMap;
+
+  /// Abbreviation ID for DECL_IMPACT_TABLE record.
+  unsigned DeclImpactTableAbbrevID = 0;
+
+  /// Abbreviation ID for MACRO_IMPACT_TABLE record.
+  unsigned MacroImpactTableAbbrevID = 0;
 
   /// The offset of the DECLTYPES_BLOCK. The offsets in DeclOffsets
   /// are relative to this value.
@@ -433,6 +538,7 @@ private:
   /// Mapping from declarations that came from a chained PCH to the
   /// record containing modifications to them.
   DeclUpdateMap DeclUpdates;
+  bool HasLookupInfluenceUpdates = false;
 
   /// DeclUpdates added during parsing the module unit. We split
   /// these from DeclUpdates since we want to add these updates on need.
@@ -628,6 +734,14 @@ private:
   void WriteIdentifierTable(Preprocessor &PP, IdentifierResolver *IdResolver,
                             bool IsModule);
   void WriteDeclAndTypes(ASTContext &Context);
+
+  // DeclInfo placeholder methods - unified entry points
+  void WriteDeclInfoPlaceholders();
+  void BackpatchDeclInfoPlaceholders();
+
+  void WriteDeclInfos();
+  void WriteDeclInfoLookupTable();
+  void WriteDeclHashes();
   void PrepareWritingSpecialDecls(Sema &SemaRef);
   void WriteSpecialDeclRecords(Sema &SemaRef);
   void WriteSpecializationsUpdates(bool IsPartial);
@@ -839,6 +953,61 @@ public:
   /// Determine the local declaration ID of an already-emitted
   /// declaration.
   LocalDeclID getDeclID(const Decl *D);
+
+  /// Get or create a DeclInfoID for an external declaration.
+  /// This is used when referencing declarations from other modules.
+  DeclInfoID GetDeclInfoID(const Decl *D);
+
+  /// Add a local declaration to the DeclInfo lookup map.
+  void addToDeclInfoLookupMap(const Decl *D, LocalDeclID ID);
+
+  /// Get the hash used by DeclInfo, reusing hashes stored in imported modules
+  /// whenever possible.
+  uint64_t getDeclHashForDeclInfo(const Decl *D);
+
+  /// Append a constraint's exact ODR profile, preserving incoming hasher state,
+  /// and return its referenced concepts without traversing their definitions.
+  ArrayRef<const ConceptDecl *>
+  profileDeclInfoConstraint(const Expr *E, llvm::FoldingSetNodeID &ID,
+                            ODRHash &Hasher);
+
+  /// Append a cached concept qualification when its namespace-only context
+  /// can be profiled independently of the caller's ODR hasher.
+  bool appendDeclInfoConceptContext(const ConceptDecl *D,
+                                    llvm::FoldingSetNodeID &ID);
+
+  std::pair<uint64_t, uint64_t> getSerializedDeclRequirementsRange() const {
+    return SerializedDeclRequirementsRange;
+  }
+  void WriteSerializedDeclRequirements();
+
+  /// Get the impact hash for a declaration.
+  uint64_t getDeclImpactHash(const Decl *D);
+  uint64_t getTemplateSelectionCandidateImpact(const Decl *D);
+  uint64_t getSubobjectDeclImpactHash(const RecordDecl *D);
+  uint64_t getClassObservationImpactHash(const RecordDecl *D,
+                                         llvm::StringRef Kind);
+  /// Hash a function/variable and its transitive references, caching SCCs.
+  uint64_t getReferencedDeclImpactHash(const Decl *D);
+  uint64_t getFunctionLookupImpactHash(const FunctionDecl *D, bool ForBody);
+  uint64_t getDefaultArgumentImpactHash(const ParmVarDecl *D);
+
+  /// Get the impact hash for a macro.
+  uint64_t getMacroImpactHash(const IdentifierInfo *II, MacroInfo *MI);
+
+  /// Write the per-module declaration impact table.
+  void WriteDeclImpactTable();
+
+  /// Write the per-module macro impact table.
+  void WriteMacroImpactTable();
+
+  /// Whether to use DeclInfoID for external declarations.
+  /// This is true only for C++20 named modules, false for PCH and other
+  /// module kinds (e.g., header units, Clang modules).
+  /// When enabled, DeclInfoIDs are only emitted for declarations that belong
+  /// to other C++20 named modules; declarations from header units, Clang
+  /// modules, or PCH fall back to the traditional GlobalDeclID path.
+  bool shouldUseDeclInfoID() const { return isWritingStdCXXNamedModules(); }
 
   /// Whether or not the declaration got emitted. If not, it wouldn't be
   /// emitted.

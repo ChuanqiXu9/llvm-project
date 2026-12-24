@@ -2774,6 +2774,12 @@ ConstantEmitter::tryEmitPrivate(const APValue &Value, QualType DestType,
                              Filler);
   }
   case APValue::MemberPointer:
+    if (const auto *Member = Value.getMemberPointerDecl()) {
+      CGM.recordReferencedRecordDecl(
+          dyn_cast<RecordDecl>(Member->getDeclContext()));
+      for (const auto *RD : Value.getMemberPointerPath())
+        CGM.recordReferencedRecordDecl(RD);
+    }
     return CGM.getCXXABI().EmitMemberPointer(Value, DestType);
   case APValue::Reflection:
     llvm_unreachable("std::meta::info is consteval-only type");
@@ -2805,6 +2811,8 @@ CodeGenModule::getMemberPointerConstant(const UnaryOperator *uo) {
   // Member pointer constants always have a very particular form.
   const MemberPointerType *type = cast<MemberPointerType>(uo->getType());
   const ValueDecl *decl = cast<DeclRefExpr>(uo->getSubExpr())->getDecl();
+  // Data offsets and virtual member-function slots are ABI observations.
+  recordReferencedRecordDecl(dyn_cast<RecordDecl>(decl->getDeclContext()));
 
   // A member function pointer.
   if (const CXXMethodDecl *method = dyn_cast<CXXMethodDecl>(decl))

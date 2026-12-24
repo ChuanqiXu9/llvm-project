@@ -30,6 +30,7 @@
 
 namespace llvm {
 
+class SMDiagnostic;
 class Triple;
 
 namespace opt {
@@ -483,10 +484,13 @@ IntrusiveRefCntPtr<llvm::vfs::FileSystem> createVFSFromCompilerInvocation(
     const CompilerInvocation &CI, DiagnosticsEngine &Diags,
     IntrusiveRefCntPtr<llvm::vfs::FileSystem> BaseFS);
 
-IntrusiveRefCntPtr<llvm::vfs::FileSystem>
-createVFSFromOverlayFiles(ArrayRef<std::string> VFSOverlayFiles,
-                          DiagnosticsEngine &Diags,
-                          IntrusiveRefCntPtr<llvm::vfs::FileSystem> BaseFS);
+/// Apply overlays in order, optionally overriding YAML diagnostic handling.
+/// A null DiagHandler preserves the default YAML diagnostics to stderr.
+IntrusiveRefCntPtr<llvm::vfs::FileSystem> createVFSFromOverlayFiles(
+    ArrayRef<std::string> VFSOverlayFiles, DiagnosticsEngine &Diags,
+    IntrusiveRefCntPtr<llvm::vfs::FileSystem> BaseFS,
+    void (*DiagHandler)(const llvm::SMDiagnostic &, void *) = nullptr,
+    void *DiagContext = nullptr);
 
 } // namespace clang
 

@@ -19,6 +19,7 @@
 #include "clang/Basic/LangOptions.h"
 #include "clang/Basic/SourceLocation.h"
 #include "clang/Basic/TargetInfo.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/CodeCompletionHandler.h"
 #include "clang/Lex/DirectoryLookup.h"
 #include "clang/Lex/ExternalPreprocessorSource.h"
@@ -26,6 +27,7 @@
 #include "clang/Lex/LexDiagnostic.h"
 #include "clang/Lex/LiteralSupport.h"
 #include "clang/Lex/MacroArgs.h"
+#include "clang/Lex/MacroImpact.h"
 #include "clang/Lex/MacroInfo.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Lex/PreprocessorLexer.h"
@@ -36,8 +38,10 @@
 #include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/FoldingSet.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/ADT/StringSet.h"
 #include "llvm/ADT/StringSwitch.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/Format.h"
@@ -56,6 +60,183 @@
 #include <utility>
 
 using namespace clang;
+
+// Keep the macro collector implementation in Lex: preprocessing must not
+// introduce a link dependency on Frontend merely to record observations.
+bool TUSnapshotCollector::beginMacroObservation(const IdentifierInfo *II,
+                                                MacroDependencyKind Kind,
+                                                const MacroInfo *MI,
+                                                const void *LocalDirective) {
+  auto Key = std::make_pair(II, unsigned(Kind));
+  MacroObservation Now{MacroEpoch, MI, LocalDirective};
+  auto [It, Inserted] = LastMacroObservations.try_emplace(Key, Now);
+  if (!Inserted && It->second.Epoch == Now.Epoch && It->second.Info == MI &&
+      It->second.LocalDirective == LocalDirective)
+    return false;
+  It->second = Now;
+  return true;
+}
+
+unsigned TUSnapshotCollector::internMacroScope(TUSnapshot::MacroScope Scope) {
+  std::string Key;
+  llvm::raw_string_ostream OS(Key);
+  OS << Scope.ModuleCount;
+  for (unsigned ID : Scope.Excluded)
+    OS << ':' << ID;
+  auto [It, Inserted] =
+      MacroScopeIndices.try_emplace(Key, Snapshot.MacroScopes.size());
+  if (Inserted)
+    Snapshot.MacroScopes.push_back(std::move(Scope));
+  return It->second;
+}
+
+unsigned TUSnapshotCollector::getFullMacroScope() {
+  if (CurrentFullMacroScopeEpoch != MacroEpoch) {
+    TUSnapshot::MacroScope Scope;
+    Scope.ModuleCount = Snapshot.MacroModules.size();
+    CurrentFullMacroScope = internMacroScope(std::move(Scope));
+    CurrentFullMacroScopeEpoch = MacroEpoch;
+  }
+  return CurrentFullMacroScope;
+}
+
+unsigned TUSnapshotCollector::getMacroScope(const llvm::StringSet<> &Excluded,
+                                            unsigned LocalOverridePrefix) {
+  TUSnapshot::MacroScope Scope;
+  Scope.ModuleCount = Snapshot.MacroModules.size();
+  for (unsigned ID = 0; ID < LocalOverridePrefix && ID < Scope.ModuleCount;
+       ++ID)
+    Scope.Excluded.push_back(ID);
+  for (const auto &Entry : Excluded)
+    if (auto It = MacroModuleNames.find(Entry.first());
+        It != MacroModuleNames.end())
+      Scope.Excluded.push_back(It->second);
+  llvm::sort(Scope.Excluded);
+  Scope.Excluded.erase(std::unique(Scope.Excluded.begin(), Scope.Excluded.end()),
+                       Scope.Excluded.end());
+  return internMacroScope(std::move(Scope));
+}
+
+void TUSnapshotCollector::recordMacroAbsence(const IdentifierInfo *II,
+                                             MacroDependencyKind Kind,
+                                             unsigned Scope) {
+  const auto &Observed = Snapshot.MacroScopes[Scope];
+  if (Observed.ModuleCount == Observed.Excluded.size())
+    return;
+  auto [It, Inserted] =
+      MacroAbsenceIndices.try_emplace(II, Snapshot.MacroAbsences.size());
+  if (Inserted) {
+    // Every absent observation tests definedness, regardless of how the name
+    // was encountered. Keep the legacy kind field canonical for old readers.
+    Snapshot.MacroAbsences.push_back(
+        {II->getName().str(), Scope, MacroDependencyKind::Definition});
+    return;
+  }
+  auto &Dep = Snapshot.MacroAbsences[It->second];
+  if (Dep.Scope == Scope)
+    return;
+  auto Pair =
+      std::make_pair(std::min(Dep.Scope, Scope), std::max(Dep.Scope, Scope));
+  auto [Union, NewUnion] = MacroScopeUnions.try_emplace(Pair);
+  if (NewUnion) {
+    const auto *A = &Snapshot.MacroScopes[Pair.first];
+    const auto *B = &Snapshot.MacroScopes[Pair.second];
+    if (A->ModuleCount > B->ModuleCount)
+      std::swap(A, B);
+    TUSnapshot::MacroScope Combined;
+    Combined.ModuleCount = B->ModuleCount;
+    // Only exclusions in the larger prefix can survive the union.
+    for (unsigned ID : B->Excluded)
+      if (!A->contains(ID))
+        Combined.Excluded.push_back(ID);
+    Union->second = internMacroScope(std::move(Combined));
+  }
+  Dep.Scope = Union->second;
+}
+
+void Preprocessor::recordTUSnapshotMacroDependency(const IdentifierInfo *II,
+                                                   const MacroDefinition &MD,
+                                                   MacroDependencyKind Kind) {
+  TUSnapshotCollector *Collector = getTUSnapshotCollector();
+  if (!Collector || !Collector->hasMacroModules() || !II)
+    return;
+
+  if (!Collector->beginMacroObservation(II, Kind, MD.getMacroInfo(),
+                                        getLocalMacroDirectiveHistory(II)))
+    return;
+  bool IsBuiltin = MD.getMacroInfo() && MD.getMacroInfo()->isBuiltinMacro();
+  unsigned LocalOverridePrefix =
+      IsBuiltin ? 0 : Collector->getLocalMacroOverrideCount(II);
+  if (MD.getModuleMacros().empty()) {
+    unsigned NumMacroModules = Collector->getSnapshot().MacroModules.size();
+    if (LocalOverridePrefix == 0)
+      Collector->recordMacroAbsence(II, Kind, Collector->getFullMacroScope());
+    else if (LocalOverridePrefix < NumMacroModules)
+      Collector->recordMacroAbsence(
+          II, Kind, Collector->getMacroScope({}, LocalOverridePrefix));
+    return;
+  }
+  llvm::StringSet<> ObservedModules;
+  for (ModuleMacro *MM : MD.getModuleMacros()) {
+    Module *Owner = MM->getOwningModule()->getTopLevelModule();
+    if (Owner->isNamedModuleUnit()) {
+      ObservedModules.insert(Owner->getFullModuleName());
+      Collector->recordMacroDependency(
+          II, computeMacroImpactHash(II, MM->getMacroInfo(), *this, Kind),
+          Owner->getFullModuleName(), Kind);
+    }
+  }
+
+  // Overridden definitions are present in their providers' BMI tables, but
+  // cannot compete with the active definition. Exclude the entire override
+  // chain from absence observations without depending on its replacement text.
+  SmallVector<ModuleMacro *, 8> Overrides;
+  llvm::SmallPtrSet<ModuleMacro *, 8> Seen;
+  for (ModuleMacro *MM : MD.getModuleMacros())
+    Overrides.append(MM->overrides().begin(), MM->overrides().end());
+  while (!Overrides.empty()) {
+    ModuleMacro *MM = Overrides.pop_back_val();
+    if (!Seen.insert(MM).second)
+      continue;
+    Module *Owner = MM->getOwningModule()->getTopLevelModule();
+    if (Owner->isNamedModuleUnit())
+      ObservedModules.insert(Owner->getFullModuleName());
+    Overrides.append(MM->overrides().begin(), MM->overrides().end());
+  }
+
+  // Another imported module can introduce a competing definition even when
+  // this name is already defined. Local definitions/undefs override only
+  // modules imported before the directive; modules imported later still need
+  // absence dependencies.
+  if (LocalOverridePrefix < Collector->getSnapshot().MacroModules.size())
+    Collector->recordMacroAbsence(
+        II, Kind,
+        Collector->getMacroScope(ObservedModules, LocalOverridePrefix));
+}
+
+void Preprocessor::recordTUSnapshotConditionalMacroDependency(const Token &Tok,
+                                                              bool ValueLive) {
+  if (!getTUSnapshotCollector() || !getTUSnapshotCollector()->hasMacroModules())
+    return;
+  // Simple integer replacements are deferred until the evaluator knows
+  // whether their value is used. Preserve detection of replacements that
+  // change syntax, even in a dead operand (e.g. introduce ?: or parentheses).
+  SourceLocation Loc = Tok.getLocation();
+  while (Loc.isMacroID()) {
+    StringRef Name =
+        Lexer::getImmediateMacroName(Loc, SourceMgr, getLangOpts());
+    if (!Name.empty()) {
+      const IdentifierInfo *II = getIdentifierInfo(Name);
+      MacroDefinition MD = getMacroDefinition(II);
+      if (isSimpleIntegerMacro(MD.getMacroInfo(), *this))
+        recordTUSnapshotMacroDependency(II, MD,
+                                        ValueLive
+                                            ? MacroDependencyKind::Expansion
+                                            : MacroDependencyKind::Numeric);
+    }
+    Loc = SourceMgr.getImmediateMacroCallerLoc(Loc);
+  }
+}
 
 MacroDirective *
 Preprocessor::getLocalMacroDirectiveHistory(const IdentifierInfo *II) const {
@@ -429,6 +610,14 @@ bool Preprocessor::HandleMacroExpandedIdentifier(Token &Identifier,
   emitMacroExpansionWarnings(Identifier);
 
   MacroInfo *MI = M.getMacroInfo();
+
+  // Argument pre-expansion can feed token pasting or stringification, which
+  // discards the integer token's macro ancestry before the #if evaluator sees
+  // it. Record those reads immediately even for simple integer replacements.
+  if (getTUSnapshotCollector() &&
+      (!ParsingIfOrElifDirective || InMacroArgPreExpansion ||
+       !isSimpleIntegerMacro(MI, *this)))
+    recordTUSnapshotMacroDependency(Identifier.getIdentifierInfo(), M);
 
   // If this is a macro expansion in the "#if !defined(x)" line for the file,
   // then the macro could expand to different things in other contexts, we need

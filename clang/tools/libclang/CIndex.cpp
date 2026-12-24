@@ -4129,10 +4129,7 @@ struct RegisterFatalErrorHandler {
 static llvm::ManagedStatic<RegisterFatalErrorHandler>
     RegisterFatalErrorHandlerOnce;
 
-static CIndexer *clang_createIndex_Impl(
-    int excludeDeclarationsFromPCH, int displayDiagnostics,
-    unsigned char threadBackgroundPriorityForIndexing = CXChoice_Default,
-    unsigned char threadBackgroundPriorityForEditing = CXChoice_Default) {
+void clang::initializeCrashRecovery() {
   // We use crash recovery to make some of our APIs more reliable, implicitly
   // enable it.
   if (!getenv("LIBCLANG_DISABLE_CRASH_RECOVERY"))
@@ -4142,6 +4139,13 @@ static CIndexer *clang_createIndex_Impl(
   // static which registers our fatal error handler. This ensures it is only
   // registered once.
   (void)*RegisterFatalErrorHandlerOnce;
+}
+
+static CIndexer *clang_createIndex_Impl(
+    int excludeDeclarationsFromPCH, int displayDiagnostics,
+    unsigned char threadBackgroundPriorityForIndexing = CXChoice_Default,
+    unsigned char threadBackgroundPriorityForEditing = CXChoice_Default) {
+  initializeCrashRecovery();
 
   // Initialize targets for clang module support.
   llvm::InitializeAllTargets();

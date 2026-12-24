@@ -41,6 +41,7 @@
 #include "clang/Basic/SourceManager.h"
 #include "clang/Basic/Specifiers.h"
 #include "clang/Basic/TargetInfo.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/LiteralSupport.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/AnalysisBasedWarnings.h"
@@ -67,6 +68,7 @@
 #include "clang/Sema/SemaProxy.h"
 #include "clang/Sema/SemaPseudoObject.h"
 #include "clang/Sema/Template.h"
+#include "clang/Serialization/ASTReader.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/IR/DerivedTypes.h"
@@ -6222,6 +6224,10 @@ ExprResult Sema::BuildCXXCtorDefaultInitExpr(SourceLocation Loc,
     return ExprError();
   }
 
+  if (auto *Collector = PP.getTUSnapshotCollector())
+    Collector->recordReferencedDecl(Field, TUSnapshot::DeclDepSource::Sema,
+                                    /*UsesDefaultInitializer=*/true);
+
   return CXXDefaultInitExpr::Create(
       Context, InitContext->Loc, Field, InitContext->Context,
       Init.get() == Field->getInClassInitializer() ? nullptr : Init.get());
@@ -6271,6 +6277,10 @@ Sema::BuildCXXAggregateDefaultInitExpr(SourceLocation Loc, FieldDecl *Field,
   // them into the enclosing context, which eventually wraps them all in a
   // single ExprWithCleanups. They are then destroyed at the end of the
   // containing full-expression, in reverse construction order.
+
+  if (auto *Collector = PP.getTUSnapshotCollector())
+    Collector->recordReferencedDecl(Field, TUSnapshot::DeclDepSource::Sema,
+                                    /*UsesDefaultInitializer=*/true);
 
   return CXXDefaultInitExpr::Create(
       Context, InitContext->Loc, Field, InitContext->Context,
@@ -7202,10 +7212,15 @@ ExprResult Sema::BuildCallExpr(Scope *Scope, Expr *Fn, SourceLocation LParenLoc,
         return CallExpr::Create(Context, Fn, ArgExprs, Context.DependentTy,
                                 VK_PRValue, RParenLoc, CurFPFeatureOverrides());
       OverloadExpr *ovl = find.Expression;
-      if (UnresolvedLookupExpr *ULE = dyn_cast<UnresolvedLookupExpr>(ovl))
-        return BuildOverloadedCallExpr(
+      if (UnresolvedLookupExpr *ULE = dyn_cast<UnresolvedLookupExpr>(ovl)) {
+        ExprResult Call = BuildOverloadedCallExpr(
             Scope, Fn, ULE, LParenLoc, ArgExprs, RParenLoc, ExecConfig,
             /*AllowTypoCorrection=*/true, find.IsAddressOfOperand);
+        if (Call.isInvalid())
+          if (auto *Collector = PP.getTUSnapshotCollector())
+            Collector->recordFailedCallLookup(ULE, CurContext);
+        return Call;
+      }
       return BuildCallToMemberFunction(Scope, Fn, LParenLoc, ArgExprs,
                                        RParenLoc, ExecConfig, IsExecConfig,
                                        AllowRecovery);
@@ -7329,8 +7344,12 @@ ExprResult Sema::BuildCallExpr(Scope *Scope, Expr *Fn, SourceLocation LParenLoc,
     return CallExpr::Create(Context, Fn, ArgExprs, Context.DependentTy,
                             VK_PRValue, RParenLoc, CurFPFeatureOverrides());
   }
-  return BuildResolvedCallExpr(Fn, NDecl, LParenLoc, ArgExprs, RParenLoc,
-                               ExecConfig, IsExecConfig);
+  ExprResult Call = BuildResolvedCallExpr(Fn, NDecl, LParenLoc, ArgExprs,
+                                          RParenLoc, ExecConfig, IsExecConfig);
+  if (Call.isInvalid())
+    if (auto *Collector = PP.getTUSnapshotCollector())
+      Collector->recordFailedCallLookup(Fn, CurContext);
+  return Call;
 }
 
 Expr *Sema::BuildBuiltinCallExpr(SourceLocation Loc, unsigned Id,
@@ -7699,6 +7718,11 @@ ExprResult Sema::BuildResolvedCallExpr(Expr *Fn, NamedDecl *NDecl,
     if (CheckOtherCall(TheCall, Proto))
       return ExprError();
   }
+
+  // Capture calls in instantiated bodies too; the snapshot AST walk does not
+  // revisit imported bodies or implicit template instantiations.
+  if (auto *Collector = PP.getTUSnapshotCollector())
+    Collector->recordCallLookup(TheCall, CurContext);
 
   return CheckForImmediateInvocation(MaybeBindToTemporary(TheCall), FDecl);
 }
@@ -19705,6 +19729,24 @@ void Sema::MarkFunctionReferenced(SourceLocation Loc, FunctionDecl *Func,
       (OdrUse == OdrUseContext::Used ||
        (NeededForConstantEvaluation && !Func->isPureVirtual()));
 
+  if (TUSnapshotCollector *Collector = PP.getTUSnapshotCollector()) {
+    if (OdrUse == OdrUseContext::Used || NeedDefinition ||
+        NeededForConstantEvaluation) {
+      Collector->recordReferencedDecl(Func, TUSnapshot::DeclDepSource::Sema);
+    } else {
+      const FunctionDecl *Target = Func->getTemplateInstantiationPattern();
+      if (!Target)
+        Target = Func;
+      if (Target->isFromASTFile()) {
+        if (const auto *Method = dyn_cast<CXXMethodDecl>(Target))
+          Collector->recordMemberLookup(Method->getParent(),
+                                        Method->getDeclName(), 0);
+        else
+          Collector->recordFunctionLookup(Target, Target->getDeclContext());
+      }
+    }
+  }
+
   // C++14 [temp.expl.spec]p6:
   //   If a template [...] is explicitly specialized then that specialization
   //   shall be declared before the first use of that specialization that would
@@ -21400,6 +21442,12 @@ static void DoMarkVarDeclReferenced(
       OdrUse == OdrUseContext::Used || NeededForConstantEvaluation ||
       (TSK != clang::TSK_Undeclared && Var->getType()->isUndeducedType());
 
+  if (OdrUse == OdrUseContext::Used || NeedDefinition ||
+      NeededForConstantEvaluation) {
+    if (TUSnapshotCollector *Collector = SemaRef.PP.getTUSnapshotCollector())
+      Collector->recordReferencedDecl(Var, TUSnapshot::DeclDepSource::Sema);
+  }
+
   assert(!isa<VarTemplatePartialSpecializationDecl>(Var) &&
          "Can't instantiate a partial template specialization.");
 
@@ -21728,6 +21776,9 @@ void Sema::MarkAnyDeclReferenced(SourceLocation Loc, Decl *D,
     MarkFunctionReferenced(Loc, FD, MightBeOdrUse);
     return;
   }
+  if (isa<EnumConstantDecl>(D) && !isUnevaluatedContext())
+    if (auto *Collector = PP.getTUSnapshotCollector())
+      Collector->recordReferencedDecl(D, TUSnapshot::DeclDepSource::Sema);
   D->setReferenced();
 }
 

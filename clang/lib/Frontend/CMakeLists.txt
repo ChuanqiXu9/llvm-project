@@ -43,6 +43,8 @@ add_clang_library(clangFrontend
   TextDiagnosticPrinter.cpp
   VerifyDiagnosticConsumer.cpp
   InterfaceStubFunctionsConsumer.cpp
+  TUSnapshot.cpp
+  TUSnapshotBitstream.cpp
 
   DEPENDS
   ClangDriverOptions

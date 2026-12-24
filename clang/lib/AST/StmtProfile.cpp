@@ -48,6 +48,10 @@ namespace {
     }
 
     virtual void HandleStmtClass(Stmt::StmtClass SC) = 0;
+    virtual bool
+    shouldNormalizeBuiltinLine(const IntegerLiteral *Literal) const {
+      return false;
+    }
 
 #define STMT(Node, Base) void Visit##Node(const Node *S);
 #include "clang/AST/StmtNodes.inc"
@@ -73,6 +77,12 @@ namespace {
     /// Visit a template name that occurs within an expression or
     /// statement.
     virtual void VisitTemplateName(TemplateName Name) = 0;
+
+    /// Visit a structural APValue template argument without raw pointers when
+    /// pointer-free profiling is active.
+    virtual void VisitStructuralValue(const APValue &Value) {
+      Value.Profile(ID);
+    }
 
     /// Visit template arguments that occur within an expression or
     /// statement.
@@ -195,6 +205,11 @@ namespace {
           Hash(Hash) {}
 
   private:
+    bool
+    shouldNormalizeBuiltinLine(const IntegerLiteral *Literal) const override {
+      return Hash.shouldNormalizeBuiltinLine(Literal->getBeginLoc());
+    }
+
     void HandleStmtClass(Stmt::StmtClass SC) override {
       if (SC == Stmt::UnresolvedLookupExprClass) {
         // Pretend that the name looked up is a Decl due to how templates
@@ -236,6 +251,9 @@ namespace {
       ID.AddBoolean(bool(NNS));
       if (NNS)
         Hash.AddNestedNameSpecifier(NNS);
+    }
+    void VisitStructuralValue(const APValue &Value) override {
+      Hash.AddStructuralValue(Value);
     }
   };
 }
@@ -287,6 +305,7 @@ void StmtProfiler::VisitAttributedStmt(const AttributedStmt *S) {
 
 void StmtProfiler::VisitIfStmt(const IfStmt *S) {
   VisitStmt(S);
+  ID.AddInteger(static_cast<unsigned>(S->getStatementKind()));
   VisitDecl(S->getConditionVariable());
 }
 
@@ -1511,7 +1530,10 @@ void StmtProfiler::VisitOpenACCAsteriskSizeExpr(
 
 void StmtProfiler::VisitIntegerLiteral(const IntegerLiteral *S) {
   VisitExpr(S);
-  S->getValue().Profile(ID);
+  if (shouldNormalizeBuiltinLine(S))
+    ID.AddString("builtin-macro::__LINE__");
+  else
+    S->getValue().Profile(ID);
 
   QualType T = S->getType();
   if (Canonical)
@@ -2570,6 +2592,7 @@ void StmtProfiler::VisitOpaqueValueExpr(const OpaqueValueExpr *E) {
 
 void StmtProfiler::VisitSourceLocExpr(const SourceLocExpr *E) {
   VisitExpr(E);
+  ID.AddInteger(static_cast<unsigned>(E->getIdentKind()));
 }
 
 void StmtProfiler::VisitEmbedExpr(const EmbedExpr *E) { VisitExpr(E); }
@@ -2715,8 +2738,7 @@ void StmtProfiler::VisitTemplateArgument(const TemplateArgument &Arg) {
 
   case TemplateArgument::StructuralValue:
     VisitType(Arg.getStructuralValueType());
-    // FIXME: Do we need to recursively decompose this ourselves?
-    Arg.getAsStructuralValue().Profile(ID);
+    VisitStructuralValue(Arg.getAsStructuralValue());
     break;
 
   case TemplateArgument::Expression:

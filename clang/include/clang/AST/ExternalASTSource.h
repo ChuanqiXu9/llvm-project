@@ -44,6 +44,7 @@ class CXXCtorInitializer;
 class CXXRecordDecl;
 class DeclarationName;
 class FieldDecl;
+class FunctionTemplateDecl;
 class IdentifierInfo;
 class NamedDecl;
 class ObjCInterfaceDecl;
@@ -167,6 +168,11 @@ public:
   ///
   /// Return true if any new specializations get loaded. Return false otherwise.
   virtual bool LoadExternalSpecializations(const Decl *D, bool OnlyPartial);
+
+  /// Load all explicit specializations of a function template. Sources without
+  /// a kind index fall back to loading all specializations.
+  virtual bool
+  LoadExternalExplicitSpecializations(const FunctionTemplateDecl *D);
 
   /// Load all the specializations for the Decl \param D with the same template
   /// args specified by \param TemplateArgs.

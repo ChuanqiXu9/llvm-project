@@ -23,12 +23,16 @@
 #include "llvm/ADT/PointerUnion.h"
 #include "llvm/ADT/SmallVector.h"
 
+#include <cstdint>
+
 namespace clang {
 
 class APValue;
+class ASTContext;
 class Decl;
 class IdentifierInfo;
 class NestedNameSpecifier;
+class SourceLocation;
 class Stmt;
 class TemplateParameterList;
 
@@ -40,6 +44,13 @@ class TemplateParameterList;
 // Typically, only one Add* call is needed.  clear can be called to reuse the
 // object.
 class ODRHash {
+public:
+  enum class ProfileMode {
+    Full,
+    NormalizeBuiltinLine,
+  };
+
+private:
   // Use DenseMaps to convert from DeclarationName and Type pointers
   // to an index value.
   llvm::DenseMap<DeclarationName, unsigned> DeclNameMap;
@@ -49,8 +60,32 @@ class ODRHash {
 
   llvm::FoldingSetNodeID ID;
 
+  const ASTContext *Context = nullptr;
+  ProfileMode Mode = ProfileMode::Full;
+  bool NormalizeTemplateParameters = false;
+
 public:
-  ODRHash() {}
+  ODRHash() = default;
+  ODRHash(const ASTContext &Context, ProfileMode Mode,
+          bool NormalizeTemplateParameters = false)
+      : Context(&Context), Mode(Mode),
+        NormalizeTemplateParameters(NormalizeTemplateParameters) {}
+
+  // Canonical dependent types may retain expressions from an equivalent
+  // template with differently named parameters. Impact profiling identifies
+  // those parameters by position without changing ordinary ODR diagnostics.
+  bool isNormalizingTemplateParameters() const {
+    return NormalizeTemplateParameters;
+  }
+  void setNormalizeTemplateParameters(bool Value) {
+    NormalizeTemplateParameters = Value;
+  }
+
+  bool shouldNormalizeBuiltinLine(SourceLocation Loc) const;
+  bool isNormalizingBuiltinLine() const {
+    return Mode == ProfileMode::NormalizeBuiltinLine;
+  }
+  uint64_t getFunctionHash(const FunctionDecl *Function) const;
 
   // Use this for ODR checking classes between modules.  This method compares
   // more information than the AddDecl class.
@@ -84,8 +119,19 @@ public:
   // Reset the object for reuse.
   void clear();
 
-  // Add booleans to ID and uses it to calculate the hash.
+  // Add booleans to ID and use it to calculate the hash.
   unsigned CalculateHash();
+  uint64_t CalculateHash64();
+
+  /// Whether appending the same profile will produce identical state. Unlike
+  /// CalculateHash64, this includes name interning and pending booleans and
+  /// does not finalize or mutate either hasher.
+  bool hasSameState(const ODRHash &Other) const {
+    return Context == Other.Context && Mode == Other.Mode &&
+           NormalizeTemplateParameters == Other.NormalizeTemplateParameters &&
+           ID == Other.ID && Bools == Other.Bools &&
+           DeclNameMap == Other.DeclNameMap;
+  }
 
   // Add AST nodes that need to be processed.
   void AddDecl(const Decl *D);
@@ -109,11 +155,20 @@ public:
   // Save booleans until the end to lower the size of data to process.
   void AddBoolean(bool value);
 
+  /// Append a 64-bit integer directly to the underlying FoldingSetNodeID.
+  void AddInteger(uint64_t Value) { ID.AddInteger(Value); }
+
+  /// Append 64 booleans, least significant bit first, exactly as repeated
+  /// AddBoolean calls would. Reserve storage once for the whole group.
+  void AddBooleanBits(uint64_t Value);
+
   void AddStructuralValue(const APValue &);
 
   static bool isSubDeclToBeProcessed(const Decl *D, const DeclContext *Parent);
 
 private:
+  void AppendBoolsToID();
+  void AddDeclarationNameImpl(DeclarationName Name);
   void AddDeclarationNameInfoImpl(DeclarationNameInfo NameInfo);
 };
 

@@ -10,11 +10,14 @@
 #define LLVM_CLANG_FRONTEND_FRONTENDACTIONS_H
 
 #include "clang/Frontend/FrontendAction.h"
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
 
 namespace clang {
+
+struct TUSnapshot;
 
 //===----------------------------------------------------------------------===//
 // Custom Consumer Actions
@@ -251,6 +254,54 @@ public:
   bool hasCodeCompletionSupport() const override { return false; }
 };
 
+struct ModuleRebuildQueryReason {
+  std::string Kind;
+  std::string ModuleUnit;
+  std::string Identity;
+  std::string DeclKind;
+  std::string DisplayName;
+  std::string Source;
+  std::string Detail;
+};
+
+struct ModuleRebuildQueryResult {
+  bool Completed = false;
+  bool NeedsRebuild = true;
+  bool ConfirmedRebuild = false;
+  std::string Error;
+  std::vector<ModuleRebuildQueryReason> Reasons;
+};
+
+struct ModuleRebuildQueryCache {
+  /// Optional provider returning uppercase hex BLAKE3 digest for a PCM buffer.
+  std::function<std::string(StringRef Path, StringRef Bytes)> DigestProvider;
+};
+
+class QueryModuleRebuildInfoAction : public ASTFrontendAction {
+  std::shared_ptr<llvm::raw_ostream> OutputStream;
+  std::shared_ptr<TUSnapshot> Snapshot;
+  ModuleRebuildQueryResult *Result = nullptr;
+  std::vector<std::string> UnchangedModuleNames;
+  const ModuleRebuildQueryCache *QueryCache = nullptr;
+
+protected:
+  std::unique_ptr<ASTConsumer> CreateASTConsumer(CompilerInstance &CI,
+                                                 StringRef InFile) override;
+  bool BeginInvocation(CompilerInstance &CI) override;
+  void ExecuteAction() override;
+
+public:
+  QueryModuleRebuildInfoAction() = default;
+  explicit QueryModuleRebuildInfoAction(std::shared_ptr<llvm::raw_ostream> Out)
+      : OutputStream(Out) {}
+  QueryModuleRebuildInfoAction(ModuleRebuildQueryResult &Result,
+                               std::vector<std::string> UnchangedModules,
+                               const ModuleRebuildQueryCache *Cache = nullptr);
+  bool hasPCHSupport() const override { return true; }
+  bool hasASTFileSupport() const override { return true; }
+  bool hasIRSupport() const override { return false; }
+  bool hasCodeCompletionSupport() const override { return false; }
+};
 /**
  * Frontend action adaptor that merges ASTs together.
  *

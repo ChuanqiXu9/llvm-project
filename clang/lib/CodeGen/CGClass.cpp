@@ -299,6 +299,10 @@ Address CodeGenFunction::GetAddressOfBaseClass(
     ++Start;
   }
 
+  CGM.recordReferencedRecordDecl(Derived);
+  if (VBase)
+    CGM.recordReferencedRecordDecl(VBase);
+
   // Compute the static offset of the ultimate destination within its
   // allocating subobject (the virtual base, if there is one, or else
   // the "complete" object that we see).

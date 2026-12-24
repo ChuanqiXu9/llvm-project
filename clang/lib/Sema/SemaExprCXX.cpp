@@ -30,6 +30,7 @@
 #include "clang/Basic/PartialDiagnostic.h"
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Basic/TokenKinds.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/DeclSpec.h"
 #include "clang/Sema/DynamicAllocationArgumentsCXX.h"
@@ -7194,10 +7195,17 @@ ExprResult Sema::ActOnStartCXXMemberReference(Scope *S, Expr *Base,
   //   be of complete type for purposes of class member access (5.2.5) outside
   //   the member function body.
   if (!BaseType->isDependentType() &&
-      !isThisOutsideMemberFunctionBody(BaseType) &&
-      RequireCompleteType(OpLoc, BaseType,
-                          diag::err_incomplete_member_access)) {
-    return CreateRecoveryExpr(Base->getBeginLoc(), Base->getEndLoc(), {Base});
+      !isThisOutsideMemberFunctionBody(BaseType)) {
+    // Completeness here only enables member lookup; actual layout/offset uses
+    // (field access, base casts, virtual calls) record layout/ABI separately.
+    auto *Collector = PP.getTUSnapshotCollector();
+    bool Unused = false;
+    llvm::SaveAndRestore<bool> LookupOnly(
+        Collector ? Collector->CompletingMemberLookup : Unused, true);
+    if (RequireCompleteType(OpLoc, BaseType,
+                            diag::err_incomplete_member_access)) {
+      return CreateRecoveryExpr(Base->getBeginLoc(), Base->getEndLoc(), {Base});
+    }
   }
 
   // C++ [basic.lookup.classref]p2:

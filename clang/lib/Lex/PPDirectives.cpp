@@ -23,6 +23,7 @@
 #include "clang/Basic/SourceManager.h"
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Basic/TokenKinds.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/CodeCompletionHandler.h"
 #include "clang/Lex/HeaderSearch.h"
 #include "clang/Lex/LexDiagnostic.h"
@@ -933,6 +934,9 @@ void Preprocessor::SkipExcludedConditionalBlock(SourceLocation HashTokenLoc,
           IdentifierInfo *MII = MacroNameTok.getIdentifierInfo();
           auto MD = getMacroDefinition(MII);
           MacroInfo *MI = MD.getMacroInfo();
+
+          recordTUSnapshotMacroDependency(MII, MD,
+                                          MacroDependencyKind::Definition);
 
           if (Callbacks) {
             if (IsElifDef) {
@@ -3432,6 +3436,8 @@ void Preprocessor::HandleDefineDirective(
 
   DefMacroDirective *MD =
       appendDefMacroDirective(MacroNameTok.getIdentifierInfo(), MI);
+  if (TUSnapshotCollector *Collector = getTUSnapshotCollector())
+    Collector->recordLocalMacroDirective(MacroNameTok.getIdentifierInfo());
 
   assert(!MI->isUsed());
   // If we need warning for not using the macro, add its location in the
@@ -3496,6 +3502,8 @@ void Preprocessor::HandleUndefDirective() {
 
   if (Undef)
     appendMacroDirective(II, Undef);
+  if (TUSnapshotCollector *Collector = getTUSnapshotCollector())
+    Collector->recordLocalMacroDirective(II);
 }
 
 //===----------------------------------------------------------------------===//
@@ -3535,6 +3543,8 @@ void Preprocessor::HandleIfdefDirective(Token &Result,
   IdentifierInfo *MII = MacroNameTok.getIdentifierInfo();
   auto MD = getMacroDefinition(MII);
   MacroInfo *MI = MD.getMacroInfo();
+
+  recordTUSnapshotMacroDependency(MII, MD, MacroDependencyKind::Definition);
 
   if (CurLexer->getConditionalStackDepth() == 0) {
     // If the start of a top-level #ifdef and if the macro is not defined,

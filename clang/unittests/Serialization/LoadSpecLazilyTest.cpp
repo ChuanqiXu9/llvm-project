@@ -7,6 +7,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "clang/AST/ASTContext.h"
+#include "clang/AST/DeclTemplate.h"
 #include "clang/AST/Type.h"
 #include "clang/Driver/CreateInvocationFromArgs.h"
 #include "clang/Frontend/CompilerInstance.h"
@@ -308,6 +309,88 @@ A<ExportedClass> a;
                                         TestDir.c_str(),
                                     },
                                     "test.cpp"));
+}
+
+class CheckFunctionInterfaceConsumer : public ASTConsumer {
+  unsigned ExpectedExplicit;
+
+public:
+  explicit CheckFunctionInterfaceConsumer(unsigned ExpectedExplicit)
+      : ExpectedExplicit(ExpectedExplicit) {}
+
+  void HandleTranslationUnit(ASTContext &Ctx) override {
+    auto Found = Ctx.getTranslationUnitDecl()->lookup(&Ctx.Idents.get("f"));
+    ASSERT_EQ(std::distance(Found.begin(), Found.end()), 1);
+    auto *Template = dyn_cast<FunctionTemplateDecl>(Found.front());
+    ASSERT_TRUE(Template);
+
+    auto Interface = Template->getSpecializationsForInterface();
+    ASSERT_EQ(Interface.size(), ExpectedExplicit);
+    for (const auto *Spec : Interface)
+      EXPECT_EQ(Spec->getTemplateSpecializationKind(),
+                TSK_ExplicitSpecialization);
+
+    // Repeating an interface query must not drain the remaining lazy table.
+    EXPECT_EQ(Template->getSpecializationsForInterface().size(),
+              ExpectedExplicit);
+    auto All = Template->specializations();
+    EXPECT_EQ(llvm::range_size(All), ExpectedExplicit + 2);
+    EXPECT_EQ(llvm::count_if(All,
+                             [](const FunctionDecl *D) {
+                               return D->getTemplateSpecializationKind() ==
+                                      TSK_ImplicitInstantiation;
+                             }),
+              2);
+  }
+};
+
+class CheckFunctionInterfaceAction : public ASTFrontendAction {
+  unsigned ExpectedExplicit;
+
+public:
+  explicit CheckFunctionInterfaceAction(unsigned ExpectedExplicit)
+      : ExpectedExplicit(ExpectedExplicit) {}
+
+  std::unique_ptr<ASTConsumer> CreateASTConsumer(CompilerInstance &,
+                                                 StringRef) override {
+    return std::make_unique<CheckFunctionInterfaceConsumer>(ExpectedExplicit);
+  }
+};
+
+TEST_F(LoadSpecLazilyTest, FunctionInterfaceSkipsImplicitInstantiations) {
+  GenerateModuleInterface("M", R"cpp(
+export module M;
+export template<int N> int f() { return N; }
+template<> int f<7>() { return 70; }
+export int cached() { return f<1>() + f<2>(); }
+  )cpp");
+  EXPECT_TRUE(runToolOnCodeWithArgs(
+      std::make_unique<CheckFunctionInterfaceAction>(1), "import M;",
+      {"-std=c++20", "-fprebuilt-module-path=" + TestDir.str().str()},
+      "test.cpp"));
+}
+
+TEST_F(LoadSpecLazilyTest, FunctionInterfaceIncludesMergedUpdates) {
+  GenerateModuleInterface("M", R"cpp(
+export module M;
+export template<int N> int f() { return N; }
+export int cached() { return f<1>() + f<2>(); }
+  )cpp");
+  // More than MaxTables updates exercise table condensation as well as the
+  // complete-empty base index. None of the explicit specializations is
+  // exported.
+  std::string Imports;
+  for (unsigned I = 0; I != 6; ++I) {
+    std::string Name = "N" + std::to_string(I);
+    GenerateModuleInterface(
+        Name, "export module " + Name + ";\nexport import M;\ntemplate<> int f<" +
+                  std::to_string(10 + I) + ">() { return 0; }");
+    Imports += "import " + Name + ";\n";
+  }
+  EXPECT_TRUE(runToolOnCodeWithArgs(
+      std::make_unique<CheckFunctionInterfaceAction>(6), Imports,
+      {"-std=c++20", "-fprebuilt-module-path=" + TestDir.str().str()},
+      "test.cpp"));
 }
 
 } // namespace

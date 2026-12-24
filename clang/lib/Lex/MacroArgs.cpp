@@ -142,16 +142,26 @@ bool MacroArgs::invokedWithVariadicArgument(const MacroInfo *const MI,
 
 /// ArgNeedsPreexpansion - If we can prove that the argument won't be affected
 /// by pre-expansion, return false.  Otherwise, conservatively return true.
-bool MacroArgs::ArgNeedsPreexpansion(const Token *ArgTok) {
+bool MacroArgs::ArgNeedsPreexpansion(const Token *ArgTok, Preprocessor &PP) {
   // If there are no identifiers in the argument list, or if the identifiers are
   // known to not be macros, pre-expansion won't modify it.
+  bool TrackMacros = PP.getTUSnapshotCollector() != nullptr;
+  bool Needs = false;
   for (; ArgTok->isNot(tok::eof); ++ArgTok)
-    if (IdentifierInfo *II = ArgTok->getIdentifierInfo())
-      if (II->hasMacroDefinition())
+    if (IdentifierInfo *II = ArgTok->getIdentifierInfo()) {
+      if (II->hasMacroDefinition()) {
         // Return true even though the macro could be a function-like macro
         // without a following '(' token, or could be disabled, or not visible.
-        return true;
-  return false;
+        if (!TrackMacros)
+          return true;
+        Needs = true;
+      } else if (TrackMacros) {
+        // Record absent identifiers passed to macros (e.g. indirect # / ##)
+        // that never reach LexLevel == 1 if no pre-expansion runs.
+        PP.recordTUSnapshotMacroDependency(II, PP.getMacroDefinition(II));
+      }
+    }
+  return Needs;
 }
 
 /// getPreExpArgument - Return the pre-expanded form of the specified

@@ -1,8 +1,12 @@
 add_clang_unittest(SerializationTests
+  ASTReaderLookupTest.cpp
+  DeclImpactTest.cpp
+  DeclInfoTest.cpp
   ForceCheckFileInputTest.cpp
   InMemoryModuleCacheTest.cpp
   ModuleCacheTest.cpp
   ModuleManagerVisitSubsetTest.cpp
+  MultiOnDiskHashTableTest.cpp
   NamespaceLookupTest.cpp
   CommentsTest.cpp
   SerializedKindErrorTest.cpp

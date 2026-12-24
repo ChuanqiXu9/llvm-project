@@ -121,6 +121,9 @@ private:
   /// threads should not be used).
   void SetSafetyThreadStackSize(unsigned Value);
 
+  /// Initialize libclang crash recovery, respecting its environment opt-out.
+  void initializeCrashRecovery();
+
   /// Execution the given code "safely", using crash recovery or safety
   /// threads when possible.
   ///

@@ -88,6 +88,7 @@ class CXXDestructorDecl;
 class Module;
 class CoverageSourceInfo;
 class InitSegAttr;
+class TUSnapshotCollector;
 
 namespace CodeGen {
 
@@ -363,6 +364,7 @@ private:
   unsigned NumAutoVarInit = 0;
   llvm::Module &TheModule;
   DiagnosticsEngine &Diags;
+  TUSnapshotCollector *Collector;
   const TargetInfo &Target;
   /// Lazily cached target features for functions without a target attribute.
   /// An invalid attribute means that the defaults were computed but no
@@ -740,7 +742,8 @@ public:
                 const PreprocessorOptions &ppopts,
                 const CodeGenOptions &CodeGenOpts, llvm::Module &M,
                 DiagnosticsEngine &Diags,
-                CoverageSourceInfo *CoverageInfo = nullptr);
+                CoverageSourceInfo *CoverageInfo = nullptr,
+                TUSnapshotCollector *Collector = nullptr);
 
   ~CodeGenModule();
 
@@ -1193,6 +1196,8 @@ public:
 
   /// Get the address of the RTTI descriptor for the given type.
   llvm::Constant *GetAddrOfRTTIDescriptor(QualType Ty, bool ForEH = false);
+
+  void recordReferencedRecordDecl(const Decl *D);
 
   /// Get the address of a GUID.
   ConstantAddress GetAddrOfMSGuidDecl(const MSGuidDecl *GD);

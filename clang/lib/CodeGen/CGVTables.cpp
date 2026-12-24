@@ -1251,6 +1251,8 @@ void CodeGenModule::EmitVTable(CXXRecordDecl *theClass) {
 
 void
 CodeGenVTables::GenerateClassData(const CXXRecordDecl *RD) {
+  CGM.recordReferencedRecordDecl(RD);
+
   if (CGDebugInfo *DI = CGM.getModuleDebugInfo())
     DI->completeClassData(RD);
 

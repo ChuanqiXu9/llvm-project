@@ -51,6 +51,8 @@
 #include "clang/CodeGen/BackendUtil.h"
 #include "clang/CodeGen/ConstantInitBuilder.h"
 #include "clang/CodeGenUtils/ModuleUtils.h"
+#include "clang/Frontend/FrontendDiagnostic.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/Preprocessor.h"
 #include "llvm/ABI/IRTypeMapper.h"
 #include "llvm/ABI/TargetInfo.h"
@@ -595,11 +597,12 @@ CodeGenModule::CodeGenModule(ASTContext &C,
                              const PreprocessorOptions &PPO,
                              const CodeGenOptions &CGO, llvm::Module &M,
                              DiagnosticsEngine &diags,
-                             CoverageSourceInfo *CoverageInfo)
+                             CoverageSourceInfo *CoverageInfo,
+                             TUSnapshotCollector *Collector)
     : CLOpts(getCodeGenCLOptions(M.getContext())), Context(C),
       LangOpts(C.getLangOpts()), FS(FS), HeaderSearchOpts(HSO),
       PreprocessorOpts(PPO), CodeGenOpts(CGO), TheModule(M), Diags(diags),
-      Target(C.getTargetInfo()), ABI(createCXXABI(*this)),
+      Collector(Collector), Target(C.getTargetInfo()), ABI(createCXXABI(*this)),
       VMContext(M.getContext()), VTables(*this), StackHandler(diags),
       SanitizerMD(new SanitizerMetadata(*this)),
       AtomicOpts(Target.getAtomicOpts()) {
@@ -5792,6 +5795,10 @@ llvm::Constant *CodeGenModule::GetOrCreateLLVMFunction(
     ForDefinition_t IsForDefinition) {
   const Decl *D = GD.getDecl();
 
+  if (Collector)
+    if (const auto *FD = dyn_cast_or_null<FunctionDecl>(D))
+      Collector->recordReferencedDecl(FD, TUSnapshot::DeclDepSource::CodeGen);
+
   std::string NameWithoutMultiVersionMangling;
   if (const FunctionDecl *FD = cast_or_null<FunctionDecl>(D)) {
     // For the device mark the function as one that should be emitted.
@@ -6174,6 +6181,10 @@ llvm::Constant *
 CodeGenModule::GetOrCreateLLVMGlobal(StringRef MangledName, llvm::Type *Ty,
                                      LangAS AddrSpace, const VarDecl *D,
                                      ForDefinition_t IsForDefinition) {
+  if (Collector)
+    if (const auto *VD = dyn_cast_or_null<VarDecl>(D))
+      Collector->recordReferencedDecl(VD, TUSnapshot::DeclDepSource::CodeGen);
+
   // Lookup the entry, lazily creating it if necessary.
   llvm::GlobalValue *Entry = GetGlobalValue(MangledName);
   unsigned TargetAS = getContext().getTargetAddressSpace(AddrSpace);
@@ -6365,6 +6376,16 @@ CodeGenModule::GetOrCreateLLVMGlobal(StringRef MangledName, llvm::Type *Ty,
         GV, llvm::PointerType::get(getLLVMContext(), TargetAS));
 
   return GV;
+}
+
+void CodeGenModule::recordReferencedRecordDecl(const Decl *D) {
+  if (!Collector)
+    return;
+  if (const auto *ND = dyn_cast_or_null<NamedDecl>(D)) {
+    Collector->recordReferencedDecl(ND, TUSnapshot::DeclDepSource::CodeGen);
+    if (const auto *Record = dyn_cast<RecordDecl>(ND))
+      Collector->recordClassObservation(Record, 1);
+  }
 }
 
 llvm::Constant *
@@ -8799,6 +8820,30 @@ llvm::Constant *CodeGenModule::GetAddrOfRTTIDescriptor(QualType Ty,
   if (ForEH && Ty->isObjCObjectPointerType() &&
       LangOpts.ObjCRuntime.isGNUFamily())
     return ObjCRuntime->GetEHType(Ty);
+
+  auto RecordRTTITags = [&](auto &&Self, QualType T) -> void {
+    if (T.isNull())
+      return;
+    T = T.getNonReferenceType();
+    if (const auto *AT = T->getAsArrayTypeUnsafe()) {
+      Self(Self, AT->getElementType());
+      return;
+    }
+    if (const auto *PT = T->getAs<PointerType>()) {
+      Self(Self, PT->getPointeeType());
+      return;
+    }
+    if (const auto *MPT = T->getAs<MemberPointerType>()) {
+      Self(Self, MPT->getPointeeType());
+      if (NestedNameSpecifier Q = MPT->getQualifier();
+          Q.getKind() == NestedNameSpecifier::Kind::Type)
+        Self(Self, QualType(Q.getAsType(), 0));
+      return;
+    }
+    if (const auto *Tag = T->getAsTagDecl())
+      recordReferencedRecordDecl(Tag);
+  };
+  RecordRTTITags(RecordRTTITags, Ty);
 
   return getCXXABI().getAddrOfRTTIDescriptor(Ty);
 }

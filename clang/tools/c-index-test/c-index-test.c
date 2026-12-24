@@ -4941,6 +4941,108 @@ static int perform_print_build_session_timestamp(void) {
   return 0;
 }
 
+static int perform_query_module_rebuild(int argc, const char **argv) {
+  CXRebuildQueryOptions Options = {0};
+  CXRebuildQueryReasons Reasons = {0};
+  CXRebuildQueryResult Result = CXRebuildQuery_Unknown;
+  CXRebuildQueryModule *Modules = NULL;
+  char **Mappings = NULL;
+  const char **UnchangedModules = NULL;
+  char Error[1024] = {0};
+  int I, EmitReasons = 0;
+  unsigned M;
+  size_t R;
+
+  if (argc < 4)
+    goto invalid_arguments;
+
+  Options.Size = sizeof(Options);
+  Options.SnapshotPath = argv[0];
+  Options.WorkingDirectory = argv[1];
+  Modules = calloc(argc, sizeof(*Modules));
+  Mappings = calloc(argc, sizeof(*Mappings));
+  UnchangedModules = calloc(argc, sizeof(*UnchangedModules));
+  if (!Modules || !Mappings || !UnchangedModules)
+    goto out_of_memory;
+  Options.Modules = Modules;
+  Options.UnchangedModules = UnchangedModules;
+
+  for (I = 2; I < argc && strcmp(argv[I], "--") != 0; ++I) {
+    if (strcmp(argv[I], "--reasons") == 0) {
+      EmitReasons = 1;
+    } else if (strncmp(argv[I], "--module=", 9) == 0) {
+      char *Mapping = strdup(argv[I] + 9);
+      char *Separator;
+      if (!Mapping)
+        goto out_of_memory;
+      Separator = strchr(Mapping, '=');
+      if (!Separator || Separator == Mapping || !Separator[1]) {
+        fprintf(stderr, "invalid module mapping: %s\n", argv[I]);
+        free(Mapping);
+        goto cleanup;
+      }
+      *Separator = '\0';
+      Mappings[Options.NumModules] = Mapping;
+      Modules[Options.NumModules].Name = Mapping;
+      Modules[Options.NumModules].PCMPath = Separator + 1;
+      ++Options.NumModules;
+    } else if (strncmp(argv[I], "--unchanged=", 12) == 0) {
+      if (!argv[I][12]) {
+        fprintf(stderr, "empty unchanged module name\n");
+        goto cleanup;
+      }
+      UnchangedModules[Options.NumUnchangedModules++] = argv[I] + 12;
+    } else {
+      fprintf(stderr, "unknown rebuild query option: %s\n", argv[I]);
+      goto cleanup;
+    }
+  }
+  if (I == argc || I + 1 == argc)
+    goto invalid_arguments;
+  Options.Argv = argv + I + 1;
+  Options.Argc = argc - I - 1;
+  Result = clang_queryModuleRebuild(&Options, Error, sizeof(Error),
+                                  EmitReasons ? &Reasons : NULL);
+  if (Error[0])
+    fprintf(stderr, "%s\n", Error);
+  goto cleanup;
+
+invalid_arguments:
+  fprintf(stderr,
+          "expected <snapshot> <working-directory> [--reasons] "
+          "[--module=Name=Path] [--unchanged=Name] -- "
+          "<full clang driver argv>\n");
+  goto cleanup;
+out_of_memory:
+  fprintf(stderr, "out of memory for rebuild query arguments\n");
+cleanup:
+  printf("result: %s\n",
+         Result == CXRebuildQuery_NoRebuild ? "no-rebuild"
+         : Result == CXRebuildQuery_Rebuild ? "rebuild"
+                                           : "unknown");
+  for (R = 0; R < Reasons.Count; ++R) {
+    const CXRebuildQueryReason *Reason = &Reasons.Items[R];
+    printf("reason:\n"
+           "  kind: %s\n"
+           "  module: %s\n"
+           "  identity: %s\n"
+           "  decl-kind: %s\n"
+           "  display-name: %s\n"
+           "  source: %s\n"
+           "  detail: %s\n",
+           Reason->Kind, Reason->ModuleName, Reason->Identity, Reason->DeclKind,
+           Reason->DisplayName, Reason->Source, Reason->Detail);
+  }
+  clang_disposeRebuildQueryReasons(&Reasons);
+  assert(!Reasons.Items && !Reasons.Count);
+  for (M = 0; M < Options.NumModules; ++M)
+    free(Mappings[M]);
+  free(Mappings);
+  free(Modules);
+  free(UnchangedModules);
+  return Result == CXRebuildQuery_Unknown;
+}
+
 static int perform_test_single_symbol_sgf(const char *input, int argc,
                                           const char *argv[]) {
   CXIndex Idx;
@@ -5079,7 +5181,10 @@ static void print_usage(void) {
     "       c-index-test -write-pch <file> <compiler arguments>\n"
     "       c-index-test -compilation-db [lookup <filename>] database\n");
   fprintf(stderr,
-    "       c-index-test -print-build-session-timestamp\n");
+    "       c-index-test -print-build-session-timestamp\n"
+    "       c-index-test -query-module-rebuild <snapshot> <working-directory> "
+    "[--reasons] [--module=Name=Path] [--unchanged=Name] -- "
+    "<full clang driver argv>\n");
   fprintf(stderr,
     "       c-index-test -read-diagnostics <file>\n\n");
   fprintf(stderr,
@@ -5098,6 +5203,8 @@ static void print_usage(void) {
 
 int cindextest_main(int argc, const char **argv) {
   clang_enableStackTraces();
+  if (argc > 1 && strcmp(argv[1], "-query-module-rebuild") == 0)
+    return perform_query_module_rebuild(argc - 2, argv + 2);
   if (argc > 2 && strcmp(argv[1], "-read-diagnostics") == 0)
       return read_diagnostics(argv[2]);
   if (argc > 2 && strstr(argv[1], "-code-completion-at=") == argv[1])

@@ -59,6 +59,10 @@ const char *getTraitSpelling(ArrayTypeTrait T) LLVM_READONLY;
 const char *getTraitSpelling(UnaryExprOrTypeTrait T) LLVM_READONLY;
 const char *getTraitSpelling(ExpressionTrait T) LLVM_READONLY;
 
+/// Whether the trait depends only on type identity or category, rather than
+/// the definition of a record type. Such traits do not require completion.
+bool isTypeTraitIndependentOfDefinition(TypeTrait T);
+
 /// Return the arity of the type trait \p T.
 unsigned getTypeTraitArity(TypeTrait T) LLVM_READONLY;
 

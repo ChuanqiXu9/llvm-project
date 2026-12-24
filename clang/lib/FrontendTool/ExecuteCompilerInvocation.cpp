@@ -132,6 +132,8 @@ CreateFrontendBaseAction(CompilerInstance &CI) {
   case InitOnly:               return std::make_unique<InitOnlyAction>();
   case ParseSyntaxOnly:        return std::make_unique<SyntaxOnlyAction>();
   case ModuleFileInfo:         return std::make_unique<DumpModuleInfoAction>();
+  case QueryModuleRebuildInfo:
+    return std::make_unique<QueryModuleRebuildInfoAction>();
   case VerifyPCH:
     return std::make_unique<VerifyPCHAction>();
 

@@ -14,6 +14,7 @@
 #include "clang/Frontend/CompilerInstance.h"
 #include "clang/Frontend/CompilerInvocation.h"
 #include "clang/Frontend/FrontendActions.h"
+#include "clang/Frontend/MultiplexConsumer.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Lex/PreprocessorOptions.h"
 #include "clang/Sema/Sema.h"
@@ -29,6 +30,47 @@ using namespace llvm;
 using namespace clang;
 
 namespace {
+
+TEST(MultiplexConsumer, DeserializationListenerLifetime) {
+  struct Consumer : ASTConsumer, ASTDeserializationListener {
+    unsigned ID;
+    SmallVectorImpl<unsigned> &Events;
+    Consumer(unsigned ID, SmallVectorImpl<unsigned> &Events)
+        : ID(ID), Events(Events) {}
+    ~Consumer() override { Events.push_back(ID + 10); }
+    ASTDeserializationListener *GetASTDeserializationListener() override {
+      return this;
+    }
+    void FoundDeclByNameLookup(const NamedDecl *) override {
+      Events.push_back(ID);
+    }
+  };
+
+  for (unsigned Count : {0, 1, 2}) {
+    SmallVector<unsigned> Events;
+    {
+      std::vector<std::unique_ptr<ASTConsumer>> Consumers;
+      Consumers.push_back(std::make_unique<ASTConsumer>());
+      for (unsigned I = 0; I < Count; ++I)
+        Consumers.push_back(std::make_unique<Consumer>(I, Events));
+      // Nested consumers must preserve notification order and ownership even
+      // when one of the multiplexers has only one listener.
+      auto Inner = std::make_unique<MultiplexConsumer>(std::move(Consumers));
+      MultiplexConsumer Outer(std::move(Inner));
+      auto *Listener = Outer.GetASTDeserializationListener();
+      EXPECT_EQ(Listener != nullptr, Count != 0);
+      if (Listener)
+        Listener->FoundDeclByNameLookup(nullptr);
+      ASSERT_EQ(Events.size(), Count);
+      for (unsigned I = 0; I < Count; ++I)
+        EXPECT_EQ(Events[I], I);
+    }
+    ASSERT_EQ(Events.size(), 2 * Count);
+    llvm::sort(Events);
+    for (unsigned I = 0; I < Count; ++I)
+      EXPECT_EQ(Events[I + Count], I + 10);
+  }
+}
 
 class TestASTFrontendAction : public ASTFrontendAction {
 public:

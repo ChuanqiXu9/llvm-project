@@ -5436,7 +5436,10 @@ RecordDecl::direct_or_indirect_field_begin() const {
 }
 
 RecordDecl::field_iterator RecordDecl::noload_field_begin() const {
-  return field_iterator(decl_iterator(getDefinitionOrSelf()->FirstDecl));
+  const auto *DefinitionOrSelf = getDefinition();
+  if (!DefinitionOrSelf)
+    DefinitionOrSelf = this;
+  return field_iterator(decl_iterator(DefinitionOrSelf->FirstDecl));
 }
 
 /// completeDefinition - Notes that the definition of this type is now

@@ -232,6 +232,26 @@ Expected<unsigned> BitstreamCursor::skipRecord(unsigned AbbrevID) {
   return Code;
 }
 
+// The count is known up front. Write directly into the reserved range instead
+// of checking capacity and updating the vector size for each decoded value.
+// On failure, retain exactly the successfully decoded prefix as before.
+template <typename ReadValue>
+static Error readRecordValues(SmallVectorImpl<uint64_t> &Vals, unsigned Count,
+                              ReadValue Read) {
+  size_t Start = Vals.size();
+  Vals.resize_for_overwrite(Start + Count);
+  uint64_t *Out = Vals.data() + Start;
+  for (unsigned I = 0; I != Count; ++I) {
+    auto Value = Read();
+    if (!Value) {
+      Vals.truncate(Start + I);
+      return Value.takeError();
+    }
+    Out[I] = *Value;
+  }
+  return Error::success();
+}
+
 Expected<unsigned> BitstreamCursor::readRecord(unsigned AbbrevID,
                                                SmallVectorImpl<uint64_t> &Vals,
                                                StringRef *Blob) {
@@ -248,13 +268,9 @@ Expected<unsigned> BitstreamCursor::readRecord(unsigned AbbrevID,
     uint32_t NumElts = MaybeNumElts.get();
     if (!isSizePlausible(NumElts))
       return error("Size is not plausible");
-    Vals.reserve(Vals.size() + NumElts);
-
-    for (unsigned i = 0; i != NumElts; ++i)
-      if (Expected<uint64_t> MaybeVal = ReadVBR64(6))
-        Vals.push_back(MaybeVal.get());
-      else
-        return MaybeVal.takeError();
+    if (Error Err =
+            readRecordValues(Vals, NumElts, [&] { return ReadVBR64(6); }))
+      return std::move(Err);
     return Code;
   }
 
@@ -328,12 +344,10 @@ Expected<unsigned> BitstreamCursor::readRecord(unsigned AbbrevID,
             return MaybeVal.takeError();
         break;
       case BitCodeAbbrevOp::VBR:
-        for (; NumElts; --NumElts)
-          if (Expected<uint64_t> MaybeVal =
-                  ReadVBR64((unsigned)EltEnc.getEncodingData()))
-            Vals.push_back(MaybeVal.get());
-          else
-            return MaybeVal.takeError();
+        if (Error Err = readRecordValues(Vals, NumElts, [&] {
+              return ReadVBR64((unsigned)EltEnc.getEncodingData());
+            }))
+          return std::move(Err);
         break;
       case BitCodeAbbrevOp::Char6:
         for (; NumElts; --NumElts)

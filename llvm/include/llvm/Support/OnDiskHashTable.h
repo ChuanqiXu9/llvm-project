@@ -484,6 +484,13 @@ private:
       --NumEntriesLeft;
     }
 
+    /// Return the stored hash used by find_hashed, without decoding the key.
+    hash_value_type getHash() const {
+      const unsigned char *Hash = Ptr + (NumItemsInBucketLeft ? 0 : 2);
+      return support::endian::read<hash_value_type, llvm::endianness::little>(
+          Hash);
+    }
+
     /// Get the start of the item as written by the trait (after the hash and
     /// immediately before the key and value length).
     const unsigned char *getItem() const {

@@ -4363,7 +4363,10 @@ static bool RenderModulesOptions(Compilation &C, const Driver &D,
   // names to precompiled module files (the module is loaded only if used).
   // The -fmodule-file=<file> form can be used to unconditionally load
   // precompiled module files (whether used or not).
-  if (HaveModules || Input.getType() == clang::driver::types::TY_ModuleFile) {
+  bool NeedModuleFileInputs =
+      HaveModules || Input.getType() == clang::driver::types::TY_ModuleFile ||
+      Args.hasArg(options::OPT_fmodule_rebuild_query_snapshot_EQ);
+  if (NeedModuleFileInputs) {
     Args.AddAllArgs(CmdArgs, options::OPT_fmodule_file);
 
     // -fprebuilt-module-path specifies where to load the prebuilt module files.
@@ -4372,8 +4375,10 @@ static bool RenderModulesOptions(Compilation &C, const Driver &D,
           std::string("-fprebuilt-module-path=") + A->getValue()));
       A->claim();
     }
-  } else
+  } else {
     Args.ClaimAllArgs(options::OPT_fmodule_file);
+    Args.ClaimAllArgs(options::OPT_fprebuilt_module_path);
+  }
 
   // When building modules and generating crashdumps, we need to dump a module
   // dependency VFS alongside the output.
@@ -5753,7 +5758,10 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
       if (!Args.hasArg(options::OPT_ignore_pch))
         CmdArgs.push_back("-emit-pch");
     } else if (JA.getType() == types::TY_ModuleFile) {
-      CmdArgs.push_back("-module-file-info");
+      if (Args.hasArg(options::OPT_query_module_rebuild_info))
+        CmdArgs.push_back("-query-module-rebuild-info");
+      else
+        CmdArgs.push_back("-module-file-info");
     } else if (JA.getType() == types::TY_RewrittenObjC) {
       CmdArgs.push_back("-rewrite-objc");
       rewriteKind = RK_NonFragile;
@@ -8093,6 +8101,10 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
     EH = addExceptionArgs(Args, InputType, TC, KernelOrKext,
                           IsDeviceOffloadAction, Runtime, CmdArgs);
 
+  Args.AddLastArg(
+      CmdArgs, options::OPT_fmodule_rebuild_ignore_line_macro_impact,
+      options::OPT_fno_module_rebuild_ignore_line_macro_impact);
+
   // Handle exception personalities
   Arg *A = Args.getLastArg(
       options::OPT_fsjlj_exceptions, options::OPT_fseh_exceptions,
@@ -8786,6 +8798,30 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
     CmdArgs.push_back(Args.MakeArgString(Str));
   }
 
+  Args.AddLastArg(CmdArgs, options::OPT_ftu_snapshot_format_EQ);
+  if (Arg *A = Args.getLastArg(options::OPT_ftu_snapshot_output_EQ)) {
+    CmdArgs.push_back(
+        Args.MakeArgString("-ftu-snapshot-output=" + Twine(A->getValue())));
+    A->claim();
+  }
+
+  if (Arg *A = Args.getLastArg(options::OPT_fmodule_rebuild_query_snapshot_EQ)) {
+    CmdArgs.push_back(Args.MakeArgString(
+        "-fmodule-rebuild-query-snapshot=" + Twine(A->getValue())));
+    A->claim();
+  }
+
+  if (Arg *A = Args.getLastArg(options::OPT_fmodule_rebuild_query_reasons)) {
+    CmdArgs.push_back("-fmodule-rebuild-query-reasons");
+    A->claim();
+  }
+
+  if (Arg *A = Args.getLastArg(
+          options::OPT_fmodule_rebuild_query_unchanged_modules_EQ)) {
+    CmdArgs.push_back(Args.MakeArgString(
+        "-fmodule-rebuild-query-unchanged-modules=" + Twine(A->getValue())));
+    A->claim();
+  }
   // Add the "-o out -x type src.c" flags last. This is done primarily to make
   // the -cc1 command easier to edit when reproducing compiler crashes.
   if (Output.getType() == types::TY_Dependencies) {

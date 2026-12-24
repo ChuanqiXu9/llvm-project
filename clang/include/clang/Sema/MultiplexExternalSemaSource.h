@@ -113,6 +113,8 @@ public:
                                       const DeclContext *OriginalDC) override;
 
   bool LoadExternalSpecializations(const Decl *D, bool OnlyPartial) override;
+  bool
+  LoadExternalExplicitSpecializations(const FunctionTemplateDecl *D) override;
 
   bool
   LoadExternalSpecializations(const Decl *D,

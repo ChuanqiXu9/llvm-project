@@ -116,6 +116,9 @@ enum ActionKind {
   /// Dump information about a module file.
   ModuleFileInfo,
 
+  /// Query the rebuild-related impact tables in a module file.
+  QueryModuleRebuildInfo,
+
   /// Load and verify that a PCH file is usable.
   VerifyPCH,
 
@@ -572,6 +575,25 @@ public:
   /// minimization hints.
   std::string DumpMinimizationHintsPath;
 
+  enum class TUSnapshotFormatKind { Bitstream, JSON };
+  TUSnapshotFormatKind TUSnapshotFormat = TUSnapshotFormatKind::Bitstream;
+
+  /// Output path for the compiler-owned TU snapshot.
+  std::string TUSnapshotOutputPath;
+
+  /// Input path for a snapshot; its format is detected from its contents.
+  std::string ModuleRebuildQuerySnapshotPath;
+
+  /// Optional trusted list of modules unchanged since the snapshot compilation.
+  std::string ModuleRebuildQueryUnchangedModulesPath;
+
+  /// Set by the query action when contextual lookup requires AST nodes.
+  bool ModuleRebuildQueryNeedsAST = false;
+
+  /// Whether to emit detailed rebuild reasons in query output.
+  LLVM_PREFERRED_TYPE(bool)
+  unsigned ModuleRebuildQueryReasons : 1;
+
 public:
   FrontendOptions()
       : DisableFree(false), RelocatablePCH(false), ShowHelp(false),
@@ -590,7 +612,8 @@ public:
         UseClangIRPipeline(false), ClangIRDisablePasses(false),
         ClangIRDisableCIRVerifier(false), ClangIREnableIdiomRecognizer(false),
         ClangIRCallConvLowering(true), ClangIRLibOptEnabled(false),
-        TimeTraceGranularity(500), TimeTraceVerbose(false) {}
+        TimeTraceGranularity(500), TimeTraceVerbose(false),
+        ModuleRebuildQueryReasons(false) {}
 
   /// getInputKindForExtension - Return the appropriate input kind for a file
   /// extension. For example, "c" would return Language::C.

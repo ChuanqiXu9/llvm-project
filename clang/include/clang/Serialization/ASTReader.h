@@ -16,6 +16,7 @@
 #include "clang/AST/Type.h"
 #include "clang/Basic/Diagnostic.h"
 #include "clang/Basic/DiagnosticOptions.h"
+#include "clang/Basic/FileEntry.h"
 #include "clang/Basic/IdentifierTable.h"
 #include "clang/Basic/OpenCLOptions.h"
 #include "clang/Basic/SourceLocation.h"
@@ -107,6 +108,12 @@ class Token;
 class TypedefNameDecl;
 class ValueDecl;
 class VarDecl;
+
+namespace serialization {
+namespace reader {
+struct DeclInfoLookupTable;
+}
+} // namespace serialization
 
 /// Abstract interface for callback invocations by the ASTReader.
 ///
@@ -526,6 +533,14 @@ private:
   // A TimeRegion used to start and stop ReadTimer via RAII.
   std::optional<llvm::TimeRegion> ReadTimeRegion;
 
+  /// Only read module control information and impact tables. Such a reader
+  /// cannot subsequently be used to deserialize AST nodes.
+  const bool IsModuleRebuildQuery;
+
+  /// Existing files that the query caller guarantees are byte-identical to
+  /// those used to produce its snapshot. Only query-only readers may skip them.
+  llvm::StringMap<FileEntryRef> ModuleRebuildQueryUnchangedModules;
+
   /// The location where the module file will be considered as
   /// imported from. For non-module AST types it should be invalid.
   SourceLocation CurrentImportLoc;
@@ -678,6 +693,16 @@ private:
   llvm::DenseMap<Decl*, llvm::SmallVector<NamedDecl*, 2>>
     AnonymousDeclarationsForMerging;
 
+  /// Nonzero serialized anonymous-declaration numbers of imported decls.
+  /// In particular, a reduced BMI omits a function's lexical decl list.
+  llvm::DenseMap<const NamedDecl *, unsigned> ImportedAnonymousDeclNumbers;
+
+  /// Cache for canonical semantic type hashes during snapshot/query hashing.
+  mutable llvm::DenseMap<const void *, uint64_t> SemanticTypeHashCache;
+
+  /// Map from numbering information for lambdas to the corresponding lambdas.
+  llvm::DenseMap<std::pair<const Decl *, unsigned>, NamedDecl *>
+      LambdaDeclarationsForMerging;
   /// Key used to identify LifetimeExtendedTemporaryDecl for merging,
   /// containing the lifetime-extending declaration and the mangling number.
   using LETemporaryKey = std::pair<Decl *, unsigned>;
@@ -728,8 +753,32 @@ private:
   /// Split partial specialization from specialization to speed up lookups.
   SpecLookupTableTy PartialSpecializationsLookups;
 
+  /// Global lookup table for DeclInfoHash -> GlobalDeclID.
+  /// This table merges lookup tables from all loaded modules.
+  std::unique_ptr<serialization::reader::DeclInfoLookupTable> DeclInfoLookup;
+
+  /// Rebuild queries usually need only a small subset of the global index.
+  /// Cache those lookups instead of merging every module's declaration table.
+  bool UseLazyDeclInfoLookup = false;
+  /// Boolean rebuild queries may probe only the requested name after importing
+  /// a complete named-module closure. Every matching provider is still visited.
+  /// Unqueried entries may defer errors and identifier listener callbacks.
+  bool UseLazyDeclContextLookup = false;
+  llvm::DenseMap<uint64_t, GlobalDeclID> LazyDeclInfoLookups;
+
+  /// Per-module-file DeclInfo lookup tables. Each table contains only the
+  /// decls local to that file. Used for copy-directed references such as
+  /// decl update targets, where the writer recorded which module file's
+  /// redeclaration copy it meant; the global merged table cannot serve this
+  /// because it returns an arbitrary copy and condense() erases per-file
+  /// attribution.
+  llvm::DenseMap<ModuleFile *,
+                 std::unique_ptr<serialization::reader::DeclInfoLookupTable>>
+      PerFileDeclInfoLookups;
+
   bool LoadExternalSpecializationsImpl(SpecLookupTableTy &SpecLookups,
-                                       const Decl *D);
+                                       const Decl *D,
+                                       bool OnlyExplicit = false);
   bool LoadExternalSpecializationsImpl(SpecLookupTableTy &SpecLookups,
                                        const Decl *D,
                                        ArrayRef<TemplateArgument> TemplateArgs);
@@ -876,6 +925,11 @@ private:
   /// Mapping from identifiers that have a macro history to the global
   /// IDs have not yet been deserialized to the global IDs of those macros.
   PendingMacroIDsMap PendingMacroIDs;
+
+  /// Dependency-first ranks shared by lazy macro loads. Named-module import
+  /// edges are fixed once loaded; later imports can extend this ordering.
+  llvm::DenseMap<ModuleFile *, unsigned> MacroDependencyOrder;
+  unsigned getMacroDependencyOrder(ModuleFile *M);
 
   using GlobalPreprocessedEntityMapType =
       ContinuousRangeMap<unsigned, ModuleFile *, 4>;
@@ -1160,6 +1214,9 @@ private:
 
   /// The number of macros de-serialized from the chain.
   unsigned NumMacrosRead = 0;
+
+  /// Module visits while ordering pending macro definitions by dependency.
+  unsigned NumMacroDependencyVisits = 0;
 
   /// The total number of macros stored in the chain.
   unsigned TotalNumMacros = 0;
@@ -1608,6 +1665,22 @@ private:
   /// definition from.
   RelocationResult getModuleForRelocationChecks(ModuleFile &F,
                                                 bool DirectoryCheck = false);
+
+  /// Handle DECL_INFO_PLACEHOLDERS record.
+  llvm::Error handleDeclInfoPlaceholders(ModuleFile &F, StringRef Blob);
+
+  /// Load DeclInfos from DECL_INFOS record.
+  /// RecordBitNo is the record position in AST_BLOCK.
+  llvm::Error loadDeclInfos(ModuleFile &F, uint64_t RecordBitNo);
+
+  /// Load DeclInfo lookup table from DECLINFO_LOOKUP_TABLE record.
+  /// RecordBitNo is the record position in AST_BLOCK.
+  /// Called from handleDeclInfoPlaceholders to ensure the table is ready early.
+  llvm::Error loadDeclInfoLookupTable(ModuleFile &F, uint64_t RecordBitNo);
+
+  /// Load local declaration hashes from DECL_HASHES record.
+  llvm::Error loadDeclHashes(ModuleFile &F, const RecordData &Record,
+                             StringRef Blob);
   ASTReadResult ReadModuleMapFileBlock(RecordData &Record, ModuleFile &F,
                                        const ModuleFile *ImportedBy,
                                        unsigned ClientLoadCapabilities);
@@ -1821,6 +1894,9 @@ public:
   ///
   /// \param ReadTimer If non-null, a timer used to track the time spent
   /// deserializing.
+  ///
+  /// \param IsModuleRebuildQuery Only load the information needed to compare
+  /// module impacts, without initializing AST deserialization state.
   ASTReader(Preprocessor &PP, ModuleCache &ModCache, ASTContext *Context,
             const PCHContainerReader &PCHContainerRdr,
             const CodeGenOptions &CodeGenOpts,
@@ -1834,10 +1910,28 @@ public:
             bool ForceValidateUserInputs = true,
             bool ValidateASTInputFilesContent = false,
             bool UseGlobalIndex = true,
-            std::unique_ptr<llvm::Timer> ReadTimer = {});
+            std::unique_ptr<llvm::Timer> ReadTimer = {},
+            bool IsModuleRebuildQuery = false);
   ASTReader(const ASTReader &) = delete;
   ASTReader &operator=(const ASTReader &) = delete;
   ~ASTReader() override;
+
+  bool isModuleRebuildQuery() const { return IsModuleRebuildQuery; }
+
+  void setUseLazyDeclInfoLookup(bool Value) { UseLazyDeclInfoLookup = Value; }
+  void setUseLazyDeclContextLookup(bool Value) {
+    UseLazyDeclContextLookup = Value;
+  }
+
+  void
+  setModuleRebuildQueryUnchangedModules(llvm::StringMap<FileEntryRef> Modules) {
+    assert(IsModuleRebuildQuery && "cannot skip imports in a full AST reader");
+    ModuleRebuildQueryUnchangedModules = std::move(Modules);
+  }
+
+  bool isModuleUnchangedForRebuildQuery(StringRef Name) const {
+    return ModuleRebuildQueryUnchangedModules.contains(Name);
+  }
 
   SourceManager &getSourceManager() const { return SourceMgr; }
   FileManager &getFileManager() const { return FileMgr; }
@@ -2141,7 +2235,7 @@ public:
 
   /// Map from a local declaration ID within a given module to a
   /// global declaration ID.
-  GlobalDeclID getGlobalDeclID(ModuleFile &F, LocalDeclID LocalID) const;
+  GlobalDeclID getGlobalDeclID(ModuleFile &F, LocalDeclID LocalID);
 
   /// Returns true if global DeclID \p ID originated from module \p M.
   bool isDeclIDFromModule(GlobalDeclID ID, ModuleFile &M) const;
@@ -2153,6 +2247,58 @@ public:
 
   /// Returns the source location for the decl \p ID.
   SourceLocation getSourceLocationForDeclID(GlobalDeclID ID);
+
+  /// Resolve a DeclInfoID to a GlobalDeclID.
+  /// \param F The module file that contains the DeclInfo records.
+  /// \param ID The DeclInfoID to resolve.
+  /// This looks up the DeclInfo from F's DECLINFO_BLOCK, then uses the Hash
+  /// to find the corresponding LocalDeclID in the target module's lookup table.
+  GlobalDeclID resolveDeclInfoID(ModuleFile &F, DeclInfoID ID);
+
+  /// Resolve a DeclInfoID reference from F, directing the hash lookup to the
+  /// module file with the given index in F's module file numbering (the same
+  /// numbering LocalDeclID uses: N maps to F.TransitiveImports[N-1]). Used
+  /// for copy-sensitive references such as decl update targets, where the
+  /// writer recorded which module file's redeclaration copy the update was
+  /// written against. An index of 0 falls back to the global lookup.
+  GlobalDeclID resolveDeclInfoIDInOwnerFile(ModuleFile &F, DeclInfoID ID,
+                                            unsigned OwnerModuleFileIndex);
+
+  /// Get a declaration hash stored in the owning module file.
+  std::optional<uint64_t> getStoredDeclHash(GlobalDeclID ID) const;
+  std::optional<uint64_t> getStoredDeclHash(const Decl *D) const;
+  unsigned getImportedAnonymousDeclNumber(const NamedDecl *D) const {
+    return ImportedAnonymousDeclNumbers.lookup(D);
+  }
+  llvm::DenseMap<const void *, uint64_t> &getSemanticTypeHashCache() const {
+    return SemanticTypeHashCache;
+  }
+
+  /// Resolve a snapshot lookup anchor in its physical owning BMI.
+  Decl *lookupDeclByIdentity(ModuleFile &F, uint64_t Identity);
+
+  /// Check the serialized declaration index without loading the declaration.
+  bool hasDeclWithIdentity(ModuleFile &F, uint64_t Identity);
+
+  /// Lookup a declaration impact in the given module file by DeclIdentity.
+  std::optional<uint64_t> lookupDeclImpact(ModuleFile &F,
+                                           uint64_t DeclIdentity) const;
+
+  /// Lookup a macro impact in the given module file by macro name.
+  std::optional<uint64_t> lookupMacroImpact(ModuleFile &F,
+                                            StringRef MacroName) const;
+
+  /// Visit final exported macro states without probing absent names. Stop when
+  /// Visit returns false. Does not deserialize AST declarations or macros.
+  void
+  visitMacroImpacts(ModuleFile &F,
+                    llvm::function_ref<bool(StringRef, uint64_t)> Visit) const;
+
+  /// Return the number of declaration impact entries in the given module.
+  unsigned getDeclImpactEntryCount(ModuleFile &F) const;
+
+  /// Return the number of macro impact entries in the given module.
+  unsigned getMacroImpactEntryCount(ModuleFile &F) const;
 
   /// Resolve a declaration ID into a declaration, potentially
   /// building a new declaration.
@@ -2236,6 +2382,8 @@ public:
                                       uint64_t *StartOfBlockOffset = nullptr);
 
   bool LoadExternalSpecializations(const Decl *D, bool OnlyPartial) override;
+  bool
+  LoadExternalExplicitSpecializations(const FunctionTemplateDecl *D) override;
 
   bool
   LoadExternalSpecializations(const Decl *D,
@@ -2535,6 +2683,14 @@ public:
                                          SourceLocation Loc) const {
     if (Loc.isInvalid())
       return Loc;
+
+    // When a downstream C++20 BMI is reused against a rebuilt upstream BMI
+    // whose source-location space shrank, an out-of-range cross-module offset
+    // must not overflow into another ModuleFile's SLocEntry range.
+    if (ModuleFile.StandardCXXModule && ModuleFile.SLocSpaceSize &&
+        (Loc.getOffset() < 2 ||
+         Loc.getOffset() - 2 >= ModuleFile.SLocSpaceSize))
+      return SourceLocation();
 
     // FIXME: TranslateSourceLocation is not re-enterable. It is problematic
     // to call TranslateSourceLocation on a translated source location.

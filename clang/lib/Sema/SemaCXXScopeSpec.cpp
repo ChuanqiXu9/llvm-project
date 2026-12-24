@@ -16,11 +16,14 @@
 #include "clang/AST/ExprCXX.h"
 #include "clang/AST/NestedNameSpecifier.h"
 #include "clang/Basic/PartialDiagnostic.h"
+#include "clang/Frontend/TUSnapshot.h"
+#include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/DeclSpec.h"
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Template.h"
 #include "clang/Sema/TypoCorrection.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/Support/SaveAndRestore.h"
 using namespace clang;
 
 /// Find the current instantiation that associated with the given type.
@@ -193,6 +196,11 @@ bool Sema::RequireCompleteDeclContext(CXXScopeSpec &SS,
   SourceLocation loc = SS.getLastQualifierNameLoc();
   if (loc.isInvalid()) loc = SS.getRange().getBegin();
 
+  // Completing a scope for lookup does not observe its instance layout.
+  bool Unused = false;
+  auto *Collector = PP.getTUSnapshotCollector();
+  llvm::SaveAndRestore<bool> LookupOnly(
+      Collector ? Collector->CompletingMemberLookup : Unused, true);
   // The type must be complete.
   if (RequireCompleteType(loc, Context.getCanonicalTagType(tag),
                           diag::err_incomplete_nested_name_spec,

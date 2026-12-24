@@ -59,6 +59,7 @@
 #include "llvm/ADT/FoldingSet.h"
 #include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/ADT/SmallVector.h"
+#include "llvm/ADT/Twine.h"
 #include "llvm/ADT/iterator_range.h"
 #include "llvm/Bitstream/BitstreamReader.h"
 #include "llvm/Support/ErrorHandling.h"
@@ -692,6 +693,8 @@ void ASTDeclReader::VisitNamedDecl(NamedDecl *ND) {
   VisitDecl(ND);
   ND->setDeclName(Record.readDeclarationName());
   AnonymousDeclNumber = Record.readInt();
+  if (AnonymousDeclNumber)
+    Reader.ImportedAnonymousDeclNumbers.try_emplace(ND, AnonymousDeclNumber);
 }
 
 void ASTDeclReader::VisitTypeDecl(TypeDecl *TD) {
@@ -760,6 +763,10 @@ RedeclarableResult ASTDeclReader::VisitTagDecl(TagDecl *TD) {
   case 2: // TypedefNameForAnonDecl
     NamedDeclForTagDecl = readDeclID();
     TypedefNameForLinkage = Record.readIdentifier();
+    // Separate blocks can introduce the same typedef name in one function.
+    // Merge local tags by their serialized ordinal, like named local classes.
+    if (TD->getLexicalDeclContext()->isFunctionOrMethod())
+      TypedefNameForLinkage = nullptr;
     break;
   default:
     llvm_unreachable("unexpected tag info kind");
@@ -2040,7 +2047,8 @@ void ASTDeclReader::ReadCXXDefinitionData(
 
     auto &Lambda = static_cast<CXXRecordDecl::LambdaDefinitionData &>(Data);
 
-    BitsUnpacker LambdaBits(Record.readInt());
+    uint64_t Flags = Record.readInt();
+    BitsUnpacker LambdaBits(static_cast<uint32_t>(Flags));
     Lambda.DependencyKind = LambdaBits.getNextBits(/*Width=*/2);
     Lambda.IsGenericLambda = LambdaBits.getNextBit();
     Lambda.CaptureDefault = LambdaBits.getNextBits(/*Width=*/2);
@@ -2051,7 +2059,7 @@ void ASTDeclReader::ReadCXXDefinitionData(
     Lambda.ManglingNumber = Record.readInt();
     if (unsigned DeviceManglingNumber = Record.readInt())
       Reader.getContext().DeviceLambdaManglingNumbers[D] = DeviceManglingNumber;
-    Lambda.IndexInContext = IndexInLambdaContext;
+    Lambda.IndexInContext = LambdaContext ? IndexInLambdaContext : Flags >> 32;
     Lambda.ContextDecl = LambdaContext;
     Capture *ToCapture = nullptr;
     if (Lambda.NumCaptures) {
@@ -3888,6 +3896,28 @@ static void inheritDefaultTemplateArguments(ASTContext &Context,
   }
 }
 
+static bool hasCompatibleTemplateParameterListShape(
+    const TemplateParameterList *LHS, const TemplateParameterList *RHS) {
+  if (LHS->size() != RHS->size())
+    return false;
+
+  for (unsigned I = 0, N = LHS->size(); I != N; ++I) {
+    const NamedDecl *LHSParam = LHS->getParam(I);
+    const NamedDecl *RHSParam = RHS->getParam(I);
+    if (LHSParam->getKind() != RHSParam->getKind())
+      return false;
+
+    const auto *LHSTTP = dyn_cast<TemplateTemplateParmDecl>(LHSParam);
+    const auto *RHSTTP = dyn_cast<TemplateTemplateParmDecl>(RHSParam);
+    if (LHSTTP &&
+        !hasCompatibleTemplateParameterListShape(
+            LHSTTP->getTemplateParameters(), RHSTTP->getTemplateParameters()))
+      return false;
+  }
+
+  return true;
+}
+
 // [basic.link]/p10:
 //    If two declarations of an entity are attached to different modules,
 //    the program is ill-formed;
@@ -3962,6 +3992,34 @@ void ASTDeclReader::checkMultipleDefinitionInNamedModules(ASTReader &Reader,
 void ASTDeclReader::attachPreviousDecl(ASTReader &Reader, Decl *D,
                                        Decl *Previous, Decl *Canon) {
   assert(D && Previous);
+
+  // A DeclInfo collision must never be allowed to form a malformed redecl
+  // chain. The casts below are unchecked in release builds, and merging
+  // function templates with different template-heads would otherwise walk one
+  // parameter list using the size of the other.
+  bool HasCompatibleRedeclKinds =
+      D->getKind() == Previous->getKind() ||
+      (isa<TypedefNameDecl>(D) && isa<TypedefNameDecl>(Previous));
+  if (!HasCompatibleRedeclKinds) {
+    Reader.Error((llvm::Twine("cannot attach a previous ") +
+                  Previous->getDeclKindName() + " declaration to a " +
+                  D->getDeclKindName() + " declaration")
+                     .str());
+    return;
+  }
+
+  if (const auto *TD = dyn_cast<TemplateDecl>(D)) {
+    const auto *PreviousTD = cast<TemplateDecl>(Previous);
+    if (!hasCompatibleTemplateParameterListShape(
+            TD->getTemplateParameters(),
+            PreviousTD->getTemplateParameters())) {
+      Reader.Error((llvm::Twine("cannot merge ") + D->getDeclKindName() +
+                    " declarations with incompatible template parameter "
+                    "lists")
+                       .str());
+      return;
+    }
+  }
 
   switch (D->getKind()) {
 #define ABSTRACT_DECL(TYPE)
@@ -5051,11 +5109,20 @@ void ASTDeclReader::UpdateDecl(Decl *D) {
     }
 
     case DeclUpdateKind::CXXResolvedExceptionSpec: {
+      auto *FD = dyn_cast<FunctionDecl>(D);
+      if (!FD) {
+        Reader.Error(
+            (llvm::Twine("CXXResolvedExceptionSpec update expected a "
+                         "FunctionDecl target, but resolved to ") +
+             D->getDeclKindName())
+                .str());
+        return;
+      }
+
       SmallVector<QualType, 8> ExceptionStorage;
       auto ESI = Record.readExceptionSpecInfo(ExceptionStorage);
 
       // Update this declaration's exception specification, if needed.
-      auto *FD = cast<FunctionDecl>(D);
       auto *FPT = FD->getType()->castAs<FunctionProtoType>();
       // FIXME: If the exception specification is already present, check that it
       // matches.

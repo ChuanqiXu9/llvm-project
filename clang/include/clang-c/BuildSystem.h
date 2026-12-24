@@ -18,6 +18,7 @@
 #include "clang-c/CXString.h"
 #include "clang-c/ExternC.h"
 #include "clang-c/Platform.h"
+#include <stddef.h>
 #include <time.h>
 
 LLVM_CLANG_C_EXTERN_C_BEGIN
@@ -32,6 +33,93 @@ LLVM_CLANG_C_EXTERN_C_BEGIN
  * \c -fbuild-session-timestamp= option.
  */
 CINDEX_LINKAGE unsigned long long clang_getBuildSessionTimestamp(void);
+
+typedef struct {
+  const char *Name;
+  const char *PCMPath;
+} CXRebuildQueryModule;
+
+/// The caller must establish unchanged source, headers and compile options.
+typedef struct {
+  /// Set to sizeof(CXRebuildQueryOptions); inputs must outlive the call.
+  unsigned Size;
+  /// Existing TU snapshot in JSON or bitstream format.
+  const char *SnapshotPath;
+  /// Absolute base for relative paths; does not change the process directory.
+  /// Any argv -working-directory must resolve to this same directory.
+  const char *WorkingDirectory;
+  /// Expanded single-TU clang argv with argv[0]; no response or config files.
+  const char *const *Argv;
+  unsigned Argc;
+  /// Replaces command-line module mappings and prebuilt search paths.
+  const CXRebuildQueryModule *Modules;
+  unsigned NumModules;
+  /// Promises PCM byte equality against this snapshot, excluding imports.
+  const char *const *UnchangedModules;
+  unsigned NumUnchangedModules;
+} CXRebuildQueryOptions;
+
+/// Only NoRebuild permits reuse. The query stops at the first input preventing
+/// reuse: Rebuild if it is a confirmed change, Unknown if it is inconclusive.
+typedef enum {
+  CXRebuildQuery_Unknown = 0,
+  CXRebuildQuery_Rebuild = 1,
+  CXRebuildQuery_NoRebuild = 2
+} CXRebuildQueryResult;
+
+typedef struct {
+  const char *Kind;
+  const char *ModuleName;
+  const char *Identity;
+  const char *DeclKind;
+  const char *DisplayName;
+  const char *Source;
+  const char *Detail;
+} CXRebuildQueryReason;
+
+/// Zero-initialize before querying; dispose after use, including on failure.
+typedef struct {
+  /// Array and strings remain valid until clang_disposeRebuildQueryReasons.
+  const CXRebuildQueryReason *Items;
+  size_t Count;
+} CXRebuildQueryReasons;
+
+/// An empty non-NULL Reasons receives the reason for the input that stopped the
+/// query; requesting it does not change the result.
+/// The query does not enable process-wide crash recovery. If the host enables
+/// it with clang_toggleCrashRecovery(), a recovered crash returns Unknown with
+/// an error and no partial reasons. The safety thread opt-out is respected.
+CINDEX_LINKAGE CXRebuildQueryResult clang_queryModuleRebuild(
+    const CXRebuildQueryOptions *Options,
+    /// Optional caller buffer for NUL-terminated, possibly truncated errors.
+    char *ErrorBuffer,
+    /// Must be zero when ErrorBuffer is NULL.
+    size_t ErrorBufferSize, CXRebuildQueryReasons *Reasons);
+
+/// Frees and clears the result; accepts NULL and empty results.
+CINDEX_LINKAGE void
+clang_disposeRebuildQueryReasons(CXRebuildQueryReasons *Reasons);
+
+/// Reusable session for one build step. Keep the toolchain, driver environment
+/// and configuration files stable until disposal. The session caches parsed
+/// invocations and verifies PCM content before reusing a cached digest.
+typedef struct CXModuleRebuildSessionImpl *CXModuleRebuildSession;
+
+/// Create a reusable rebuild query session. \p options is reserved (pass 0).
+/// Must be disposed with \c clang_ModuleRebuildSession_dispose().
+CINDEX_LINKAGE CXModuleRebuildSession
+clang_ModuleRebuildSession_create(unsigned options);
+
+/// Same contract as clang_queryModuleRebuild(). Concurrent calls may share
+/// \p Session. Input files must stay stable during a call. A PCM may be
+/// replaced between calls, even if its size and timestamp do not change.
+CINDEX_LINKAGE CXRebuildQueryResult clang_ModuleRebuildSession_query(
+    CXModuleRebuildSession Session, const CXRebuildQueryOptions *Options,
+    char *ErrorBuffer, size_t ErrorBufferSize, CXRebuildQueryReasons *Reasons);
+
+/// Dispose the session after all queries have returned. Accepts NULL.
+CINDEX_LINKAGE void
+clang_ModuleRebuildSession_dispose(CXModuleRebuildSession Session);
 
 /**
  * Object encapsulating information about overlaying virtual

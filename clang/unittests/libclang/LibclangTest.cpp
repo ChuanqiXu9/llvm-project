@@ -12,12 +12,15 @@
 #include "clang-c/Rewrite.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/Config/llvm-config.h"
 #include "llvm/Support/Chrono.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/FileSystem.h"
+#include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/Path.h"
 #include "llvm/Support/raw_ostream.h"
 #include "gtest/gtest.h"
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <functional>
@@ -25,6 +28,9 @@
 #include <memory>
 #include <optional>
 #include <set>
+#ifdef LLVM_ON_UNIX
+#include <signal.h>
+#endif
 #define DEBUG_TYPE "libclang-test"
 
 TEST(libclang, clang_parseTranslationUnit2_InvalidArgs) {
@@ -458,6 +464,773 @@ TEST_F(ModuleCachePruneTest, PruneWithCallback) {
   EXPECT_TRUE(llvm::sys::fs::exists(FreshPCMFile));
   EXPECT_FALSE(contains(FreshPCMFile));
   EXPECT_FALSE(contains(FreshSubDir));
+}
+
+namespace {
+constexpr const char EmptyRebuildSnapshot[] = R"json(
+{"version":2,"serialized_asts":[],"modules":[],"decl_deps":[],"macro_deps":[]}
+)json";
+constexpr const char ModuleRebuildSnapshot[] = R"json(
+{"version":2,"serialized_asts":[],"modules":[{"name":"A"}],
+ "decl_deps":[],"macro_deps":[]}
+)json";
+constexpr const char CycleRebuildSnapshot[] = R"json(
+{"version":2,"serialized_asts":[],"modules":[{"name":"A"}],
+ "decl_deps":[{"module_unit":"A","identity":"0x1",
+ "impact":"0xffffffffffffffff","kind":"class_layout",
+ "display_name":"struct Widget","source":"ast"}],"macro_deps":[]}
+)json";
+
+class LibclangRebuildQueryTest : public ::testing::Test {
+protected:
+  std::string TestDir;
+  const char *DefaultArgv[4] = {"clang", "-std=c++20", "-c", "nonexistent.cpp"};
+  CXRebuildQueryOptions Options{};
+  CXRebuildQueryReasons Reasons{};
+  char Error[512] = {};
+
+  void SetUp() override {
+    llvm::SmallString<256> Dir;
+    ASSERT_FALSE(llvm::sys::fs::createUniqueDirectory("libclang-rebuild", Dir));
+    ASSERT_FALSE(llvm::sys::fs::make_absolute(Dir));
+    TestDir = std::string(Dir.str());
+    Options.Size = sizeof(Options);
+    Options.SnapshotPath = "snapshot.json";
+    Options.WorkingDirectory = TestDir.c_str();
+    Options.Argv = DefaultArgv;
+    Options.Argc = std::size(DefaultArgv);
+    writeFile(Options.SnapshotPath, EmptyRebuildSnapshot);
+  }
+
+  void TearDown() override {
+    clang_disposeRebuildQueryReasons(&Reasons);
+    if (!TestDir.empty())
+      EXPECT_FALSE(llvm::sys::fs::remove_directories(TestDir));
+  }
+
+  std::string path(llvm::StringRef Name) const {
+    llvm::SmallString<256> Path(TestDir);
+    llvm::sys::path::append(Path, Name);
+    return std::string(Path.str());
+  }
+
+  void writeFile(llvm::StringRef Name, llvm::StringRef Contents) {
+    std::ofstream OS(path(Name), std::ios::binary);
+    ASSERT_TRUE(OS.good());
+    OS << Contents.str();
+    OS.close();
+    ASSERT_TRUE(OS.good());
+  }
+
+  CXRebuildQueryResult query(const CXRebuildQueryOptions *Request,
+                             bool Detailed) {
+    clang_disposeRebuildQueryReasons(&Reasons);
+    std::strcpy(Error, "stale error");
+    return clang_queryModuleRebuild(Request, Error, sizeof(Error),
+                                    Detailed ? &Reasons : nullptr);
+  }
+
+  CXRebuildQueryResult query(bool Detailed) {
+    return query(&Options, Detailed);
+  }
+
+  void expectNoRebuild() {
+    for (bool Detailed : {false, true}) {
+      SCOPED_TRACE(Detailed);
+      EXPECT_EQ(CXRebuildQuery_NoRebuild, query(Detailed)) << Error;
+      EXPECT_STREQ("", Error);
+      EXPECT_EQ(0u, Reasons.Count);
+      EXPECT_EQ(nullptr, Reasons.Items);
+    }
+  }
+
+  void expectUnknown(const CXRebuildQueryOptions *Request) {
+    for (bool Detailed : {false, true}) {
+      SCOPED_TRACE(Detailed);
+      EXPECT_EQ(CXRebuildQuery_Unknown, query(Request, Detailed));
+      EXPECT_NE('\0', Error[0]);
+      EXPECT_STRNE("stale error", Error);
+      EXPECT_TRUE(Reasons.Count == 0 || Reasons.Items != nullptr);
+    }
+  }
+};
+} // namespace
+
+TEST_F(LibclangRebuildQueryTest, EmptySnapshot) {
+  llvm::SmallString<256> Before, After;
+  ASSERT_FALSE(llvm::sys::fs::current_path(Before));
+  ASSERT_TRUE(llvm::sys::path::is_absolute(Options.WorkingDirectory));
+  ASSERT_FALSE(llvm::sys::fs::exists(path("nonexistent.cpp")));
+  expectNoRebuild();
+  EXPECT_EQ(CXRebuildQuery_NoRebuild,
+            clang_queryModuleRebuild(&Options, nullptr, 0, nullptr));
+  ASSERT_FALSE(llvm::sys::fs::current_path(After));
+  EXPECT_EQ(Before, After);
+  EXPECT_FALSE(llvm::sys::fs::exists(path("nonexistent.o")));
+}
+
+#if defined(LLVM_ON_UNIX) && GTEST_HAS_DEATH_TEST
+TEST_F(LibclangRebuildQueryTest, PreservesHostSegvHandler) {
+  auto CheckHandler = [&] {
+    clang_toggleCrashRecovery(0);
+    ASSERT_EQ(0, unsetenv("LIBCLANG_DISABLE_CRASH_RECOVERY"));
+    struct sigaction Host{};
+    Host.sa_sigaction = [](int, siginfo_t *, void *) { std::_Exit(1); };
+    Host.sa_flags = SA_SIGINFO;
+    sigemptyset(&Host.sa_mask);
+    ASSERT_EQ(0, sigaction(SIGSEGV, &Host, nullptr));
+
+    ASSERT_EQ(CXRebuildQuery_NoRebuild, query(false)) << Error;
+
+    struct sigaction After{};
+    ASSERT_EQ(0, sigaction(SIGSEGV, nullptr, &After));
+    ASSERT_TRUE(After.sa_flags & SA_SIGINFO);
+    EXPECT_EQ(Host.sa_sigaction, After.sa_sigaction);
+  };
+  // Isolate the process-wide signal disposition and crash recovery setting
+  // from other libclang tests.
+  ASSERT_EXIT(
+      {
+        CheckHandler();
+        // In threadsafe mode the child re-executes SetUp with its own TestDir.
+        TearDown();
+        std::_Exit(HasFailure() ? 1 : 0);
+      },
+      ::testing::ExitedWithCode(0), "");
+}
+#endif
+
+TEST_F(LibclangRebuildQueryTest, InvalidSnapshots) {
+  struct {
+    const char *Name;
+    const char *Contents;
+    const char *Kind;
+    const char *Detail;
+  } Cases[] = {
+      {"missing.json", nullptr, "query-error", "snapshot-load-failed"},
+      {"corrupt.json", "{", "query-error", "snapshot-load-failed"},
+      {"invalid.json", "{}", "query-error", "snapshot-load-failed"},
+      {"old.json",
+       R"json({"version":1,"serialized_asts":[],"modules":[],"decl_deps":[],"macro_deps":[]})json",
+       "snapshot-version-mismatch", "snapshot-version-unsupported"},
+      {"future.json",
+       R"json({"version":999,"serialized_asts":[],"modules":[],"decl_deps":[],"macro_deps":[]})json",
+       "snapshot-version-mismatch", "snapshot-version-unsupported"}};
+  for (const auto &Case : Cases) {
+    SCOPED_TRACE(Case.Name);
+    if (Case.Contents)
+      writeFile(Case.Name, Case.Contents);
+    Options.SnapshotPath = Case.Name;
+    expectUnknown(&Options);
+    ASSERT_EQ(1u, Reasons.Count);
+    ASSERT_NE(nullptr, Reasons.Items);
+    EXPECT_STREQ(Case.Kind, Reasons.Items[0].Kind);
+    EXPECT_STREQ(Case.Detail, Reasons.Items[0].Detail);
+  }
+}
+
+TEST_F(LibclangRebuildQueryTest, InvalidOptions) {
+  expectUnknown(nullptr);
+  struct {
+    const char *Name;
+    void (*Invalidate)(CXRebuildQueryOptions &);
+  } Cases[] = {
+      {"zero size", [](auto &O) { O.Size = 0; }},
+      {"short size", [](auto &O) { --O.Size; }},
+      {"large size", [](auto &O) { ++O.Size; }},
+      {"null snapshot", [](auto &O) { O.SnapshotPath = nullptr; }},
+      {"empty snapshot", [](auto &O) { O.SnapshotPath = ""; }},
+      {"null directory", [](auto &O) { O.WorkingDirectory = nullptr; }},
+      {"empty directory", [](auto &O) { O.WorkingDirectory = ""; }},
+      {"relative directory", [](auto &O) { O.WorkingDirectory = "."; }},
+      {"null argv", [](auto &O) { O.Argv = nullptr; }},
+      {"empty argv", [](auto &O) { O.Argc = 0; }},
+      {"only executable", [](auto &O) { O.Argc = 1; }},
+      {"null modules with count", [](auto &O) { O.NumModules = 1; }},
+      {"null unchanged with count",
+       [](auto &O) { O.NumUnchangedModules = 1; }}};
+  for (const auto &Case : Cases) {
+    SCOPED_TRACE(Case.Name);
+    CXRebuildQueryOptions Invalid = Options;
+    Case.Invalidate(Invalid);
+    expectUnknown(&Invalid);
+  }
+
+  const char *BadArgv[][4] = {
+      {nullptr, "-std=c++20", "-c", "nonexistent.cpp"},
+      {"", "-std=c++20", "-c", "nonexistent.cpp"},
+      {"clang", "-std=c++20", "-c", nullptr},
+      {"clang", "-not-a-clang-option", "-c", "nonexistent.cpp"},
+      {"clang", "-c", "nonexistent.cpp", "-o"},
+      {"clang", "-c", "first.cpp", "second.cpp"}};
+  for (const auto &Argv : BadArgv) {
+    Options.Argv = Argv;
+    expectUnknown(&Options);
+  }
+}
+
+TEST_F(LibclangRebuildQueryTest, InvalidModuleEntries) {
+  const CXRebuildQueryModule Modules[] = {
+      {nullptr, "A.pcm"}, {"", "A.pcm"}, {"A", nullptr}, {"A", ""}};
+  for (const auto &Module : Modules) {
+    Options.Modules = &Module;
+    Options.NumModules = 1;
+    expectUnknown(&Options);
+  }
+
+  Options.Modules = nullptr;
+  Options.NumModules = 0;
+  const char *Unchanged[] = {nullptr};
+  Options.UnchangedModules = Unchanged;
+  Options.NumUnchangedModules = std::size(Unchanged);
+  expectUnknown(&Options);
+}
+
+TEST_F(LibclangRebuildQueryTest, ZeroCountsIgnorePointers) {
+  const CXRebuildQueryModule Module{nullptr, nullptr};
+  const char *Unchanged[] = {nullptr};
+  Options.Modules = &Module;
+  Options.UnchangedModules = Unchanged;
+  expectNoRebuild();
+}
+
+TEST_F(LibclangRebuildQueryTest, ErrorBufferBounds) {
+  Options.SnapshotPath = "missing.json";
+  ASSERT_EQ(CXRebuildQuery_Unknown, query(false));
+  ASSERT_GT(std::strlen(Error), 7u);
+  std::string FullError = Error;
+
+  char Buffer[10];
+  std::memset(Buffer, '#', sizeof(Buffer));
+  EXPECT_EQ(CXRebuildQuery_Unknown,
+            clang_queryModuleRebuild(&Options, Buffer + 1, 8, nullptr));
+  EXPECT_EQ('#', Buffer[0]);
+  EXPECT_EQ('#', Buffer[9]);
+  EXPECT_EQ('\0', Buffer[8]);
+  EXPECT_EQ(FullError.substr(0, 7), std::string(Buffer + 1, 7));
+
+  std::memset(Buffer, '#', sizeof(Buffer));
+  EXPECT_EQ(CXRebuildQuery_Unknown,
+            clang_queryModuleRebuild(&Options, Buffer + 1, 1, nullptr));
+  EXPECT_EQ('#', Buffer[0]);
+  EXPECT_EQ('\0', Buffer[1]);
+  EXPECT_EQ('#', Buffer[2]);
+
+  Buffer[1] = '#';
+  EXPECT_EQ(CXRebuildQuery_Unknown,
+            clang_queryModuleRebuild(&Options, Buffer + 1, 0, nullptr));
+  EXPECT_EQ('#', Buffer[0]);
+  EXPECT_EQ('#', Buffer[1]);
+  EXPECT_EQ('#', Buffer[2]);
+  EXPECT_EQ(CXRebuildQuery_Unknown,
+            clang_queryModuleRebuild(&Options, nullptr, 0, nullptr));
+
+  Options.SnapshotPath = "snapshot.json";
+  EXPECT_EQ(CXRebuildQuery_Unknown,
+            clang_queryModuleRebuild(&Options, nullptr, 1, nullptr));
+}
+
+TEST_F(LibclangRebuildQueryTest, DisposeReasons) {
+  clang_disposeRebuildQueryReasons(nullptr);
+  clang_disposeRebuildQueryReasons(&Reasons);
+  EXPECT_EQ(nullptr, Reasons.Items);
+  EXPECT_EQ(0u, Reasons.Count);
+
+  Options.SnapshotPath = "missing.json";
+  ASSERT_EQ(CXRebuildQuery_Unknown, query(true));
+  ASSERT_NE(nullptr, Reasons.Items);
+  ASSERT_NE(0u, Reasons.Count);
+  const auto *Items = Reasons.Items;
+  size_t Count = Reasons.Count;
+  Options.SnapshotPath = "snapshot.json";
+  EXPECT_EQ(CXRebuildQuery_Unknown,
+            clang_queryModuleRebuild(&Options, Error, sizeof(Error), &Reasons));
+  EXPECT_NE('\0', Error[0]);
+  EXPECT_EQ(Items, Reasons.Items);
+  EXPECT_EQ(Count, Reasons.Count);
+  for (unsigned I = 0; I != 2; ++I) {
+    clang_disposeRebuildQueryReasons(&Reasons);
+    EXPECT_EQ(nullptr, Reasons.Items);
+    EXPECT_EQ(0u, Reasons.Count);
+  }
+}
+
+TEST_F(LibclangRebuildQueryTest, InvalidUnchangedNames) {
+  writeFile("snapshot.json", ModuleRebuildSnapshot);
+  writeFile("placeholder.pcm", "not a PCM");
+  const CXRebuildQueryModule Module{"A", "placeholder.pcm"};
+  Options.Modules = &Module;
+  Options.NumModules = 1;
+  for (const char *Name : {"NotInSnapshot", ""}) {
+    SCOPED_TRACE(Name);
+    const char *Unchanged[] = {"A", Name};
+    Options.UnchangedModules = Unchanged;
+    Options.NumUnchangedModules = std::size(Unchanged);
+    expectUnknown(&Options);
+    EXPECT_NE(std::string::npos,
+              std::string(Error).find(std::string("'") + Name + "'"));
+    ASSERT_EQ(1u, Reasons.Count);
+    ASSERT_NE(nullptr, Reasons.Items);
+    EXPECT_STREQ("query-error", Reasons.Items[0].Kind);
+    EXPECT_STREQ(Name, Reasons.Items[0].ModuleName);
+    EXPECT_STREQ("unchanged-modules-load-failed", Reasons.Items[0].Detail);
+  }
+}
+
+TEST_F(LibclangRebuildQueryTest, MissingPCMWithAndWithoutHint) {
+  writeFile("snapshot.json", ModuleRebuildSnapshot);
+  const CXRebuildQueryModule Module{"A", "missing.pcm"};
+  const char *Unchanged[] = {"A"};
+  Options.Modules = &Module;
+  Options.NumModules = 1;
+  Options.UnchangedModules = Unchanged;
+  for (unsigned Count : {0u, 1u}) {
+    SCOPED_TRACE(Count);
+    Options.NumUnchangedModules = Count;
+    expectUnknown(&Options);
+    ASSERT_EQ(1u, Reasons.Count);
+    ASSERT_NE(nullptr, Reasons.Items);
+    EXPECT_STREQ("module-missing", Reasons.Items[0].Kind);
+    EXPECT_STREQ("A", Reasons.Items[0].ModuleName);
+    EXPECT_STREQ("prebuilt-module-load-failed", Reasons.Items[0].Detail);
+    EXPECT_NE(std::string::npos,
+              std::string(Error).find("prebuilt-module-load-failed:A"));
+  }
+}
+
+TEST_F(LibclangRebuildQueryTest, WorkingDirectoryMustMatchRequest) {
+  ASSERT_FALSE(llvm::sys::fs::create_directory(path("sub")));
+  std::string Dot = TestDir + "/.";
+  std::string Joined = "-working-directory=" + TestDir;
+  std::string Sub = path("sub");
+  std::string SubParent = Sub + "/..";
+  const std::vector<std::vector<const char *>> Matching = {
+      {"-working-directory", TestDir.c_str()},
+      {"-working-directory", "."},
+      {"-working-directory", Dot.c_str()},
+      {"-working-directory", SubParent.c_str()},
+      {Joined.c_str()},
+      {"-Xclang", "-working-directory", "-Xclang", TestDir.c_str()}};
+  const std::vector<std::vector<const char *>> Conflicting = {
+      {"-working-directory", Sub.c_str()},
+      {"-working-directory", "sub"},
+      {"-working-directory", "missing"},
+      {"-Xclang", "-working-directory", "-Xclang", Sub.c_str()}};
+  auto MakeArgv = [&](const std::vector<const char *> &Extra) {
+    std::vector<const char *> Argv(std::begin(DefaultArgv),
+                                   std::end(DefaultArgv));
+    Argv.insert(Argv.begin() + 1, Extra.begin(), Extra.end());
+    return Argv;
+  };
+  for (const auto &Extra : Matching) {
+    SCOPED_TRACE(Extra.back());
+    auto Argv = MakeArgv(Extra);
+    Options.Argv = Argv.data();
+    Options.Argc = Argv.size();
+    expectNoRebuild();
+  }
+  for (const auto &Extra : Conflicting) {
+    SCOPED_TRACE(Extra.back());
+    auto Argv = MakeArgv(Extra);
+    Options.Argv = Argv.data();
+    Options.Argc = Argv.size();
+    expectUnknown(&Options);
+    EXPECT_NE(std::string::npos, std::string(Error).find("-working-directory"));
+  }
+}
+
+TEST_F(LibclangRebuildQueryTest, UnchangedPlaceholderAndDuplicateHints) {
+  writeFile("snapshot.json", ModuleRebuildSnapshot);
+  writeFile("placeholder.pcm", "not a PCM");
+  const CXRebuildQueryModule Module{"A", "placeholder.pcm"};
+  const char *Unchanged[] = {"A", "A"};
+  Options.Modules = &Module;
+  Options.NumModules = 1;
+  Options.UnchangedModules = Unchanged;
+  for (unsigned Count : {1u, 2u}) {
+    SCOPED_TRACE(Count);
+    Options.NumUnchangedModules = Count;
+    expectNoRebuild();
+  }
+  Options.NumUnchangedModules = 0;
+  expectUnknown(&Options);
+}
+
+TEST_F(LibclangRebuildQueryTest, CycleDoesNotMaskInvalidPCM) {
+  writeFile("snapshot.json", CycleRebuildSnapshot);
+  writeFile("placeholder.pcm", "not a PCM");
+  const CXRebuildQueryModule Module{"A", "placeholder.pcm"};
+  Options.Modules = &Module;
+  Options.NumModules = 1;
+  expectUnknown(&Options);
+  ASSERT_EQ(1u, Reasons.Count);
+  EXPECT_STREQ("module-missing", Reasons.Items[0].Kind);
+  EXPECT_STREQ("prebuilt-module-load-failed", Reasons.Items[0].Detail);
+}
+
+TEST_F(LibclangRebuildQueryTest, CycleReasonsOwnTheirStrings) {
+  writeFile("snapshot.json", CycleRebuildSnapshot);
+  writeFile("placeholder.pcm", "not a PCM");
+  {
+    std::string Name = "A", PCM = "placeholder.pcm", Snapshot = "snapshot.json";
+    std::string Directory = TestDir;
+    const CXRebuildQueryModule Module{Name.c_str(), PCM.c_str()};
+    const char *Unchanged[] = {Name.c_str()};
+    const char *Argv[] = {"clang", "-std=c++20", "-c", "nonexistent.cpp"};
+    CXRebuildQueryOptions Local = Options;
+    Local.SnapshotPath = Snapshot.c_str();
+    Local.WorkingDirectory = Directory.c_str();
+    Local.Argv = Argv;
+    Local.Modules = &Module;
+    Local.NumModules = 1;
+    Local.UnchangedModules = Unchanged;
+    Local.NumUnchangedModules = std::size(Unchanged);
+    EXPECT_EQ(CXRebuildQuery_Rebuild, query(&Local, false)) << Error;
+    EXPECT_STREQ("", Error);
+    ASSERT_EQ(CXRebuildQuery_Rebuild, query(&Local, true)) << Error;
+    EXPECT_STREQ("", Error);
+    Name.assign(Name.size(), 'x');
+    PCM.assign(PCM.size(), 'x');
+    Snapshot.assign(Snapshot.size(), 'x');
+    Directory.assign(Directory.size(), 'x');
+  }
+
+  writeFile("snapshot.json", EmptyRebuildSnapshot);
+  CXRebuildQueryReasons Other{};
+  EXPECT_EQ(CXRebuildQuery_NoRebuild,
+            clang_queryModuleRebuild(&Options, Error, sizeof(Error), &Other))
+      << Error;
+  clang_disposeRebuildQueryReasons(&Other);
+
+  ASSERT_EQ(1u, Reasons.Count);
+  ASSERT_NE(nullptr, Reasons.Items);
+  const auto &Reason = Reasons.Items[0];
+  EXPECT_STREQ("decl-impact-cycle", Reason.Kind);
+  EXPECT_STREQ("A", Reason.ModuleName);
+  EXPECT_STREQ("0x00000000000001", Reason.Identity);
+  EXPECT_STREQ("class_layout", Reason.DeclKind);
+  EXPECT_STREQ("struct Widget", Reason.DisplayName);
+  EXPECT_STREQ("ast", Reason.Source);
+  EXPECT_STREQ("decl-impact-cycle-detected-contact-developer", Reason.Detail);
+}
+
+TEST_F(LibclangRebuildQueryTest, OverridesStaleModulePaths) {
+  writeFile("snapshot.json", ModuleRebuildSnapshot);
+  writeFile("placeholder.pcm", "not a PCM");
+  const CXRebuildQueryModule Module{"A", "placeholder.pcm"};
+  const char *Unchanged[] = {"A"};
+  const char *Argv[] = {"clang",
+                        "-std=c++20",
+                        "-c",
+                        "nonexistent.cpp",
+                        "-fmodule-file=A=stale.pcm",
+                        "-fmodule-file=stale.pcm",
+                        "-fprebuilt-module-path=missing-directory"};
+  Options.Argv = Argv;
+  Options.Argc = std::size(Argv);
+  Options.Modules = &Module;
+  Options.NumModules = 1;
+  Options.UnchangedModules = Unchanged;
+  Options.NumUnchangedModules = std::size(Unchanged);
+  expectNoRebuild();
+}
+
+TEST_F(LibclangRebuildQueryTest, DiscardsUnrequestedModulePaths) {
+  writeFile("snapshot.json", ModuleRebuildSnapshot);
+  writeFile("A.pcm", "not a PCM");
+  const char *Unchanged[] = {"A"};
+  Options.UnchangedModules = Unchanged;
+  Options.NumUnchangedModules = std::size(Unchanged);
+  for (const char *OldPath :
+       {"-fmodule-file=A=A.pcm", "-fprebuilt-module-path=."}) {
+    SCOPED_TRACE(OldPath);
+    const char *Argv[] = {"clang", "-std=c++20", "-c", "nonexistent.cpp",
+                          OldPath};
+    Options.Argv = Argv;
+    Options.Argc = std::size(Argv);
+    expectUnknown(&Options);
+    ASSERT_EQ(1u, Reasons.Count);
+    ASSERT_NE(nullptr, Reasons.Items);
+    EXPECT_STREQ("module-missing", Reasons.Items[0].Kind);
+    EXPECT_STREQ("A", Reasons.Items[0].ModuleName);
+    EXPECT_STREQ("module-file-not-found-for:A", Reasons.Items[0].Detail);
+  }
+}
+
+TEST_F(LibclangRebuildQueryTest, DoesNotOverwriteOldOutputs) {
+  const char *Outputs[] = {"old.o",   "old.d",          "old.commands.json",
+                           "old.dia", "old.trace.json", "old.snapshot.json"};
+  for (const char *Output : Outputs)
+    writeFile(Output, "do not overwrite\n");
+  std::vector<std::string> Args = {
+      "clang",
+      "-std=c++20",
+      "-c",
+      "nonexistent.cpp",
+      "-o",
+      path("old.o"),
+      "-MD",
+      "-MF",
+      path("old.d"),
+      "-MJ",
+      path("old.commands.json"),
+      "--serialize-diagnostics",
+      path("old.dia"),
+      "-ftime-trace=" + path("old.trace.json"),
+      "-ftu-snapshot-output=" + path("old.snapshot.json"),
+      "-Xclang",
+      "-fmodule-rebuild-query-snapshot=stale.json",
+      "-Xclang",
+      "-fmodule-rebuild-query-unchanged-modules=stale-hints.json",
+      "-Xclang",
+      "-fmodule-rebuild-query-reasons"};
+  std::vector<const char *> Argv;
+  for (const std::string &Arg : Args)
+    Argv.push_back(Arg.c_str());
+  Options.Argv = Argv.data();
+  Options.Argc = Argv.size();
+  expectNoRebuild();
+  Options.SnapshotPath = "missing.json";
+  expectUnknown(&Options);
+
+  for (const char *Output : Outputs) {
+    SCOPED_TRACE(Output);
+    auto Contents = llvm::MemoryBuffer::getFile(path(Output));
+    ASSERT_TRUE(Contents);
+    EXPECT_EQ("do not overwrite\n", (*Contents)->getBuffer());
+  }
+}
+
+TEST_F(LibclangRebuildQueryTest, DoesNotPrintDiagnostics) {
+  const char *Argv[] = {"clang", "-std=c++20", "-Werror", "-v", "-c",
+                        "nonexistent.cpp"};
+  Options.Argv = Argv;
+  Options.Argc = std::size(Argv);
+  testing::internal::CaptureStdout();
+  testing::internal::CaptureStderr();
+  EXPECT_EQ(CXRebuildQuery_NoRebuild, query(false)) << Error;
+  Options.SnapshotPath = "missing.json";
+  EXPECT_EQ(CXRebuildQuery_Unknown, query(true));
+  std::string Stdout = testing::internal::GetCapturedStdout();
+  std::string Stderr = testing::internal::GetCapturedStderr();
+  EXPECT_TRUE(Stdout.empty()) << Stdout;
+  EXPECT_TRUE(Stderr.empty()) << Stderr;
+}
+
+TEST_F(LibclangRebuildQueryTest, SilentDiagnosticFormatsAndFrontendVerbosity) {
+  const std::vector<const char *> ExtraArgs[] = {
+      {"-fdiagnostics-format=sarif"}, {"-Xclang", "-v"}};
+  for (const auto &Extra : ExtraArgs) {
+    SCOPED_TRACE(Extra.front());
+    std::vector<const char *> Argv(std::begin(DefaultArgv), std::end(DefaultArgv));
+    Argv.insert(Argv.end(), Extra.begin(), Extra.end());
+    Options.Argv = Argv.data();
+    Options.Argc = Argv.size();
+    testing::internal::CaptureStdout();
+    testing::internal::CaptureStderr();
+    expectNoRebuild();
+    std::string Stdout = testing::internal::GetCapturedStdout();
+    std::string Stderr = testing::internal::GetCapturedStderr();
+    EXPECT_TRUE(Stdout.empty()) << Stdout;
+    EXPECT_TRUE(Stderr.empty()) << Stderr;
+  }
+}
+
+TEST_F(LibclangRebuildQueryTest, RejectsDriverSideEffects) {
+  writeFile("sentinel.json", "do not overwrite\n");
+  const std::string MJ = "-MJ" + path("sentinel.json");
+  const std::vector<const char *> ExtraArgs[] = {
+      {"-Xarch_host", MJ.c_str()}, {"-no-integrated-cpp"},
+      {"-ccc-print-phases"},      {"-ccc-print-bindings"},
+      {"--autocomplete=-std"}};
+  for (const auto &Extra : ExtraArgs) {
+    SCOPED_TRACE(Extra.front());
+    std::vector<const char *> Argv(std::begin(DefaultArgv), std::end(DefaultArgv));
+    Argv.insert(Argv.end(), Extra.begin(), Extra.end());
+    Options.Argv = Argv.data();
+    Options.Argc = Argv.size();
+    testing::internal::CaptureStdout();
+    testing::internal::CaptureStderr();
+    expectUnknown(&Options);
+    std::string Stdout = testing::internal::GetCapturedStdout();
+    std::string Stderr = testing::internal::GetCapturedStderr();
+    EXPECT_TRUE(Stdout.empty()) << Stdout;
+    EXPECT_TRUE(Stderr.empty()) << Stderr;
+    auto Contents = llvm::MemoryBuffer::getFile(path("sentinel.json"));
+    ASSERT_TRUE(Contents);
+    EXPECT_EQ("do not overwrite\n", (*Contents)->getBuffer());
+  }
+}
+
+TEST_F(LibclangRebuildQueryTest, RejectsExplicitAndImplicitPCH) {
+  writeFile("header.h", "");
+  writeFile("header.h.pch", "not a PCH");
+  const char *Includes[][2] = {
+      {"-include-pch", "header.h.pch"}, {"-include", "header.h"}};
+  for (const auto &Include : Includes) {
+    SCOPED_TRACE(Include[0]);
+    const char *Argv[] = {"clang", "-std=c++20", "-c", "nonexistent.cpp",
+                          Include[0], Include[1]};
+    Options.Argv = Argv;
+    Options.Argc = std::size(Argv);
+    testing::internal::CaptureStdout();
+    testing::internal::CaptureStderr();
+    expectUnknown(&Options);
+    std::string Stdout = testing::internal::GetCapturedStdout();
+    std::string Stderr = testing::internal::GetCapturedStderr();
+    EXPECT_TRUE(Stdout.empty()) << Stdout;
+    EXPECT_TRUE(Stderr.empty()) << Stderr;
+  }
+}
+
+TEST_F(LibclangRebuildQueryTest, AppliesVFSOverlays) {
+  writeFile("snapshot.json", ModuleRebuildSnapshot);
+  writeFile("real.pcm", "not a PCM");
+  const std::string VirtualPCM = path("virtual.pcm");
+  ASSERT_FALSE(llvm::sys::fs::exists(VirtualPCM));
+  writeFile("overlay.yaml", "version: 0\nroots:\n  - type: file\n    name: '" +
+                                VirtualPCM + "'\n    external-contents: '" +
+                                path("real.pcm") + "'\n");
+  const CXRebuildQueryModule Module{"A", VirtualPCM.c_str()};
+  const char *Unchanged[] = {"A"};
+  Options.Modules = &Module;
+  Options.NumModules = 1;
+  Options.UnchangedModules = Unchanged;
+  Options.NumUnchangedModules = std::size(Unchanged);
+  const std::string OverlayPath = path("overlay.yaml");
+  const char *Argv[] = {"clang", "-std=c++20", "-c", "nonexistent.cpp",
+                        "-ivfsoverlay", OverlayPath.c_str()};
+  Options.Argv = Argv;
+  Options.Argc = std::size(Argv);
+  testing::internal::CaptureStdout();
+  testing::internal::CaptureStderr();
+  expectNoRebuild();
+  std::string Stdout = testing::internal::GetCapturedStdout();
+  std::string Stderr = testing::internal::GetCapturedStderr();
+  EXPECT_TRUE(Stdout.empty()) << Stdout;
+  EXPECT_TRUE(Stderr.empty()) << Stderr;
+}
+
+TEST_F(LibclangRebuildQueryTest, SilentlyRejectsInvalidVFSOverlays) {
+  writeFile("corrupt.yaml", "version: 0\nroots: [\n");
+  // An empty snapshot ensures failure is not just a missing module file.
+  for (const char *Overlay : {"corrupt.yaml", "missing.yaml"}) {
+    SCOPED_TRACE(Overlay);
+    const std::string OverlayPath = path(Overlay);
+    const char *Argv[] = {"clang", "-std=c++20", "-c", "nonexistent.cpp",
+                          "-ivfsoverlay", OverlayPath.c_str()};
+    Options.Argv = Argv;
+    Options.Argc = std::size(Argv);
+    testing::internal::CaptureStdout();
+    testing::internal::CaptureStderr();
+    expectUnknown(&Options);
+    std::string Stdout = testing::internal::GetCapturedStdout();
+    std::string Stderr = testing::internal::GetCapturedStderr();
+    EXPECT_TRUE(Stdout.empty()) << Stdout;
+    EXPECT_TRUE(Stderr.empty()) << Stderr;
+  }
+}
+
+TEST_F(LibclangRebuildQueryTest, RejectsConflictingModuleMappings) {
+  writeFile("snapshot.json", ModuleRebuildSnapshot);
+  writeFile("first.pcm", "not a PCM");
+  writeFile("second.pcm", "not a PCM");
+  const CXRebuildQueryModule Modules[] = {
+      {"A", "first.pcm"}, {"A", "second.pcm"}};
+  const char *Unchanged[] = {"A"};
+  Options.Modules = Modules;
+  Options.NumModules = 1;
+  Options.UnchangedModules = Unchanged;
+  Options.NumUnchangedModules = std::size(Unchanged);
+  expectNoRebuild();
+  Options.NumModules = std::size(Modules);
+  expectUnknown(&Options);
+}
+
+TEST_F(LibclangRebuildQueryTest, AcceptsNormalizedDuplicateModuleMappings) {
+  writeFile("snapshot.json", ModuleRebuildSnapshot);
+  writeFile("first.pcm", "not a PCM");
+  const CXRebuildQueryModule Modules[] = {
+      {"A", "./first.pcm"}, {"A", "first.pcm"}};
+  const char *Unchanged[] = {"A"};
+  Options.Modules = Modules;
+  Options.NumModules = std::size(Modules);
+  Options.UnchangedModules = Unchanged;
+  Options.NumUnchangedModules = std::size(Unchanged);
+  expectNoRebuild();
+}
+
+#ifdef LLVM_ON_UNIX
+TEST_F(LibclangRebuildQueryTest, ParentOfSymlinkUsesPhysicalDirectory) {
+  ASSERT_FALSE(llvm::sys::fs::create_directories(path("other/sub")));
+  ASSERT_FALSE(llvm::sys::fs::create_link(path("other/sub"), path("link")));
+  writeFile("other/snapshot.json", ModuleRebuildSnapshot);
+  // The root snapshot has no dependencies. The one in other/ requires A.
+  Options.SnapshotPath = "link/../snapshot.json";
+  expectUnknown(&Options);
+}
+#endif
+
+TEST_F(LibclangRebuildQueryTest, ModuleRebuildSessionReuseAcrossQueries) {
+  EXPECT_EQ(nullptr, clang_ModuleRebuildSession_create(1));
+  CXModuleRebuildSession Session = clang_ModuleRebuildSession_create(0);
+  ASSERT_NE(nullptr, Session);
+
+  // Invalid session or request must fail safely.
+  EXPECT_EQ(CXRebuildQuery_Unknown,
+            clang_ModuleRebuildSession_query(nullptr, &Options, Error,
+                                             sizeof(Error), nullptr));
+  EXPECT_EQ(CXRebuildQuery_Unknown,
+            clang_ModuleRebuildSession_query(Session, nullptr, Error,
+                                             sizeof(Error), nullptr));
+
+  // Query multiple TUs sharing identical compiler flags (reusing cached
+  // CompilerInvocation) and verify consistent results in boolean & detailed
+  // modes.
+  const char *Argv1[] = {"clang", "-std=c++20", "-c", "tu1.cpp"};
+  const char *Argv2[] = {"clang", "-std=c++20", "-c", "tu2.cpp"};
+  for (int Iter = 0; Iter < 3; ++Iter) {
+    Options.Argv = (Iter % 2 == 0) ? Argv1 : Argv2;
+    Options.Argc = 4;
+    clang_disposeRebuildQueryReasons(&Reasons);
+    std::strcpy(Error, "stale error");
+    EXPECT_EQ(CXRebuildQuery_NoRebuild,
+              clang_ModuleRebuildSession_query(Session, &Options, Error,
+                                               sizeof(Error),
+                                               Iter == 2 ? &Reasons : nullptr))
+        << Error;
+    EXPECT_STREQ("", Error);
+    EXPECT_EQ(0u, Reasons.Count);
+  }
+
+  // Reusing the session with a changed snapshot still reflects the new state.
+  writeFile("snapshot.json", ModuleRebuildSnapshot);
+  const CXRebuildQueryModule MissingModules[] = {{"A", "missing.pcm"}};
+  Options.Modules = MissingModules;
+  Options.NumModules = 1;
+  clang_disposeRebuildQueryReasons(&Reasons);
+  EXPECT_EQ(CXRebuildQuery_Unknown,
+            clang_ModuleRebuildSession_query(Session, &Options, Error,
+                                             sizeof(Error), &Reasons));
+  EXPECT_NE('\0', Error[0]);
+
+  // Marking an existing PCM unchanged reuses the session cleanly and succeeds.
+  writeFile("a.pcm", "not a PCM");
+  const CXRebuildQueryModule ExistingModules[] = {{"A", "a.pcm"}};
+  Options.Modules = ExistingModules;
+  Options.NumModules = 1;
+  const char *Unchanged[] = {"A"};
+  Options.UnchangedModules = Unchanged;
+  Options.NumUnchangedModules = 1;
+  clang_disposeRebuildQueryReasons(&Reasons);
+  EXPECT_EQ(CXRebuildQuery_NoRebuild,
+            clang_ModuleRebuildSession_query(Session, &Options, Error,
+                                             sizeof(Error), &Reasons))
+      << Error;
+  EXPECT_STREQ("", Error);
+
+  clang_ModuleRebuildSession_dispose(Session);
+  clang_ModuleRebuildSession_dispose(nullptr);
 }
 
 TEST_F(LibclangParseTest, GlobalOptions) {

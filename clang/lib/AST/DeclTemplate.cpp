@@ -467,6 +467,21 @@ void FunctionTemplateDecl::LoadLazySpecializations() const {
   loadLazySpecializationsImpl();
 }
 
+llvm::SmallVector<FunctionDecl *>
+FunctionTemplateDecl::getSpecializationsForInterface() const {
+  if (auto *Source = getASTContext().getExternalSource())
+    Source->LoadExternalExplicitSpecializations(getCanonicalDecl());
+  // Resolving redeclaration chains can deserialize more specializations and
+  // invalidate the FoldingSet's iterators. Copy before resolving them.
+  llvm::SmallVector<FunctionDecl *> Specs;
+  for (auto &Spec : getCommonPtr()->Specializations)
+    Specs.push_back(
+        SpecEntryTraits<FunctionTemplateSpecializationInfo>::getDecl(&Spec));
+  for (auto *&Spec : Specs)
+    Spec = Spec->getMostRecentDecl();
+  return Specs;
+}
+
 llvm::FoldingSetVector<FunctionTemplateSpecializationInfo> &
 FunctionTemplateDecl::getSpecializations() const {
   LoadLazySpecializations();

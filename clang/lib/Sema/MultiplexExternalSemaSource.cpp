@@ -138,6 +138,13 @@ bool MultiplexExternalSemaSource::LoadExternalSpecializations(
   return AnyNewSpecsLoaded;
 }
 
+bool MultiplexExternalSemaSource::LoadExternalExplicitSpecializations(
+    const FunctionTemplateDecl *D) {
+  bool Loaded = false;
+  for (auto &Source : Sources)
+    Loaded |= Source->LoadExternalExplicitSpecializations(D);
+  return Loaded;
+}
 void MultiplexExternalSemaSource::completeVisibleDeclsMap(const DeclContext *DC){
   for(size_t i = 0; i < Sources.size(); ++i)
     Sources[i]->completeVisibleDeclsMap(DC);

@@ -20,6 +20,7 @@
 namespace clang {
 
 class Decl;
+class NamedDecl;
 class ASTReader;
 class QualType;
 class MacroDefinitionRecord;
@@ -52,6 +53,8 @@ public:
   // the callback. Doing so may lead to unintended and complex side effects, or
   // even cause a crash.
   virtual void DeclRead(GlobalDeclID ID, const Decl *D) {}
+  /// A declaration was found by name lookup in an AST file.
+  virtual void FoundDeclByNameLookup(const NamedDecl *ND) {}
   /// A predefined decl was built during the serialization.
   virtual void PredefinedDeclBuilt(PredefinedDeclIDs ID, const Decl *D) {}
   /// A selector was read from the AST file.
@@ -104,6 +107,10 @@ public:
   void DeclRead(GlobalDeclID ID, const Decl *D) override {
     if (Previous)
       Previous->DeclRead(ID, D);
+  }
+  void FoundDeclByNameLookup(const NamedDecl *ND) override {
+    if (Previous)
+      Previous->FoundDeclByNameLookup(ND);
   }
   void PredefinedDeclBuilt(PredefinedDeclIDs ID, const Decl *D) override {
     if (Previous)

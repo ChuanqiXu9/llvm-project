@@ -24,6 +24,7 @@
 #include "clang/Basic/Builtins.h"
 #include "clang/Basic/LangOptions.h"
 #include "clang/Basic/TargetInfo.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/HeaderSearch.h"
 #include "clang/Lex/ModuleLoader.h"
 #include "clang/Lex/Preprocessor.h"
@@ -2466,6 +2467,15 @@ bool Sema::LookupQualifiedName(LookupResult &R, DeclContext *LookupCtx,
   } QL(ExternalSource.get(), LookupCtx);
 
   CXXRecordDecl *LookupRec = dyn_cast<CXXRecordDecl>(LookupCtx);
+  if (LookupRec && !R.isForRedeclaration())
+    if (auto *Collector = PP.getTUSnapshotCollector())
+      Collector->recordMemberLookup(LookupRec, R.getLookupName(),
+                                    R.getLookupKind());
+  if (const auto *LookupEnum = dyn_cast<EnumDecl>(LookupCtx);
+      LookupEnum && !R.isForRedeclaration())
+    if (auto *Collector = PP.getTUSnapshotCollector())
+      Collector->recordReferencedDecl(LookupEnum,
+                                      TUSnapshot::DeclDepSource::Sema);
   // FIXME: Per [temp.dep.general]p2, an unqualified name is also dependent
   // if it's a dependent conversion-function-id or operator= where the current
   // class is a templated entity. This should be handled in LookupName.
@@ -3942,6 +3952,16 @@ void Sema::ArgumentDependentLookup(DeclarationName Name, SourceLocation Loc,
     if (Class->hasDefinition() && Class->hasLazyFriends())
       Class->loadLazyFriends();
 
+  // Record the searched namespaces even when ADL contributes no candidate or
+  // the winner comes from ordinary lookup. CallExpr's ADL flag only identifies
+  // an ADL-selected winner and cannot represent these absence dependencies.
+  if (auto *Collector = PP.getTUSnapshotCollector()) {
+    for (const auto *NS : AssociatedNamespaces)
+      Collector->recordADLLookup(Name, NS);
+    for (const auto *RD : AssociatedClasses)
+      Collector->recordADLClassLookup(Name, RD);
+  }
+
   // C++ [basic.lookup.argdep]p3:
   //   Let X be the lookup set produced by unqualified lookup (3.4.1)
   //   and let Y be the lookup set produced by argument dependent
@@ -4020,7 +4040,7 @@ void Sema::ArgumentDependentLookup(DeclarationName Name, SourceLocation Loc,
                   DeclContext *Ctx = E->getDeclContext();
                   while (!Ctx->isFileContext() || Ctx->isInlineNamespace())
                     Ctx = Ctx->getParent();
-                  return Ctx == NS;
+                  return Ctx->getPrimaryContext() == NS->getPrimaryContext();
                 })) {
               Visible = true;
               break;

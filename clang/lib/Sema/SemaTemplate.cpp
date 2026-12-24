@@ -7325,6 +7325,23 @@ ExprResult Sema::CheckTemplateArgument(NamedDecl *Param, QualType ParamType,
   EnterExpressionEvaluationContext ConstantEvaluated(
       *this, Sema::ExpressionEvaluationContext::ConstantEvaluated);
 
+  // Make sure declarations referenced by a non-type template argument are
+  // marked from within the constant-evaluated context. For integral NTTPs,
+  // the converted template argument can later collapse to a plain APValue,
+  // and TUSnapshot can no longer recover source-level VarDecl dependencies
+  // from the instantiated TemplateArgument alone.
+  //
+  // Note that the incoming argument may already be wrapped in a ConstantExpr.
+  // MarkDeclarationsReferencedInExpr intentionally does not recurse into such
+  // nodes, because most callers want the folded constant as a black box. Here
+  // we instead need the original source-level declaration use (for example,
+  // `S<int>::N` in an integral NTTP), so peel the wrapper first.
+  Expr *ReferencedArg = Arg;
+  while (auto *CE = dyn_cast<ConstantExpr>(ReferencedArg))
+    ReferencedArg = CE->getSubExpr();
+  MarkDeclarationsReferencedInExpr(ReferencedArg,
+                                   /*SkipLocalVariables=*/false);
+
   bool IsConvertedConstantExpression = true;
   if (isa<InitListExpr>(DeductionArg) || ParamType->isRecordType()) {
     InitializationKind Kind = InitializationKind::CreateForInit(

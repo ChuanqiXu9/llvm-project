@@ -385,6 +385,8 @@ phases::ID Driver::getFinalPhase(const ArgList &Args,
              (PhaseArg =
                   Args.getLastArg(options::OPT_print_enabled_extensions)) ||
              (PhaseArg = Args.getLastArg(options::OPT_module_file_info)) ||
+             (PhaseArg =
+                  Args.getLastArg(options::OPT_query_module_rebuild_info)) ||
              (PhaseArg = Args.getLastArg(options::OPT_verify_pch)) ||
              (PhaseArg = Args.getLastArg(options::OPT_rewrite_objc)) ||
              (PhaseArg = Args.getLastArg(options::OPT_rewrite_legacy_objc)) ||
@@ -4605,7 +4607,8 @@ Action *Driver::ConstructPhaseAction(
         return C.MakeAction<CompileJobAction>(Input, types::TY_CIRBC);
       return C.MakeAction<CompileJobAction>(Input, types::TY_CIR);
     }
-    if (Args.hasArg(options::OPT_module_file_info))
+    if (Args.hasArg(options::OPT_module_file_info) ||
+        Args.hasArg(options::OPT_query_module_rebuild_info))
       return C.MakeAction<CompileJobAction>(Input, types::TY_ModuleFile);
     if (Args.hasArg(options::OPT_verify_pch))
       return C.MakeAction<VerifyPCHJobAction>(Input, types::TY_Nothing);
@@ -5773,7 +5776,8 @@ const char *Driver::GetNamedOutputPath(Compilation &C, const JobAction &JA,
   }
 
   if (JA.getType() == types::TY_ModuleFile &&
-      C.getArgs().getLastArg(options::OPT_module_file_info)) {
+      (C.getArgs().getLastArg(options::OPT_module_file_info) ||
+       C.getArgs().getLastArg(options::OPT_query_module_rebuild_info))) {
     return "-";
   }
 

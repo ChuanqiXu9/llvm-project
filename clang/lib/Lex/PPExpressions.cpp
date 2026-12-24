@@ -227,6 +227,9 @@ static bool EvaluateDefined(PPValue &Result, Token &PeekTok, DefinedTracker &DT,
   }
 
   // Invoke the 'defined' callback.
+  if (ValueLive)
+    PP.recordTUSnapshotMacroDependency(II, Macro,
+                                       MacroDependencyKind::Definition);
   if (PPCallbacks *Callbacks = PP.getPPCallbacks()) {
     Callbacks->Defined(macroToken, Macro,
                        SourceRange(beginLoc, PeekTok.getLocation()));
@@ -276,6 +279,8 @@ static bool EvaluateValue(PPValue &Result, Token &PeekTok, DefinedTracker &DT,
         return EvaluateDefined(Result, PeekTok, DT, ValueLive, PP);
 
       if (!II->isCPlusPlusOperatorKeyword()) {
+        if (PP.getTUSnapshotCollector())
+          PP.recordTUSnapshotMacroDependency(II, PP.getMacroDefinition(II));
         // If this identifier isn't 'defined' or one of the special
         // preprocessor keywords and it wasn't macro expanded, it turns
         // into a simple 0
@@ -316,6 +321,7 @@ static bool EvaluateValue(PPValue &Result, Token &PeekTok, DefinedTracker &DT,
     PP.Diag(PeekTok, diag::err_pp_expected_value_in_expr);
     return true;
   case tok::numeric_constant: {
+    PP.recordTUSnapshotConditionalMacroDependency(PeekTok, ValueLive);
     SmallString<64> IntegerBuffer;
     bool NumberInvalid = false;
     StringRef Spelling = PP.getSpelling(PeekTok, IntegerBuffer,
