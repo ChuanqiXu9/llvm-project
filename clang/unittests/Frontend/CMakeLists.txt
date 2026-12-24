@@ -12,6 +12,7 @@ add_clang_unittest(FrontendTests
   OutputStreamTest.cpp
   SearchPathTest.cpp
   TextDiagnosticTest.cpp
+  TUSnapshotTest.cpp
   UtilsTest.cpp
   CLANG_LIBS
   clangAST

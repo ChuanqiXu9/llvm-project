@@ -26,6 +26,8 @@ ModuleFile::~ModuleFile() {
   delete static_cast<ASTIdentifierLookupTable *>(IdentifierLookupTable);
   delete static_cast<HeaderFileInfoLookupTable *>(HeaderFileInfoTable);
   delete static_cast<ASTSelectorLookupTable *>(SelectorLookupTable);
+  delete static_cast<reader::DeclImpactLookupTable *>(DeclImpactLookupTable);
+  delete static_cast<reader::MacroImpactLookupTable *>(MacroImpactLookupTable);
 }
 
 template<typename Key, typename Offset, unsigned InitialCapacity>

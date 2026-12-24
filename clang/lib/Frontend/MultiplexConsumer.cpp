@@ -58,6 +58,12 @@ void MultiplexASTDeserializationListener::DeclRead(GlobalDeclID ID,
     Listeners[i]->DeclRead(ID, D);
 }
 
+void MultiplexASTDeserializationListener::FoundDeclByNameLookup(
+    const NamedDecl *D) {
+  for (size_t i = 0, e = Listeners.size(); i != e; ++i)
+    Listeners[i]->FoundDeclByNameLookup(D);
+}
+
 void MultiplexASTDeserializationListener::PredefinedDeclBuilt(PredefinedDeclIDs ID, const Decl *D) {
   for (size_t i = 0, e = Listeners.size(); i != e; ++i)
     Listeners[i]->PredefinedDeclBuilt(ID, D);
@@ -396,7 +402,8 @@ ASTMutationListener *MultiplexConsumer::GetASTMutationListener() {
 }
 
 ASTDeserializationListener *MultiplexConsumer::GetASTDeserializationListener() {
-  return DeserializationListener.get();
+  return DeserializationListener ? DeserializationListener->getListener()
+                                 : nullptr;
 }
 
 void MultiplexConsumer::PrintStats() {

@@ -15,6 +15,7 @@
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Frontend/CompilerInvocation.h"
 #include "clang/Frontend/PCHContainerOperations.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Frontend/Utils.h"
 #include "clang/Lex/DependencyDirectivesScanner.h"
 #include "clang/Lex/HeaderSearch.h"
@@ -165,6 +166,9 @@ class CompilerInstance : public ModuleLoader {
 
   /// The module dependency collector for crashdumps
   std::shared_ptr<ModuleDependencyCollector> ModuleDepCollector;
+
+  /// The TU snapshot collector for module rebuild query.
+  std::unique_ptr<TUSnapshotCollector> TheTUSnapshotCollector;
 
   /// The module provider.
   std::shared_ptr<PCHContainerOperations> ThePCHContainerOperations;
@@ -642,6 +646,13 @@ public:
   void setModuleDepCollector(
       std::shared_ptr<ModuleDependencyCollector> Collector);
 
+  TUSnapshotCollector *getTUSnapshotCollector() const {
+    return TheTUSnapshotCollector.get();
+  }
+  void setTUSnapshotCollector(std::unique_ptr<TUSnapshotCollector> Collector) {
+    TheTUSnapshotCollector = std::move(Collector);
+  }
+
   std::shared_ptr<PCHContainerOperations> getPCHContainerOperations() const {
     return ThePCHContainerOperations;
   }
@@ -907,7 +918,7 @@ public:
     return std::move(OutputStream);
   }
 
-  void createASTReader();
+  void createASTReader(bool IsModuleRebuildQuery = false);
 
   bool loadModuleFile(ModuleFileName FileName,
                       serialization::ModuleFile *&LoadedModuleFile);

@@ -1003,6 +1003,13 @@ ItaniumCXXABI::EmitMemberPointerConversion(CodeGenFunction &CGF,
   // Under Itanium, reinterprets don't require any additional processing.
   if (E->getCastKind() == CK_ReinterpretMemberPointer) return src;
 
+  if (const auto *SrcMPT = E->getSubExpr()->getType()->getAs<MemberPointerType>())
+    if (const auto *RD = SrcMPT->getMostRecentCXXRecordDecl())
+      CGM.recordReferencedRecordDecl(RD);
+  if (const auto *DstMPT = E->getType()->getAs<MemberPointerType>())
+    if (const auto *RD = DstMPT->getMostRecentCXXRecordDecl())
+      CGM.recordReferencedRecordDecl(RD);
+
   llvm::Constant *adj = getMemberPointerAdjustment(E);
   if (!adj) return src;
 

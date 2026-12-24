@@ -18,6 +18,7 @@
 #include "clang/AST/TypeLoc.h"
 #include "clang/Basic/Diagnostic.h"
 #include "clang/Basic/SourceManager.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/SemaInternal.h"
 #include "llvm/ADT/SmallPtrSet.h"
@@ -914,6 +915,14 @@ static CanThrowResult canSubStmtsThrow(Sema &Self, const Stmt *S) {
 
 CanThrowResult Sema::canCalleeThrow(Sema &S, const Expr *E, const Decl *D,
                                     SourceLocation Loc) {
+  // Aggregate initialization and implicit cleanup can observe a cached
+  // subobject operation without spelling a constructor/destructor reference
+  // in the consumer AST. Record its provider properties even if the exception
+  // specification was already evaluated in the BMI and needs no Sema replay.
+  if (isa_and_nonnull<CXXConstructorDecl, CXXDestructorDecl>(D))
+    if (auto *Collector = S.getPreprocessor().getTUSnapshotCollector())
+      Collector->recordClassObservation(cast<CXXMethodDecl>(D)->getParent(), 0);
+
   // As an extension, we assume that __attribute__((nothrow)) functions don't
   // throw.
   if (isa_and_nonnull<FunctionDecl>(D) && D->hasAttr<NoThrowAttr>())

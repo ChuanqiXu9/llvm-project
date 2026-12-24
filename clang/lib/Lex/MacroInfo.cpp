@@ -16,8 +16,11 @@
 #include "clang/Basic/SourceLocation.h"
 #include "clang/Basic/SourceManager.h"
 #include "clang/Basic/TokenKinds.h"
+#include "clang/Lex/MacroImpact.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Lex/Token.h"
+#include "llvm/ADT/FoldingSet.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/Support/Compiler.h"
 #include "llvm/Support/raw_ostream.h"
 #include <cassert>
@@ -50,6 +53,73 @@ MacroInfo::MacroInfo(SourceLocation DefLoc)
       HasCommaPasting(false), IsDisabled(false), IsUsed(false),
       IsAllowRedefinitionsWithoutWarning(false), IsWarnIfUnused(false),
       UsedForHeaderGuard(false) {}
+
+bool clang::isSimpleIntegerMacro(const MacroInfo *MI, const Preprocessor &PP) {
+  if (!MI || !MI->isObjectLike() || MI->getNumTokens() != 1 ||
+      !MI->tokens().front().is(tok::numeric_constant))
+    return false;
+  // Keep this narrow: floating literals, invalid octal digits, suffixes and
+  // overflow can diagnose even in a short-circuited operand.
+  std::string Text = PP.getSpelling(MI->tokens().front());
+  return !Text.empty() && Text.size() <= 18 &&
+         (Text.size() == 1 || Text.front() != '0') &&
+         llvm::all_of(Text, [](char C) { return C >= '0' && C <= '9'; });
+}
+
+uint64_t clang::computeMacroImpactHash(const IdentifierInfo *II,
+                                       const MacroInfo *MI,
+                                       const Preprocessor &PP,
+                                       MacroDependencyKind Kind) {
+  if (!MI)
+    return 0;
+  if (Kind == MacroDependencyKind::Definition)
+    return 1;
+  if (Kind == MacroDependencyKind::Numeric && isSimpleIntegerMacro(MI, PP))
+    return 1;
+
+  llvm::FoldingSetNodeID ID;
+  ID.AddString(II ? II->getName() : StringRef());
+  ID.AddInteger(MI->isFunctionLike());
+  ID.AddInteger(MI->isC99Varargs());
+  ID.AddInteger(MI->isGNUVarargs());
+  ID.AddInteger(MI->getNumParams());
+  if (II) {
+    ID.AddBoolean(II->isDeprecatedMacro());
+    ID.AddBoolean(II->isRestrictExpansion());
+    ID.AddBoolean(II->isFinal());
+  }
+
+  unsigned NumNonCommentTokens = 0;
+  bool FirstToken = true;
+  bool PrevWasHashOp = false;
+  for (const auto &Tok : MI->tokens()) {
+    if (Tok.is(tok::comment))
+      continue;
+    ++NumNonCommentTokens;
+    ID.AddInteger(Tok.getKind());
+    // Ignore space adjacent to ##, but preserve space before its left
+    // operand. The pasted token inherits that space when stringified.
+    bool LeadingSpace = !FirstToken && Tok.hasLeadingSpace() &&
+                        !PrevWasHashOp && !Tok.is(tok::hashhash);
+    ID.AddBoolean(LeadingSpace);
+    FirstToken = false;
+    PrevWasHashOp = Tok.is(tok::hashhash) ||
+                    (MI->isFunctionLike() && Tok.is(tok::hash));
+    if (const IdentifierInfo *TokII = Tok.getIdentifierInfo()) {
+      int ParamIndex = MI->getParameterNum(TokII);
+      if (ParamIndex >= 0) {
+        ID.AddInteger(1);
+        ID.AddInteger(static_cast<unsigned>(ParamIndex));
+        continue;
+      }
+    }
+    ID.AddInteger(0);
+    ID.AddString(PP.getSpelling(Tok));
+  }
+  ID.AddInteger(NumNonCommentTokens);
+
+  return ID.computeStableHash64();
+}
 
 unsigned MacroInfo::getDefinitionLengthSlow(const SourceManager &SM) const {
   assert(!IsDefinitionLengthCached);

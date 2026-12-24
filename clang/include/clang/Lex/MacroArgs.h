@@ -73,7 +73,7 @@ public:
 
   /// ArgNeedsPreexpansion - If we can prove that the argument won't be affected
   /// by pre-expansion, return false.  Otherwise, conservatively return true.
-  static bool ArgNeedsPreexpansion(const Token *ArgTok);
+  static bool ArgNeedsPreexpansion(const Token *ArgTok, Preprocessor &PP);
 
   /// getUnexpArgument - Return a pointer to the first token of the unexpanded
   /// token list for the specified formal.

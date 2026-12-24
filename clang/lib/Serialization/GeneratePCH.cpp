@@ -13,12 +13,15 @@
 
 #include "clang/AST/ASTContext.h"
 #include "clang/Basic/DiagnosticFrontend.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/HeaderSearch.h"
 #include "clang/Lex/HeaderSearchOptions.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/SemaConsumer.h"
 #include "clang/Serialization/ASTWriter.h"
 #include "llvm/Bitstream/BitstreamWriter.h"
+#include "llvm/Support/BLAKE3.h"
+#include "llvm/Support/Path.h"
 
 using namespace clang;
 
@@ -132,6 +135,17 @@ void CXX20ModulesGenerator::HandleTranslationUnit(ASTContext &Ctx) {
 
   *OS << getBufferPtr()->Data;
   OS->flush();
+  if (auto *Collector = getPreprocessor().getTUSnapshotCollector()) {
+    auto [Offset, Size] = getWriter().getSerializedDeclRequirementsRange();
+    SmallString<256> Path(getOutputFile());
+    getPreprocessor().getFileManager().makeAbsolutePath(Path);
+    llvm::sys::path::remove_dots(Path, true);
+    llvm::BLAKE3 Hash;
+    Hash.update(
+        StringRef(getBufferPtr()->Data.data(), getBufferPtr()->Data.size()));
+    Collector->getSnapshot().SerializedASTs.push_back(
+        {Path.str().str(), llvm::toHex(Hash.final()), Offset, Size});
+  }
 }
 
 void CXX20ModulesGenerator::anchor() {}

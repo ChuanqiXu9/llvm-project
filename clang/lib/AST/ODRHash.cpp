@@ -14,11 +14,44 @@
 
 #include "clang/AST/ODRHash.h"
 
+#include "clang/AST/ASTContext.h"
 #include "clang/AST/DeclVisitor.h"
 #include "clang/AST/NestedNameSpecifier.h"
 #include "clang/AST/TypeVisitor.h"
+#include "clang/Basic/SourceManager.h"
+#include "clang/Lex/Lexer.h"
 
 using namespace clang;
+
+bool ODRHash::shouldNormalizeBuiltinLine(SourceLocation Loc) const {
+  if (!isNormalizingBuiltinLine() || !Context || !Loc.isMacroID())
+    return false;
+
+  const SourceManager &SM = Context->getSourceManager();
+  const LangOptions &LangOpts = Context->getLangOpts();
+  while (Loc.isMacroID()) {
+    if (Lexer::getImmediateMacroName(Loc, SM, LangOpts) == "__LINE__")
+      return true;
+    Loc = SM.getImmediateMacroCallerLoc(Loc);
+  }
+  return false;
+}
+
+uint64_t ODRHash::getFunctionHash(const FunctionDecl *Function) const {
+  assert(Function && "Expected a function declaration");
+  if (!isNormalizingBuiltinLine() && !isNormalizingTemplateParameters())
+    return const_cast<FunctionDecl *>(Function)->getODRHash();
+
+  assert((Context || !isNormalizingBuiltinLine()) &&
+         "Builtin-line normalization requires an AST context");
+  // Parameter normalization is structural. Only a nested function profile
+  // needs an ASTContext; obtain it here instead of looking it up for every
+  // declaration whose identity might contain a constraint.
+  ODRHash Hasher(Context ? *Context : Function->getASTContext(), Mode,
+                 NormalizeTemplateParameters);
+  Hasher.AddFunctionDecl(Function);
+  return Hasher.CalculateHash64();
+}
 
 void ODRHash::AddStmt(const Stmt *S) {
   assert(S && "Expecting non-null pointer.");
@@ -165,14 +198,38 @@ void ODRHash::AddTemplateName(TemplateName Name) {
     AddStmt(PI->getIndexExpr());
     break;
   }
-  // TODO: Support these cases.
-  case TemplateName::OverloadedTemplate:
-  case TemplateName::AssumedTemplate:
-  case TemplateName::SubstTemplateTemplateParm:
-  case TemplateName::SubstTemplateTemplateParmPack:
+  case TemplateName::OverloadedTemplate: {
+    const OverloadedTemplateStorage *OTS = Name.getAsOverloadedTemplate();
+    ID.AddInteger(OTS->size());
+    for (const NamedDecl *ND : *OTS)
+      AddDecl(ND);
     break;
+  }
+  case TemplateName::AssumedTemplate:
+    AddDeclarationName(Name.getAsAssumedTemplateName()->getDeclName());
+    break;
+  case TemplateName::SubstTemplateTemplateParm: {
+    const SubstTemplateTemplateParmStorage *S =
+        Name.getAsSubstTemplateTemplateParm();
+    AddDecl(S->getAssociatedDecl());
+    ID.AddInteger(S->getIndex());
+    if (S->getPackIndex())
+      ID.AddInteger(*S->getPackIndex() + 1);
+    else
+      ID.AddInteger(0);
+    AddTemplateName(S->getReplacement());
+    break;
+  }
+  case TemplateName::SubstTemplateTemplateParmPack: {
+    const SubstTemplateTemplateParmPackStorage *S =
+        Name.getAsSubstTemplateTemplateParmPack();
+    AddDecl(S->getAssociatedDecl());
+    ID.AddInteger(S->getIndex());
+    AddTemplateArgument(S->getArgumentPack());
+    break;
+  }
   case TemplateName::UsingTemplate:
-    AddDecl(Name.getAsUsingShadowDecl()->getTargetDecl());
+    AddDecl(Name.getAsUsingShadowDecl());
     break;
   case TemplateName::DeducedTemplate:
     llvm_unreachable("Unexpected DeducedTemplate");
@@ -241,7 +298,7 @@ void ODRHash::clear() {
   ID.clear();
 }
 
-unsigned ODRHash::CalculateHash() {
+void ODRHash::AppendBoolsToID() {
   // Append the bools to the end of the data segment backwards.  This allows
   // for the bools data to be compressed 32 times smaller compared to using
   // ID.AddBoolean
@@ -270,7 +327,16 @@ unsigned ODRHash::CalculateHash() {
 
   assert(I == Bools.rend());
   Bools.clear();
+}
+
+unsigned ODRHash::CalculateHash() {
+  AppendBoolsToID();
   return ID.computeStableHash();
+}
+
+uint64_t ODRHash::CalculateHash64() {
+  AppendBoolsToID();
+  return ID.computeStableHash64();
 }
 
 namespace {
@@ -320,7 +386,14 @@ public:
   }
 
   void VisitNamedDecl(const NamedDecl *D) {
-    if (const auto *FD = dyn_cast<FunctionDecl>(D))
+    // Redeclarations (including lazily loaded friends) may rename template
+    // parameters. Impact profiles compare their positions, just as references
+    // to those parameters do; ordinary ODR profiles still compare spelling.
+    if (Hash.isNormalizingTemplateParameters() &&
+        isa<TemplateTypeParmDecl, NonTypeTemplateParmDecl,
+            TemplateTemplateParmDecl>(D))
+      Hash.AddDecl(D);
+    else if (const auto *FD = dyn_cast<FunctionDecl>(D))
       Hash.AddDeclarationNameInfo(FD->getNameInfo());
     else
       Hash.AddDeclarationName(D->getDeclName());
@@ -392,7 +465,7 @@ public:
 
   void VisitFunctionDecl(const FunctionDecl *D) {
     // Handled by the ODRHash for FunctionDecl
-    ID.AddInteger(D->getODRHash());
+    ID.AddInteger(Hash.getFunctionHash(D));
 
     Inherited::VisitFunctionDecl(D);
   }
@@ -556,7 +629,7 @@ public:
 
   void VisitFunctionTemplateDecl(const FunctionTemplateDecl *D) {
     AddDecl(D->getTemplatedDecl());
-    ID.AddInteger(D->getTemplatedDecl()->getODRHash());
+    ID.AddInteger(Hash.getFunctionHash(D->getTemplatedDecl()));
     Inherited::VisitFunctionTemplateDecl(D);
   }
 
@@ -622,9 +695,11 @@ void ODRHash::AddCXXRecordDecl(const CXXRecordDecl *Record) {
   for (Decl *SubDecl : Record->decls()) {
     if (isSubDeclToBeProcessed(SubDecl, Record)) {
       Decls.push_back(SubDecl);
-      if (auto *Function = dyn_cast<FunctionDecl>(SubDecl)) {
-        // Compute/Preload ODRHash into FunctionDecl.
-        Function->getODRHash();
+      if (!isNormalizingBuiltinLine()) {
+        if (auto *Function = dyn_cast<FunctionDecl>(SubDecl)) {
+          // Compute/Preload ODRHash into FunctionDecl.
+          Function->getODRHash();
+        }
       }
     }
   }
@@ -843,6 +918,27 @@ void ODRHash::AddObjCProtocolDecl(const ObjCProtocolDecl *P) {
 void ODRHash::AddDecl(const Decl *D) {
   assert(D && "Expecting non-null pointer.");
   D = D->getCanonicalDecl();
+
+  if (NormalizeTemplateParameters) {
+    auto AddParameter = [&](auto *Param) {
+      ID.AddInteger(Param->getKind());
+      ID.AddInteger(Param->getDepth());
+      ID.AddInteger(Param->getIndex());
+      AddBoolean(Param->isParameterPack());
+    };
+    if (const auto *Param = dyn_cast<NonTypeTemplateParmDecl>(D)) {
+      AddParameter(Param);
+      return;
+    }
+    if (const auto *Param = dyn_cast<TemplateTypeParmDecl>(D)) {
+      AddParameter(Param);
+      return;
+    }
+    if (const auto *Param = dyn_cast<TemplateTemplateParmDecl>(D)) {
+      AddParameter(Param);
+      return;
+    }
+  }
 
   const NamedDecl *ND = dyn_cast<NamedDecl>(D);
   AddBoolean(ND);
@@ -1188,7 +1284,12 @@ public:
   }
 
   void VisitSubstTemplateTypeParmType(const SubstTemplateTypeParmType *T) {
-    AddDecl(T->getAssociatedDecl());
+    // A canonical dependent type can retain a substitution from whichever
+    // specialization first formed its expression. For example, A<int, D>
+    // and A<long, D> can share the same enable_if<trait<D, U>::value>.
+    // The enclosing specialization is not part of the substituted type.
+    if (!Hash.isNormalizingTemplateParameters())
+      AddDecl(T->getAssociatedDecl());
     AddQualType(T->getReplacementType());
     VisitType(T);
   }
@@ -1217,13 +1318,23 @@ public:
     ID.AddInteger(T->getDepth());
     ID.AddInteger(T->getIndex());
     Hash.AddBoolean(T->isParameterPack());
-    AddDecl(T->getDecl());
+    if (!Hash.isNormalizingTemplateParameters())
+      AddDecl(T->getDecl());
   }
 
   void VisitTypedefType(const TypedefType *T) {
     ID.AddInteger(llvm::to_underlying(T->getKeyword()));
     AddNestedNameSpecifier(T->getQualifier());
     AddDecl(T->getDecl());
+    VisitType(T);
+  }
+
+  void VisitUsingType(const UsingType *T) {
+    // DeclInfo also profiles using-declarations inside dependent template
+    // arguments. The type class alone conflates e.g. std::uint32_t and
+    // std::uint64_t, and distinct tags in enable_if<is_same_v<Tag, T>>.
+    if (Hash.isNormalizingTemplateParameters())
+      AddDecl(T->getDecl());
     VisitType(T);
   }
 
@@ -1291,6 +1402,13 @@ void ODRHash::AddBoolean(bool Value) {
   Bools.push_back(Value);
 }
 
+void ODRHash::AddBooleanBits(uint64_t Value) {
+  size_t Start = Bools.size();
+  Bools.resize_for_overwrite(Start + 64);
+  for (unsigned I = 0; I != 64; ++I)
+    Bools[Start + I] = (Value >> I) & 1;
+}
+
 void ODRHash::AddStructuralValue(const APValue &Value) {
   ID.AddInteger(Value.getKind());
 
@@ -1347,6 +1465,46 @@ void ODRHash::AddStructuralValue(const APValue &Value) {
     AddDecl(D);
     ID.AddInteger(
         D->getASTContext().getMemberPointerPathAdjustment(Value).getQuantity());
+    break;
+  }
+  case APValue::Struct: {
+    unsigned NumBases = Value.getStructNumBases();
+    unsigned NumFields = Value.getStructNumFields();
+    ID.AddInteger(NumBases);
+    for (unsigned I = 0; I != NumBases; ++I)
+      AddStructuralValue(Value.getStructBase(I));
+    ID.AddInteger(NumFields);
+    for (unsigned I = 0; I != NumFields; ++I)
+      AddStructuralValue(Value.getStructField(I));
+    break;
+  }
+  case APValue::Union: {
+    const FieldDecl *Field = Value.getUnionField();
+    AddBoolean(Field != nullptr);
+    if (Field) {
+      AddDecl(Field);
+      AddStructuralValue(Value.getUnionValue());
+    }
+    break;
+  }
+  case APValue::Array: {
+    unsigned Size = Value.getArraySize();
+    unsigned Initialized = Value.getArrayInitializedElts();
+    ID.AddInteger(Size);
+    ID.AddInteger(Initialized);
+    for (unsigned I = 0; I != Initialized; ++I)
+      AddStructuralValue(Value.getArrayInitializedElt(I));
+    bool HasFiller = Value.hasArrayFiller();
+    AddBoolean(HasFiller);
+    if (HasFiller)
+      AddStructuralValue(Value.getArrayFiller());
+    break;
+  }
+  case APValue::Vector: {
+    unsigned Len = Value.getVectorLength();
+    ID.AddInteger(Len);
+    for (unsigned I = 0; I != Len; ++I)
+      AddStructuralValue(Value.getVectorElt(I));
     break;
   }
   default:

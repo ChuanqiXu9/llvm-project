@@ -39,6 +39,7 @@ class HeaderSearchOptions;
 class LangOptions;
 class PreprocessorOptions;
 class CompilerInstance;
+class TUSnapshotCollector;
 
 namespace CodeGen {
   class CodeGenModule;
@@ -121,7 +122,8 @@ public:
 std::unique_ptr<CodeGenerator>
 CreateLLVMCodeGen(const CompilerInstance &CI, llvm::StringRef ModuleName,
                   llvm::LLVMContext &C,
-                  CoverageSourceInfo *CoverageInfo = nullptr);
+                  CoverageSourceInfo *CoverageInfo = nullptr,
+                  TUSnapshotCollector *Collector = nullptr);
 
 std::unique_ptr<CodeGenerator>
 CreateLLVMCodeGen(DiagnosticsEngine &Diags, llvm::StringRef ModuleName,
@@ -129,7 +131,8 @@ CreateLLVMCodeGen(DiagnosticsEngine &Diags, llvm::StringRef ModuleName,
                   const HeaderSearchOptions &HeaderSearchOpts,
                   const PreprocessorOptions &PreprocessorOpts,
                   const CodeGenOptions &CGO, llvm::LLVMContext &C,
-                  CoverageSourceInfo *CoverageInfo = nullptr);
+                  CoverageSourceInfo *CoverageInfo = nullptr,
+                  TUSnapshotCollector *Collector = nullptr);
 
 namespace CodeGen {
 /// Demangle the artificial function name (\param FuncName) used to encode trap

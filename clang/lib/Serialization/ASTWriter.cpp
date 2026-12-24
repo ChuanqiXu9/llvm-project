@@ -60,6 +60,7 @@
 #include "clang/Basic/Version.h"
 #include "clang/Lex/HeaderSearch.h"
 #include "clang/Lex/HeaderSearchOptions.h"
+#include "clang/Lex/MacroImpact.h"
 #include "clang/Lex/MacroInfo.h"
 #include "clang/Lex/ModuleMap.h"
 #include "clang/Lex/PreprocessingRecord.h"
@@ -77,6 +78,7 @@
 #include "clang/Serialization/ASTBitCodes.h"
 #include "clang/Serialization/ASTReader.h"
 #include "clang/Serialization/ASTRecordWriter.h"
+#include "clang/Serialization/DeclImpact.h"
 #include "clang/Serialization/ModuleCache.h"
 #include "clang/Serialization/ModuleFile.h"
 #include "clang/Serialization/ModuleFileExtension.h"
@@ -1656,7 +1658,14 @@ void ASTWriter::WriteControlBlock(Preprocessor &PP, StringRef isysroot) {
       Record.push_back(IsCXX20ModuleOrPrebuiltHeaderUnit);
 
       if (IsCXX20ModuleOrPrebuiltHeaderUnit) {
-        Record.push_back(0);
+        bool IsExported =
+            M.StandardCXXModule && WritingModule &&
+            llvm::any_of(WritingModule->Exports,
+                         [&](const Module::ExportDecl &E) {
+                           return E.first &&
+                                  E.first->getFullModuleName() == M.ModuleName;
+                         });
+        Record.push_back(IsExported ? 1 : 0);
         Record.push_back(0);
         Record.push_back(0);
         Record.push_back(0);
@@ -2803,6 +2812,14 @@ void ASTWriter::WritePreprocessor(const Preprocessor &PP, bool IsModule) {
       }
       ModuleMacroRecord.push_back(getSubmoduleID(WritingModule));
       AddMacroRef(MD->getMacroInfo(), Name, ModuleMacroRecord);
+      // A named module can redefine a macro imported from another module.
+      // Preserve that override without copying the imported definition or its
+      // MacroID: both definitions will otherwise become active in consumers.
+      // Header units retain their existing final-definition-only behavior.
+      if (isWritingStdCXXNamedModules())
+        for (auto *Overridden : PP.getOverriddenModuleMacros(Name))
+          ModuleMacroRecord.push_back(
+              getSubmoduleID(Overridden->getOwningModule()));
       Stream.EmitRecord(PP_MODULE_MACRO, ModuleMacroRecord);
       ModuleMacroRecord.clear();
       EmittedModuleMacros = true;
@@ -4705,7 +4722,17 @@ public:
     for (auto *D : C) {
       NamedDecl *ND = getDeclForLocalLookup(Writer.getLangOpts(),
                                             const_cast<NamedDecl *>(D));
-      Specs.push_back(GlobalDeclID(Writer.GetDeclRef(ND).getRawValue()));
+      // Include any explicit redeclaration: provider-only interface hashing
+      // may walk back past the consumer's most recent declaration.
+      bool HasExplicitRedeclaration = false;
+      if (const auto *FD = dyn_cast<FunctionDecl>(D))
+        HasExplicitRedeclaration =
+            llvm::any_of(FD->redecls(), [](const FunctionDecl *RD) {
+              return RD->getTemplateSpecializationKind() ==
+                     TSK_ExplicitSpecialization;
+            });
+      Specs.emplace_back(GlobalDeclID(Writer.GetDeclRef(ND).getRawValue()),
+                         HasExplicitRedeclaration);
     }
     for (const serialization::reader::LazySpecializationInfo &Info :
          ExistingInfo)
@@ -4740,8 +4767,7 @@ public:
                                                   data_type_ref Lookup) {
     // 4 bytes for each slot.
     unsigned KeyLen = 4;
-    unsigned DataLen = sizeof(serialization::reader::LazySpecializationInfo) *
-                       (Lookup.second - Lookup.first);
+    unsigned DataLen = (sizeof(DeclID) + 1) * (Lookup.second - Lookup.first);
 
     return emitULEBKeyDataLength(KeyLen, DataLen, Out);
   }
@@ -4761,9 +4787,126 @@ public:
     uint64_t Start = Out.tell();
     (void)Start;
     for (unsigned I = Lookup.first, N = Lookup.second; I != N; ++I) {
-      LE.write<DeclID>(Specs[I].getRawValue());
+      LE.write<DeclID>(Specs[I].first.getRawValue());
+      LE.write<uint8_t>(Specs[I].second);
     }
     assert(Out.tell() - Start == DataLen && "Data length is wrong");
+  }
+};
+
+/// Trait class for writing DeclInfoLookupTable to disk.
+/// Used to map DeclInfoHash to LocalDeclID.
+class DeclInfoLookupTrait {
+public:
+  using key_type = uint64_t;
+  using key_type_ref = uint64_t;
+  using data_type = LocalDeclID;
+  using data_type_ref = LocalDeclID;
+  using hash_value_type = uint64_t;
+  using offset_type = unsigned;
+
+  static hash_value_type ComputeHash(key_type_ref Key) { return Key; }
+
+  static std::pair<offset_type, offset_type>
+  EmitKeyDataLength(raw_ostream &Out, key_type_ref Key, data_type_ref Data) {
+    return emitULEBKeyDataLength(8, 8, Out);
+  }
+
+  static void EmitKey(raw_ostream &Out, key_type_ref Key, offset_type KeyLen) {
+    using namespace llvm::support;
+    endian::Writer LE(Out, llvm::endianness::little);
+    LE.write<uint64_t>(Key);
+  }
+
+  static void EmitData(raw_ostream &Out, key_type_ref Key, data_type_ref Data,
+                       offset_type DataLen) {
+    using namespace llvm::support;
+    endian::Writer LE(Out, llvm::endianness::little);
+    LE.write<uint64_t>(Data.getRawValue());
+  }
+
+  static bool EqualKey(key_type_ref Key1, key_type_ref Key2) {
+    return Key1 == Key2;
+  }
+
+  data_type ImportData(
+      const serialization::reader::DeclInfoLookupTrait::data_type &FromReader) {
+    // Import from GlobalDeclID to LocalDeclID is not supported for chained PCH
+    // This should not be called in the current implementation
+    assert(false && "ImportData not supported for DeclInfoLookupTrait");
+    return LocalDeclID();
+  }
+
+  void EmitFileRef(raw_ostream &Out, ModuleFile *F) const {
+    // Used for MultiOnDiskHashTableGenerator::emit to output overridden files
+    // Currently no chain, so not needed
+  }
+};
+
+/// Writer-side schema for the per-module DeclImpact table. Query mode reuses
+/// DeclIdentity as the lookup key, but reads an impact hash instead of a decl
+/// reference, so this table deliberately parallels DeclInfoLookupMap without
+/// sharing its on-disk payload.
+class DeclImpactTableTrait {
+public:
+  using key_type = uint64_t;
+  using key_type_ref = uint64_t;
+  using data_type = uint64_t;
+  using data_type_ref = uint64_t;
+  using hash_value_type = uint64_t;
+  using offset_type = unsigned;
+
+  static hash_value_type ComputeHash(key_type_ref Key) { return Key; }
+
+  static std::pair<offset_type, offset_type>
+  EmitKeyDataLength(raw_ostream &Out, key_type_ref, data_type_ref) {
+    return emitULEBKeyDataLength(8, 8, Out);
+  }
+
+  static void EmitKey(raw_ostream &Out, key_type_ref Key, offset_type) {
+    using namespace llvm::support;
+    endian::Writer LE(Out, llvm::endianness::little);
+    LE.write<uint64_t>(Key);
+  }
+
+  static void EmitData(raw_ostream &Out, key_type_ref, data_type_ref Data,
+                       offset_type) {
+    using namespace llvm::support;
+    endian::Writer LE(Out, llvm::endianness::little);
+    LE.write<uint64_t>(Data);
+  }
+};
+
+/// Writer-side schema for the per-module MacroImpact table. We key by the final
+/// exported macro name so query mode can compare the exported end state of a
+/// macro without replaying directive history.
+class MacroImpactTableTrait {
+public:
+  using key_type = StringRef;
+  using key_type_ref = StringRef;
+  using data_type = uint64_t;
+  using data_type_ref = uint64_t;
+  using hash_value_type = unsigned;
+  using offset_type = unsigned;
+
+  static hash_value_type ComputeHash(key_type_ref Key) {
+    return llvm::djbHash(Key);
+  }
+
+  static std::pair<offset_type, offset_type>
+  EmitKeyDataLength(raw_ostream &Out, key_type_ref Key, data_type_ref) {
+    return emitULEBKeyDataLength(Key.size(), 8, Out);
+  }
+
+  static void EmitKey(raw_ostream &Out, key_type_ref Key, offset_type) {
+    Out.write(Key.data(), Key.size());
+  }
+
+  static void EmitData(raw_ostream &Out, key_type_ref, data_type_ref Data,
+                       offset_type) {
+    using namespace llvm::support;
+    endian::Writer LE(Out, llvm::endianness::little);
+    LE.write<uint64_t>(Data);
   }
 };
 
@@ -4781,6 +4924,210 @@ unsigned CalculateODRHashForSpecs(const Decl *Spec) {
   return StableHashForTemplateArguments(Args);
 }
 } // namespace
+
+void ASTWriter::WriteDeclImpactTable() {
+  if (!shouldUseDeclInfoID())
+    return;
+
+  // Only simple, local namespace bindings have a complete name-only influence
+  // model. Classes, templates, using directives, aliases, friends and updates
+  // of imported declarations can affect other names and must remain opaque.
+  bool OpaqueLookup = HasLookupInfluenceUpdates;
+  llvm::SmallPtrSet<const FunctionDecl *, 32> SeenFunctions;
+  llvm::SmallPtrSet<const TagDecl *, 32> SeenTags;
+  // Default argument and type-category impacts belong to their declarations.
+  // Overload-set impacts are computed in the consumer AST, not in a BMI.
+  SmallVector<const FunctionDecl *, 32> Functions;
+  SmallVector<const RecordDecl *, 32> Records;
+  SmallVector<const Decl *, 16> SelectionCandidates;
+  for (const auto &[D, ID] : DeclIDs) {
+    if (D->isFromASTFile())
+      continue;
+    if (const auto *ND = dyn_cast<NamedDecl>(D)) {
+      DeclarationName DN = ND->getDeclName();
+      if (const auto *II = ND->getIdentifier())
+        DeclImpactMap[serialization::getLookupInfluenceIdentity(II->getName())] =
+            1;
+      else if (DN.getNameKind() == DeclarationName::CXXOperatorName)
+        DeclImpactMap[serialization::getLookupInfluenceOperatorIdentity(
+            DN.getCXXOverloadedOperator())] = 1;
+      else if (DN.getNameKind() == DeclarationName::CXXLiteralOperatorName)
+        if (const auto *LitII = DN.getCXXLiteralIdentifier())
+          DeclImpactMap[serialization::getLookupInfluenceLiteralOperatorIdentity(
+              LitII->getName())] = 1;
+    }
+    if (isa<ClassTemplateDecl, VarTemplateDecl>(D) ||
+        serialization::getSpecializationTemplate(D))
+      SelectionCandidates.push_back(D);
+    if (const auto *FD = dyn_cast<FunctionDecl>(D);
+        FD && !FD->isImplicit() &&
+        FD->getTemplateSpecializationKind() != TSK_ImplicitInstantiation &&
+        SeenFunctions.insert(FD->getCanonicalDecl()).second)
+      Functions.push_back(FD->getCanonicalDecl());
+    if (const auto *Tag = dyn_cast<TagDecl>(D);
+        Tag && SeenTags.insert(Tag->getCanonicalDecl()).second) {
+      DeclImpactMap[serialization::getTypeCategoryIdentity(
+          getDeclHashForDeclInfo(Tag->getCanonicalDecl()))] =
+          serialization::getTypeCategoryImpact(Tag);
+      if (const auto *RD = dyn_cast<RecordDecl>(Tag); RD && RD->getDefinition())
+        Records.push_back(RD->getDefinition());
+    }
+    // Target-provided builtin typedefs/records have no source location and
+    // are fixed by the unchanged compiler options, not by this module's API.
+    if (D->getLocation().isInvalid())
+      continue;
+    if (const auto *NS = dyn_cast<NamespaceDecl>(D))
+      OpaqueLookup |= NS->isInline() || NS->isAnonymousNamespace();
+    if (isa<CXXDeductionGuideDecl>(D))
+      OpaqueLookup = true;
+    if (!isa<TranslationUnitDecl, NamespaceDecl, FunctionDecl, VarDecl,
+             ParmVarDecl, LinkageSpecDecl, ExportDecl, ImportDecl, EmptyDecl,
+             FunctionTemplateDecl, VarTemplateDecl, TypedefNameDecl,
+             TypeAliasTemplateDecl, TemplateTypeParmDecl,
+             NonTypeTemplateParmDecl, TemplateTemplateParmDecl>(D) ||
+        isa<CXXMethodDecl, VarTemplateSpecializationDecl>(D))
+      OpaqueLookup = true;
+  }
+  DeclImpactMap[serialization::getLookupInfluenceIdentity()] =
+      OpaqueLookup ? serialization::LookupInfluenceOpaque
+                   : serialization::LookupInfluenceTransparent;
+  // Include local specializations of imported templates as well: their
+  // primary declaration need not have a local DeclID in this BMI.
+  llvm::DenseMap<uint64_t, SmallVector<uint64_t, 4>> SelectionImpacts;
+  for (const Decl *D : SelectionCandidates) {
+    const auto *Template = serialization::getSpecializationTemplate(D);
+    bool Partial = isa<ClassTemplatePartialSpecializationDecl,
+                       VarTemplatePartialSpecializationDecl>(D);
+    if (Template && !Partial) {
+      auto Kind =
+          isa<ClassTemplateSpecializationDecl>(D)
+              ? cast<ClassTemplateSpecializationDecl>(D)
+                    ->getSpecializationKind()
+              : cast<VarTemplateSpecializationDecl>(D)->getSpecializationKind();
+      if (Kind == TSK_ExplicitSpecialization) {
+        // Track the set of candidates even if two argument keys coincide.
+        // Include definition state so completing a forward-declared explicit
+        // specialization in another module changes the selection impact.
+        uint64_t Key = serialization::getTemplateSelectionIdentity(
+            getDeclHashForDeclInfo(Template->getCanonicalDecl()),
+            serialization::getSpecializationArgumentHash(*this, D));
+        bool Defined = isa<ClassTemplateSpecializationDecl>(D)
+                           ? cast<ClassTemplateSpecializationDecl>(D)
+                                 ->isCompleteDefinition()
+                           : cast<VarTemplateSpecializationDecl>(D)
+                                 ->isThisDeclarationADefinition();
+        llvm::FoldingSetNodeID EntryID;
+        EntryID.AddInteger(getDeclHashForDeclInfo(D->getCanonicalDecl()));
+        EntryID.AddBoolean(Defined);
+        SelectionImpacts[Key].push_back(EntryID.computeStableHash64());
+      }
+      continue;
+    }
+    if (!Template)
+      Template = cast<RedeclarableTemplateDecl>(D);
+    uint64_t Key = serialization::getTemplateSelectionIdentity(
+        getDeclHashForDeclInfo(Template->getCanonicalDecl()));
+    SelectionImpacts[Key].push_back(getTemplateSelectionCandidateImpact(D));
+  }
+  DeclImpactMap[serialization::getTemplateSelectionSchemaIdentity()] = 1;
+  DeclImpactMap[serialization::getRecordDefinitionSchemaIdentity()] = 1;
+  for (auto &[Key, Impacts] : SelectionImpacts)
+    DeclImpactMap[Key] =
+        serialization::combineTemplateSelectionImpacts(Impacts);
+  for (const auto *RD : Records) {
+    if (!RD->getIdentifier() || RD->isFromASTFile())
+      continue;
+    uint64_t TypeHash = serialization::getSemanticTypeHash(
+        *this, RD, RD->getASTContext().getCanonicalTagType(RD));
+    DeclImpactMap[serialization::getRecordDefinitionIdentity(TypeHash)] = 1;
+  }
+  for (const auto *RD : Records)
+    for (StringRef Kind : {"class_property", "class_abi", "legacy_record"}) {
+      uint64_t Impact = getClassObservationImpactHash(RD, Kind);
+      // The definition has a physical owner and identity independent of an
+      // earlier forward declaration. Its key also survives a consumer merging
+      // that declaration with one from a different partition.
+      for (const auto *KeyDecl :
+           {static_cast<const TagDecl *>(RD), RD->getCanonicalDecl()}) {
+        uint64_t Key = serialization::getClassObservationIdentity(
+            getDeclHashForDeclInfo(KeyDecl), Kind);
+        auto [It, Inserted] = DeclImpactMap.try_emplace(Key, Impact);
+        // Conflicting summaries cannot prove equality;
+        // do not let pointer-dependent traversal order choose the winning one.
+        if (!Inserted && It->second != Impact)
+          It->second = serialization::DeclImpactCycleSentinel;
+      }
+    }
+  for (const auto *FD : Functions) {
+    for (const auto *Param : FD->getMostRecentDecl()->parameters())
+      if (Param->hasDefaultArg() && !Param->hasUnparsedDefaultArg())
+        DeclImpactMap[serialization::getDefaultArgumentIdentity(
+            getDeclHashForDeclInfo(FD), Param->getFunctionScopeIndex())] =
+            getDefaultArgumentImpactHash(Param);
+  }
+
+  if (DeclImpactMap.empty())
+    return;
+
+  // Emit one impact table per BMI. Query mode loads impacts from the specific
+  // ModuleFile that owns a dependency instead of building a merged cross-module
+  // table during serialization or reader startup.
+  llvm::OnDiskChainedHashTableGenerator<DeclImpactTableTrait> Generator;
+  DeclImpactTableTrait Trait;
+  // Entries are collected partly by traversing the pointer-keyed DeclIDs map.
+  // Even with stable keys, DenseMap collision resolution can retain that
+  // address-dependent insertion order. Sort before building the on-disk table
+  // so its bucket chains are deterministic across compiler invocations.
+  SmallVector<std::pair<uint64_t, uint64_t>> SortedImpacts(
+      DeclImpactMap.begin(), DeclImpactMap.end());
+  llvm::sort(SortedImpacts);
+  for (const auto &[Identity, Impact] : SortedImpacts)
+    Generator.insert(Identity, Impact, Trait);
+
+  SmallVector<char, 4096> TableData;
+  llvm::raw_svector_ostream Out(TableData);
+  llvm::support::endian::write<uint32_t>(Out, 0, llvm::endianness::little);
+  uint32_t TableOffset = Generator.Emit(Out, Trait);
+
+  DeclImpactTableRecordBitNo = Stream.GetCurrentBitNo();
+  RecordData Record;
+  Record.push_back(DECL_IMPACT_TABLE);
+  Record.push_back(TableOffset);
+  Stream.EmitRecordWithBlob(DeclImpactTableAbbrevID, Record,
+                            StringRef(TableData.data(), TableData.size()));
+}
+
+void ASTWriter::WriteMacroImpactTable() {
+  if (MacroImpactMap.empty())
+    return;
+
+  // Only standard named modules that export macros need this table. Header
+  // units / Clang modules have different macro visibility models, and query
+  // mode only compares the final exported macro state for named modules.
+  llvm::OnDiskChainedHashTableGenerator<MacroImpactTableTrait> Generator;
+  MacroImpactTableTrait Trait;
+  SmallVector<std::pair<StringRef, uint64_t>, 32> SortedMacros;
+  SortedMacros.reserve(MacroImpactMap.size());
+  for (const auto &Entry : MacroImpactMap)
+    SortedMacros.emplace_back(Entry.getKey(), Entry.getValue());
+  llvm::sort(SortedMacros, [](const auto &A, const auto &B) {
+    return A.first < B.first;
+  });
+  for (const auto &[Name, Impact] : SortedMacros)
+    Generator.insert(Name, Impact, Trait);
+
+  SmallVector<char, 4096> TableData;
+  llvm::raw_svector_ostream Out(TableData);
+  llvm::support::endian::write<uint32_t>(Out, 0, llvm::endianness::little);
+  uint32_t TableOffset = Generator.Emit(Out, Trait);
+
+  MacroImpactTableRecordBitNo = Stream.GetCurrentBitNo();
+  RecordData Record;
+  Record.push_back(MACRO_IMPACT_TABLE);
+  Record.push_back(TableOffset);
+  Stream.EmitRecordWithBlob(MacroImpactTableAbbrevID, Record,
+                            StringRef(TableData.data(), TableData.size()));
+}
 
 void ASTWriter::GenerateSpecializationInfoLookupTable(
     const NamedDecl *D, llvm::SmallVectorImpl<const Decl *> &Specializations,
@@ -4837,7 +5184,7 @@ void ASTWriter::GenerateSpecializationInfoLookupTable(
   // MultiOnDiskHashTableGenerator::emit for details.
   // So we won't emit the lookup table if we're generating reduced BMI.
   auto *ToEmitMaybeMergedLookupTable =
-      (!isGeneratingReducedBMI() && Lookups) ? &Lookups->Table : nullptr;
+      (!isGeneratingReducedBMI() && !isWritingStdCXXNamedModules() && Lookups) ? &Lookups->Table : nullptr;
   Generator.emit(LookupTable, Trait, ToEmitMaybeMergedLookupTable);
 }
 
@@ -5043,7 +5390,7 @@ void ASTWriter::GenerateNameLookupTable(
   // MultiOnDiskHashTableGenerator::emit for details.
   // So we won't emit the lookup table if we're generating reduced BMI.
   auto *ToEmitMaybeMergedLookupTable =
-      (!isGeneratingReducedBMI() && Lookups) ? &Lookups->Table : nullptr;
+      (!isGeneratingReducedBMI() && !isWritingStdCXXNamedModules() && Lookups) ? &Lookups->Table : nullptr;
   Generator.emit(LookupTable, Trait, ToEmitMaybeMergedLookupTable);
 
   const auto &ModuleLocalDecls = Trait.getModuleLocalDecls();
@@ -5063,7 +5410,7 @@ void ASTWriter::GenerateNameLookupTable(
     // See the above comment. We won't emit the merged table if we're generating
     // reduced BMI.
     auto *ModuleLocalLookups =
-        (isGeneratingReducedBMI() && Chain &&
+        (!isGeneratingReducedBMI() && !isWritingStdCXXNamedModules() && Chain  &&
          Chain->getModuleLocalLookupTables(DC))
             ? &Chain->getModuleLocalLookupTables(DC)->Table
             : nullptr;
@@ -5087,7 +5434,7 @@ void ASTWriter::GenerateNameLookupTable(
     // See the above comment. We won't emit the merged table if we're generating
     // reduced BMI.
     auto *TULocalLookups =
-        (isGeneratingReducedBMI() && Chain && Chain->getTULocalLookupTables(DC))
+        (!isGeneratingReducedBMI() && !isWritingStdCXXNamedModules() && Chain && Chain->getTULocalLookupTables(DC))
             ? &Chain->getTULocalLookupTables(DC)->Table
             : nullptr;
     TULookupGenerator.emit(TULookupTable, TULocalTrait, TULocalLookups);
@@ -5725,6 +6072,7 @@ ASTWriter::WriteAST(llvm::PointerUnion<Sema *, Preprocessor *> Subject,
                     StringRef OutputFile, Module *WritingModule,
                     StringRef isysroot) {
   llvm::TimeTraceScope scope("WriteAST", OutputFile);
+  ImpactCache.clear();
   WritingAST = true;
 
   Sema *SemaPtr = dyn_cast<Sema *>(Subject);
@@ -5749,6 +6097,7 @@ ASTWriter::WriteAST(llvm::PointerUnion<Sema *, Preprocessor *> Subject,
   this->BaseDirectory.clear();
 
   WritingAST = false;
+  ImpactCache.clear();
 
   return Signature;
 }
@@ -6379,6 +6728,51 @@ ASTFileSignature ASTWriter::WriteASTCore(Sema *SemaPtr, StringRef isysroot,
     Stream.EmitRecord(METADATA_OLD_FORMAT, Record);
   }
 
+  // Define abbreviations for records that will be read during placeholder
+  // handling. DECL_INFOS abbreviation: [DECL_INFOS (literal), Count (VBR6),
+  // Blob]
+  {
+    auto Abbrev = std::make_shared<llvm::BitCodeAbbrev>();
+    Abbrev->Add(llvm::BitCodeAbbrevOp(DECL_INFOS)); // literal - record code
+    Abbrev->Add(llvm::BitCodeAbbrevOp(llvm::BitCodeAbbrevOp::VBR, 6)); // Count
+    Abbrev->Add(llvm::BitCodeAbbrevOp(llvm::BitCodeAbbrevOp::Blob));
+    DeclInfosAbbrevID = Stream.EmitAbbrev(std::move(Abbrev));
+  }
+
+  // DECLINFO_LOOKUP_TABLE abbreviation: [DECLINFO_LOOKUP_TABLE (literal), Blob]
+  {
+    auto Abbrev = std::make_shared<llvm::BitCodeAbbrev>();
+    Abbrev->Add(
+        llvm::BitCodeAbbrevOp(DECLINFO_LOOKUP_TABLE)); // literal - record code
+    Abbrev->Add(llvm::BitCodeAbbrevOp(llvm::BitCodeAbbrevOp::Blob));
+    DeclInfoLookupTableAbbrevID = Stream.EmitAbbrev(std::move(Abbrev));
+  }
+
+  // DECL_HASHES abbreviation: [DECL_HASHES (literal), Count (VBR6), Blob]
+  {
+    auto Abbrev = std::make_shared<llvm::BitCodeAbbrev>();
+    Abbrev->Add(llvm::BitCodeAbbrevOp(DECL_HASHES));
+    Abbrev->Add(llvm::BitCodeAbbrevOp(llvm::BitCodeAbbrevOp::VBR, 6));
+    Abbrev->Add(llvm::BitCodeAbbrevOp(llvm::BitCodeAbbrevOp::Blob));
+    DeclHashesAbbrevID = Stream.EmitAbbrev(std::move(Abbrev));
+  }
+
+  {
+    auto Abbrev = std::make_shared<llvm::BitCodeAbbrev>();
+    Abbrev->Add(llvm::BitCodeAbbrevOp(DECL_IMPACT_TABLE));
+    Abbrev->Add(llvm::BitCodeAbbrevOp(llvm::BitCodeAbbrevOp::Fixed, 32));
+    Abbrev->Add(llvm::BitCodeAbbrevOp(llvm::BitCodeAbbrevOp::Blob));
+    DeclImpactTableAbbrevID = Stream.EmitAbbrev(std::move(Abbrev));
+  }
+
+  {
+    auto Abbrev = std::make_shared<llvm::BitCodeAbbrev>();
+    Abbrev->Add(llvm::BitCodeAbbrevOp(MACRO_IMPACT_TABLE));
+    Abbrev->Add(llvm::BitCodeAbbrevOp(llvm::BitCodeAbbrevOp::Fixed, 32));
+    Abbrev->Add(llvm::BitCodeAbbrevOp(llvm::BitCodeAbbrevOp::Blob));
+    MacroImpactTableAbbrevID = Stream.EmitAbbrev(std::move(Abbrev));
+  }
+
   // For method pool in the module, if it contains an entry for a selector,
   // the entry should be complete, containing everything introduced by that
   // module and all modules it imports. It's possible that the entry is out of
@@ -6456,6 +6850,12 @@ ASTFileSignature ASTWriter::WriteASTCore(Sema *SemaPtr, StringRef isysroot,
     Stream.EmitRecordWithBlob(ModuleOffsetMapAbbrev, Record,
                               Buffer.data(), Buffer.size());
   }
+
+  // Write DeclInfo placeholders (will be backpatched later)
+  // Both DECL_INFO_OFFSET_PLACEHOLDER and DECLINFO_LOOKUP_OFFSET_PLACEHOLDER
+  // are written together at the beginning
+  if (SemaPtr && shouldUseDeclInfoID())
+    WriteDeclInfoPlaceholders();
 
   if (SemaPtr)
     WriteDeclAndTypes(SemaPtr->Context);
@@ -6553,6 +6953,26 @@ ASTFileSignature ASTWriter::WriteASTCore(Sema *SemaPtr, StringRef isysroot,
     WriteOpenMPRequiresDecls(*SemaPtr);
     WriteOpenMPDeferredOffloadVTables(*SemaPtr);
   }
+
+  // Write DeclInfo blocks for external declaration references.
+  // Must be done after all AddDeclRef calls (including WriteObjCCategories
+  // and WriteDeclsWithEffectsToVerify) have completed.
+  if (SemaPtr) {
+    // DeclImpact shares DeclIdentity as its key, so we emit the impact tables
+    // alongside the finalized DeclInfo side tables after all decl references
+    // have been assigned stable identities.
+    WriteDeclHashes();
+    WriteDeclInfos();
+    WriteDeclInfoLookupTable();
+    WriteDeclImpactTable();
+    WriteMacroImpactTable();
+    if (shouldUseDeclInfoID() && PP->getTUSnapshotCollector())
+      WriteSerializedDeclRequirements();
+  }
+
+  // Backpatch all DeclInfo and impact-table placeholders together.
+  if (SemaPtr && shouldUseDeclInfoID())
+    BackpatchDeclInfoPlaceholders();
 
   // Some simple statistics
   RecordData::value_type Record[] = {NumStatements,
@@ -6754,6 +7174,177 @@ void ASTWriter::WriteDeclAndTypes(ASTContext &Context) {
     WriteDeclContextVisibleUpdate(Context, DC);
 }
 
+//===----------------------------------------------------------------------===//
+// DeclInfo Placeholder Methods - Unified Entry Points
+//===----------------------------------------------------------------------===//
+
+void ASTWriter::WriteDeclInfoPlaceholders() {
+  if (!shouldUseDeclInfoID())
+    return;
+
+  // Write DECL_INFO_PLACEHOLDERS with four placeholder values (all 0 initially)
+  // [0]: Offset to DECL_INFOS record
+  // [1]: Offset to DECLINFO_LOOKUP_TABLE record
+  // [2]: Offset to DECL_IMPACT_TABLE record
+  // [3]: Offset to MACRO_IMPACT_TABLE record
+  SmallString<32> Blob; // 4 * 8 = 32 bytes
+  Blob.resize(4 * sizeof(uint64_t), 0);
+
+  auto Abbrev = std::make_shared<llvm::BitCodeAbbrev>();
+  Abbrev->Add(llvm::BitCodeAbbrevOp(DECL_INFO_PLACEHOLDERS));
+  Abbrev->Add(llvm::BitCodeAbbrevOp(llvm::BitCodeAbbrevOp::Blob));
+  unsigned PlaceholderAbbrev = Stream.EmitAbbrev(std::move(Abbrev));
+
+  RecordData::value_type Record[] = {DECL_INFO_PLACEHOLDERS};
+  Stream.EmitRecordWithBlob(PlaceholderAbbrev, Record, Blob);
+
+  // The placeholder blob starts at this position
+  DeclInfoPlaceholdersBitNo =
+      Stream.GetCurrentBitNo() - 32 * 8; // 32 bytes = 256 bits
+}
+
+void ASTWriter::BackpatchDeclInfoPlaceholders() {
+  if (!shouldUseDeclInfoID())
+    return;
+
+  if (DeclInfoPlaceholdersBitNo == 0) {
+    return;
+  }
+
+  // Backpatch [0]: DeclInfosRecordBitNo
+  if (DeclInfosRecordBitNo != 0) {
+    Stream.BackpatchWord64(DeclInfoPlaceholdersBitNo, DeclInfosRecordBitNo);
+  }
+
+  // Backpatch [1]: DeclInfoLookupRecordBitNo
+  if (DeclInfoLookupRecordBitNo != 0) {
+    Stream.BackpatchWord64(DeclInfoPlaceholdersBitNo + 64,
+                           DeclInfoLookupRecordBitNo);
+  }
+
+  // Backpatch [2]: DeclImpactTableRecordBitNo
+  if (DeclImpactTableRecordBitNo != 0) {
+    Stream.BackpatchWord64(DeclInfoPlaceholdersBitNo + 128,
+                           DeclImpactTableRecordBitNo);
+  }
+
+  // Backpatch [3]: MacroImpactTableRecordBitNo
+  if (MacroImpactTableRecordBitNo != 0) {
+    Stream.BackpatchWord64(DeclInfoPlaceholdersBitNo + 192,
+                           MacroImpactTableRecordBitNo);
+  }
+}
+
+void ASTWriter::WriteDeclInfos() {
+  if (DeclInfosToEmit.empty())
+    return;
+
+  // Record the position before writing
+  DeclInfosRecordBitNo = Stream.GetCurrentBitNo();
+
+  // Blob format: each DeclInfo is a uint64_t hash.
+  SmallString<256> Blob;
+  Blob.resize(DeclInfosToEmit.size() * sizeof(uint64_t));
+  for (size_t i = 0; i < DeclInfosToEmit.size(); ++i) {
+    llvm::support::endian::write64le(Blob.data() + i * sizeof(uint64_t),
+                                     DeclInfosToEmit[i].Hash);
+  }
+
+  RecordData::value_type Record[] = {DECL_INFOS, DeclInfosToEmit.size()};
+  Stream.EmitRecordWithBlob(DeclInfosAbbrevID, Record, Blob);
+}
+
+void ASTWriter::WriteSerializedDeclRequirements() {
+  // Capture actual serialized references, including incidental specializations
+  // that were never semantic observations of this TU. Group by the original
+  // physical provider for cheap queries, but do not make that provider part of
+  // the identity: a declaration may move to another imported partition.
+  llvm::StringMap<SmallVector<uint64_t, 0>> Groups;
+  for (const auto &[D, ID] : ExternalDeclToDeclInfoID) {
+    auto *MF = Chain->getOwningModuleFile(D);
+    assert(MF && !MF->ModuleName.empty());
+    Groups[MF->ModuleName].push_back(
+        DeclInfosToEmit[ID.getLocalDeclInfoIndex()].Hash);
+  }
+  SmallVector<StringRef, 16> Names;
+  for (const auto &G : Groups)
+    Names.push_back(G.first());
+  llvm::sort(Names);
+  SmallVector<char, 0> Blob;
+  llvm::raw_svector_ostream OS(Blob);
+  llvm::support::endian::Writer LE(OS, llvm::endianness::little);
+  LE.write<uint32_t>(1); // Binary schema.
+  LE.write<uint32_t>(Names.size());
+  for (StringRef Name : Names) {
+    auto &Hashes = Groups[Name];
+    llvm::sort(Hashes);
+    Hashes.erase(std::unique(Hashes.begin(), Hashes.end()), Hashes.end());
+    LE.write<uint32_t>(Name.size());
+    OS << Name;
+    LE.write<uint64_t>(Hashes.size());
+    for (uint64_t H : Hashes)
+      LE.write<uint64_t>(H);
+  }
+  // A blob is padded to a word boundary. Pad explicitly so the byte range can
+  // be recovered without interpreting the AST bitstream during a query.
+  while (Blob.size() % 4)
+    OS << '\0';
+  auto Abbrev = std::make_shared<llvm::BitCodeAbbrev>();
+  Abbrev->Add(llvm::BitCodeAbbrevOp(SERIALIZED_DECL_REQUIREMENTS));
+  Abbrev->Add(llvm::BitCodeAbbrevOp(llvm::BitCodeAbbrevOp::Blob));
+  unsigned ID = Stream.EmitAbbrev(std::move(Abbrev));
+  RecordData Record = {SERIALIZED_DECL_REQUIREMENTS};
+  Stream.EmitRecordWithBlob(ID, Record, StringRef(Blob.data(), Blob.size()));
+  SerializedDeclRequirementsRange = {Stream.GetCurrentBitNo() / 8 - Blob.size(),
+                                     Blob.size()};
+}
+
+void ASTWriter::WriteDeclInfoLookupTable() {
+  if (DeclInfoLookupMap.empty())
+    return;
+
+  MultiOnDiskHashTableGenerator<serialization::reader::DeclInfoLookupTrait,
+                                DeclInfoLookupTrait>
+      Generator;
+  DeclInfoLookupTrait Trait;
+
+  SmallVector<std::pair<uint64_t, LocalDeclID>> SortedEntries(
+      DeclInfoLookupMap.begin(), DeclInfoLookupMap.end());
+  llvm::sort(SortedEntries, [](const auto &A, const auto &B) {
+    return A.first < B.first;
+  });
+  for (const auto &[Hash, LocalID] : SortedEntries) {
+    Generator.insert(Hash, LocalID, Trait);
+  }
+
+  SmallVector<char, 4096> TableData;
+  Generator.emit(TableData, Trait, nullptr);
+
+  // Record the record position
+  DeclInfoLookupRecordBitNo = Stream.GetCurrentBitNo();
+
+  // Write DECLINFO_LOOKUP_TABLE directly in AST_BLOCK using the abbreviation
+  // defined in WriteASTCore.
+  RecordData Record;
+  Record.push_back(DECLINFO_LOOKUP_TABLE);
+  Stream.EmitRecordWithBlob(DeclInfoLookupTableAbbrevID, Record,
+                            StringRef(TableData.data(), TableData.size()));
+}
+
+void ASTWriter::WriteDeclHashes() {
+  if (DeclHashes.empty())
+    return;
+
+  SmallString<256> Blob;
+  Blob.resize(DeclHashes.size() * sizeof(uint64_t));
+  for (size_t I = 0; I < DeclHashes.size(); ++I)
+    llvm::support::endian::write64le(Blob.data() + I * sizeof(uint64_t),
+                                     DeclHashes[I]);
+
+  RecordData::value_type Record[] = {DECL_HASHES, DeclHashes.size()};
+  Stream.EmitRecordWithBlob(DeclHashesAbbrevID, Record, Blob);
+}
+
 void ASTWriter::WriteSpecializationsUpdates(bool IsPartial) {
   auto RecordType = IsPartial ? CXX_ADDED_TEMPLATE_PARTIAL_SPECIALIZATION
                               : CXX_ADDED_TEMPLATE_SPECIALIZATION;
@@ -6785,6 +7376,8 @@ void ASTWriter::WriteDeclUpdatesBlocks(ASTContext &Context,
                                        RecordDataImpl &OffsetsRecord) {
   if (DeclUpdates.empty())
     return;
+
+  HasLookupInfluenceUpdates = true;
 
   DeclUpdateMap LocalUpdates;
   LocalUpdates.swap(DeclUpdates);
@@ -6970,6 +7563,21 @@ void ASTWriter::WriteDeclUpdatesBlocks(ASTContext &Context,
     }
 
     AddDeclRef(D, OffsetsRecord);
+    // For function-definition updates only, record which module file owns the
+    // exact redeclaration copy this update was written against. An added
+    // function body references the *existing* ParmVarDecls of that copy, so
+    // the reader must attach it to the very copy we saw or IRGen pairs the
+    // body with another copy's parameters. All other update kinds (class
+    // definition instantiation, var initializers, ...) carry writer-local
+    // content that is copy-neutral; they must keep resolving to the commonly
+    // loaded copy, otherwise the pending update can strand on a copy no
+    // reader ever deserializes and the definition is silently lost.
+    // Zero means "resolve the target as usual".
+    uint64_t OwnerModuleFileIndex =
+        (HasUpdatedBody && D->isFromASTFile())
+            ? D->getGlobalID().getModuleFileIndex()
+            : 0;
+    OffsetsRecord.push_back(OwnerModuleFileIndex);
     OffsetsRecord.push_back(Record.Emit(DECL_UPDATES));
   }
 }
@@ -7140,7 +7748,11 @@ MacroID ASTWriter::getMacroRef(MacroInfo *MI, const IdentifierInfo *Name) {
     return 0;
 
   MacroID &ID = MacroIDs[MI];
-  if (ID == 0) {
+  // A local definition can reuse an imported MacroInfo, for example after
+  // pop_macro. Named modules must emit that definition locally rather than
+  // depend on its macro ID in another module file. Ordinary imported macros
+  // do not reach this function when writing a named module.
+  if (ID == 0 || (isWritingStdCXXNamedModules() && (ID >> 32))) {
     ID = NextMacroID++;
     MacroInfoToEmitData Info = { Name, MI, ID };
     MacroInfosToEmit.push_back(Info);
@@ -7325,7 +7937,14 @@ void ASTWriter::AddEmittedDeclRef(const Decl *D, RecordDataImpl &Record) {
 }
 
 void ASTWriter::AddDeclRef(const Decl *D, RecordDataImpl &Record) {
-  Record.push_back(GetDeclRef(D).getRawValue());
+  LocalDeclID ID = GetDeclRef(D);
+  Record.push_back(ID.getRawValue());
+}
+
+static bool shouldUseDeclInfoIDForExternalDecl(const Decl *D) {
+  assert(D->isFromASTFile());
+  Module *M = D->getOwningModule();
+  return M && M->getTopLevelModule()->isNamedModule();
 }
 
 LocalDeclID ASTWriter::GetDeclRef(const Decl *D) {
@@ -7337,12 +7956,30 @@ LocalDeclID ASTWriter::GetDeclRef(const Decl *D) {
 
   getLazyUpdates(D);
 
-  // If D comes from an AST file, its declaration ID is already known and
-  // fixed.
+  // If D comes from an AST file, use DeclInfoID for external declarations
+  // when writing C++20 named modules AND the target declaration belongs to
+  // another C++20 named module. Declarations from header units, Clang modules,
+  // or PCH use the traditional GlobalDeclID path.
   if (D->isFromASTFile()) {
-    if (isWritingStdCXXNamedModules() && D->getOwningModule())
-      TouchedTopLevelModules.insert(D->getOwningModule()->getTopLevelModule());
+    // The first reference already recorded the physical owner and checked
+    // whether this declaration can use a DeclInfoID. Reusing that ID must not
+    // repeat module resolution for every occurrence in types and statements.
+    if (shouldUseDeclInfoID())
+      if (auto It = ExternalDeclToDeclInfoID.find(D);
+          It != ExternalDeclToDeclInfoID.end())
+        return It->second;
+    if (isWritingStdCXXNamedModules()) {
+      if (D->getOwningModule())
+        TouchedTopLevelModules.insert(
+            D->getOwningModule()->getTopLevelModule());
+      assert(Chain && "Decl from AST but no chain?");
+      auto *MF = Chain->getOwningModuleFile(D);
+      assert(MF && "Decl from AST but no owning module file?");
+      TouchedModuleFiles.insert(MF);
+    }
 
+    if (shouldUseDeclInfoID() && shouldUseDeclInfoIDForExternalDecl(D))
+      return GetDeclInfoID(D);
     return LocalDeclID(D->getGlobalID());
   }
 
@@ -7368,12 +8005,101 @@ LocalDeclID ASTWriter::getDeclID(const Decl *D) {
     return LocalDeclID();
 
   // If D comes from an AST file, its declaration ID is already known and
-  // fixed.
-  if (D->isFromASTFile())
+  // fixed. For C++20 named modules, we use DeclInfoID only for declarations
+  // from other named modules; otherwise we use GlobalDeclID directly.
+  if (D->isFromASTFile()) {
+    if (shouldUseDeclInfoID())
+      if (auto It = ExternalDeclToDeclInfoID.find(D);
+          It != ExternalDeclToDeclInfoID.end())
+        return It->second;
+    if (isWritingStdCXXNamedModules()) {
+      if (D->getOwningModule())
+        TouchedTopLevelModules.insert(
+            D->getOwningModule()->getTopLevelModule());
+      assert(Chain && "Decl from AST but no chain?");
+      auto *MF = Chain->getOwningModuleFile(D);
+      assert(MF && "Decl from AST but no owning module file?");
+      TouchedModuleFiles.insert(MF);
+    }
+    if (shouldUseDeclInfoID() && shouldUseDeclInfoIDForExternalDecl(D))
+      return GetDeclInfoID(D);
     return LocalDeclID(D->getGlobalID());
+  }
 
   assert(DeclIDs.contains(D) && "Declaration not emitted!");
   return DeclIDs[D];
+}
+
+DeclInfoID ASTWriter::GetDeclInfoID(const Decl *D) {
+  assert(D && "GetDeclInfoID requires a valid declaration");
+  assert(D->isFromASTFile() &&
+         "GetDeclInfoID should only be called for declarations from AST files");
+
+  auto It = ExternalDeclToDeclInfoID.find(D);
+  if (It != ExternalDeclToDeclInfoID.end()) {
+    return It->second;
+  }
+
+  // Allocate linear index
+  unsigned LocalDeclInfoIndex = TotalDeclInfos++;
+
+  // Create DeclInfo
+  serialization::DeclInfo Info;
+  // FIXME: We don't store DeclarationName in DeclInfo for now because
+  // GetDeclInfoID can be called after DoneWritingDeclsAndTypes, and
+  // serializing DeclarationNames that embed types (CXXConstructorName,
+  // CXXDestructorName, CXXConversionFunctionName) would trigger
+  // GetOrCreateTypeID which asserts on new types at that point.
+  // The Hash is sufficient for cross-module lookup.
+  Info.Hash = getDeclHashForDeclInfo(D);
+
+  // Add to the queue
+  DeclInfosToEmit.push_back(Info);
+
+  // Create and cache the DeclInfoID
+  DeclInfoID ID(LocalDeclInfoIndex);
+  ExternalDeclToDeclInfoID[D] = ID;
+
+  return ID;
+}
+
+void ASTWriter::addToDeclInfoLookupMap(const Decl *D, LocalDeclID ID) {
+  if (!shouldUseDeclInfoID())
+    return;
+
+  assert(!D->isFromASTFile());
+
+  uint64_t Hash = getDeclHashForDeclInfo(D);
+  unsigned Index = ID.getRawValue() - FirstDeclID.getRawValue();
+
+  // IDs are allocated consecutively, so resize once to the expected total size
+  // to avoid multiple small resizes.
+  if (DeclHashes.size() <= Index)
+    DeclHashes.resize(NextDeclID.getRawValue() - FirstDeclID.getRawValue());
+
+  DeclHashes[Index] = Hash;
+  DeclInfoLookupMap[Hash] = ID;
+  // Query mode intentionally uses the same DeclIdentity for both maps: the
+  // lookup table answers "which decl is this?", while the impact table answers
+  // "did this identity's consumer-visible semantics change?". Skip decl kinds
+  // that are never queried individually cross-module, and poison conflicting
+  // collisions instead of silently overwriting.
+  bool NeedsImpactEntry =
+      !isa<ParmVarDecl, TemplateTypeParmDecl, NonTypeTemplateParmDecl,
+           TemplateTemplateParmDecl, AccessSpecDecl, EmptyDecl,
+           StaticAssertDecl, ImportDecl, ExportDecl, LinkageSpecDecl,
+           FriendDecl>(D);
+  if (const auto *VD = dyn_cast<VarDecl>(D);
+      VD && VD->isLocalVarDecl() && !VD->isStaticLocal())
+    NeedsImpactEntry = false;
+  if (const auto *FD = dyn_cast<FieldDecl>(D); FD && !FD->hasInClassInitializer())
+    NeedsImpactEntry = false;
+  if (NeedsImpactEntry) {
+    uint64_t Impact = getDeclImpactHash(D);
+    auto [It, Inserted] = DeclImpactMap.try_emplace(Hash, Impact);
+    if (!Inserted && It->second != Impact)
+      It->second = serialization::DeclImpactCycleSentinel;
+  }
 }
 
 bool ASTWriter::wasDeclEmitted(const Decl *D) const {
@@ -7483,6 +8209,8 @@ void ASTWriter::associateDeclWithFile(const Decl *D, LocalDeclID ID) {
 unsigned ASTWriter::getAnonymousDeclarationNumber(const NamedDecl *D) {
   assert(needsAnonymousDeclarationNumber(D) &&
          "expected an anonymous declaration");
+  if (D->isFromASTFile() && Chain)
+    return Chain->getImportedAnonymousDeclNumber(D);
 
   // Number the anonymous declarations within this context, if we've not
   // already done so.
@@ -7767,7 +8495,12 @@ void ASTRecordWriter::AddCXXDefinitionData(const CXXRecordDecl *D) {
     LambdaBits.addBits(Lambda.CaptureDefault, /*Width=*/2);
     LambdaBits.addBits(Lambda.NumCaptures, /*Width=*/15);
     LambdaBits.addBit(Lambda.HasKnownInternalLinkage);
-    Record->push_back(LambdaBits);
+    // A closure without a merge context can still have a lexical index.
+    // Use the upper half of the flags word so older readers skip this index.
+    uint64_t Flags = LambdaBits;
+    if (!D->getLambdaContextDecl())
+      Flags |= uint64_t(D->getLambdaIndexInContext()) << 32;
+    Record->push_back(Flags);
 
     Record->push_back(Lambda.NumExplicitCaptures);
     Record->push_back(Lambda.ManglingNumber);
@@ -7850,7 +8583,7 @@ void ASTWriter::ReaderInitialized(ASTReader *Reader) {
 }
 
 void ASTWriter::IdentifierRead(IdentifierID ID, IdentifierInfo *II) {
-  // Don't reuse Type ID from external modules for named modules. See the
+  // Don't reuse identifier IDs from external modules for named modules. See the
   // comments in WriteASTCore for details.
   if (isWritingStdCXXNamedModules())
     return;

@@ -345,6 +345,9 @@ public:
   /// The base offset in the source manager's view of this module.
   SourceLocation::UIntTy SLocEntryBaseOffset = 0;
 
+  /// The source-location address space size owned by this module.
+  SourceLocation::UIntTy SLocSpaceSize = 0;
+
   /// Base file offset for the offsets in SLocEntryOffsets. Real file offset
   /// for the entry is SLocEntryOffsetsBase + SLocEntryOffsets[i].
   uint64_t SLocEntryOffsetsBase = 0;
@@ -537,6 +540,42 @@ public:
   /// module.
   SmallVector<uint64_t, 1> ObjCCategories;
 
+  // === DeclInfo (for external declaration references) ===
+
+  /// DeclInfos blob data: each entry is a uint64_t hash (8 bytes).
+  /// Ordered by LocalDeclInfoIndex.
+  StringRef DeclInfosBlob;
+
+  /// Total number of DeclInfo records in this module.
+  unsigned LocalNumDeclInfos = 0;
+
+  /// Retained by metadata-only rebuild readers for existence checks. A normal
+  /// reader has already constructed its per-file lookup table.
+  StringRef DeclInfoLookupBlob;
+
+  /// Hashes of local declarations, indexed by local declaration index.
+  const UnalignedUInt64 *DeclHashes = nullptr;
+
+  // === Impact tables (per-module lazy lookup) ===
+
+  /// Actual data for the on-disk hash table of declaration impacts.
+  const unsigned char *DeclImpactTableData = nullptr;
+
+  /// Offset to the declaration impact hash table inside DeclImpactTableData.
+  uint32_t DeclImpactTableOffset = 0;
+
+  /// A pointer to an on-disk hash table of opaque type DeclImpactLookupTable.
+  void *DeclImpactLookupTable = nullptr;
+
+  /// Actual data for the on-disk hash table of macro impacts.
+  const unsigned char *MacroImpactTableData = nullptr;
+
+  /// Offset to the macro impact hash table inside MacroImpactTableData.
+  uint32_t MacroImpactTableOffset = 0;
+
+  /// A pointer to an on-disk hash table of opaque type MacroImpactLookupTable.
+  void *MacroImpactLookupTable = nullptr;
+
   // === Types ===
 
   /// The number of types in this AST file.
@@ -560,6 +599,10 @@ public:
 
   /// List of modules which this module directly imported
   llvm::SetVector<ModuleFile *> Imports;
+  // Preserve graph edges even when a query skips an unchanged provider.
+  llvm::SmallVector<std::string, 4> NamedModuleImports;
+  // Direct imports that this module re-exports (`export import`).
+  llvm::SmallVector<std::string, 4> ExportedNamedModuleImports;
 
   /// List of modules which this modules dependent on. Different
   /// from `Imports`, this includes indirectly imported modules too.

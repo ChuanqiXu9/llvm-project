@@ -29,6 +29,7 @@
 #include "clang/Basic/SourceLocation.h"
 #include "clang/Basic/Specifiers.h"
 #include "clang/Basic/TargetInfo.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/DeclSpec.h"
 #include "clang/Sema/DelayedDiagnostic.h"
@@ -46,6 +47,7 @@
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/IR/DerivedTypes.h"
 #include "llvm/Support/ErrorHandling.h"
+#include "llvm/Support/SaveAndRestore.h"
 #include "llvm/TargetParser/RISCVTargetParser.h"
 #include <bitset>
 #include <optional>
@@ -9986,11 +9988,31 @@ bool Sema::RequireCompleteExprType(Expr *E, unsigned DiagID) {
 bool Sema::RequireCompleteType(SourceLocation Loc, QualType T,
                                CompleteTypeKind Kind,
                                TypeDiagnoser &Diagnoser) {
+  auto *SnapshotCollector = PP.getTUSnapshotCollector();
+  bool Unused = false;
+  bool LookupOnly =
+      SnapshotCollector && SnapshotCollector->CompletingMemberLookup;
+  // Instantiating this scope may itself evaluate sizeof or other layout uses.
+  // Suppress only the outer completeness observation, never nested Sema work.
+  llvm::SaveAndRestore<bool> NestedObservations(
+      SnapshotCollector ? SnapshotCollector->CompletingMemberLookup : Unused,
+      false);
   if (RequireCompleteTypeImpl(Loc, T, Kind, &Diagnoser))
     return true;
-  if (auto *TD = T->getAsTagDecl(); TD && !TD->isCompleteDefinitionRequired()) {
-    TD->setCompleteDefinitionRequired();
-    Consumer.HandleTagDeclRequiredDefinition(TD);
+  QualType BaseT = Context.getBaseElementType(T);
+  if (auto *TD = BaseT->getAsTagDecl()) {
+    // Completeness is also observed by sizeof, alignment, traits and member
+    // lookup, which need not lower a record type during CodeGen. The flag below
+    // may already be set in an imported BMI, so record every resolved use.
+    if (TUSnapshotCollector *Collector = PP.getTUSnapshotCollector()) {
+      Collector->recordTypeCategory(TD);
+      if (!LookupOnly)
+        Collector->recordReferencedDecl(TD, TUSnapshot::DeclDepSource::Sema);
+    }
+    if (!TD->isCompleteDefinitionRequired()) {
+      TD->setCompleteDefinitionRequired();
+      Consumer.HandleTagDeclRequiredDefinition(TD);
+    }
   }
   return false;
 }

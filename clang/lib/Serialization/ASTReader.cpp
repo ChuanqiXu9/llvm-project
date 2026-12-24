@@ -120,9 +120,12 @@
 #include "llvm/Support/Endian.h"
 #include "llvm/Support/Error.h"
 #include "llvm/Support/ErrorHandling.h"
+#include "llvm/Support/FileSystem.h"
+#include "llvm/Support/Format.h"
 #include "llvm/Support/LEB128.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/Path.h"
+#include "llvm/Support/Process.h"
 #include "llvm/Support/SaveAndRestore.h"
 #include "llvm/Support/TimeProfiler.h"
 #include "llvm/Support/Timer.h"
@@ -1062,6 +1065,13 @@ static uint64_t readULEB(const unsigned char *&P) {
 /// Read ULEB-encoded key length and data length.
 static std::pair<unsigned, unsigned>
 readULEBKeyDataLength(const unsigned char *&P) {
+  // Most lookup entries have two single-byte lengths. Keep the general
+  // decoder, including its diagnostics, for either multi-byte encoding.
+  if ((P[0] | P[1]) < 0x80) {
+    auto Lengths = std::make_pair(unsigned(P[0]), unsigned(P[1]));
+    P += 2;
+    return Lengths;
+  }
   unsigned KeyLen = readULEB(P);
   if ((unsigned)KeyLen != KeyLen)
     llvm::report_fatal_error("key too large");
@@ -1086,6 +1096,11 @@ unsigned ASTSelectorLookupTrait::ComputeHash(Selector Sel) {
 LocalDeclID LocalDeclID::get(ASTReader &Reader, ModuleFile &MF, DeclID Value) {
   LocalDeclID ID(Value);
 #ifndef NDEBUG
+  // DeclInfoIDs are resolved via DeclInfo lookup tables, not via
+  // normal LocalDeclID indexing. Skip validation for them.
+  if (ID.isDeclInfo())
+    return ID;
+
   if (!MF.ModuleOffsetMap.empty())
     Reader.ReadModuleOffsetMap(MF);
 
@@ -1538,13 +1553,13 @@ void LazySpecializationInfoLookupTrait::ReadDataInto(internal_key_type,
                                                      data_type_builder &Val) {
   using namespace llvm::support;
 
-  for (unsigned NumDecls =
-           DataLen / sizeof(serialization::reader::LazySpecializationInfo);
-       NumDecls; --NumDecls) {
+  constexpr unsigned EntrySize = sizeof(DeclID) + 1;
+  for (unsigned NumDecls = DataLen / EntrySize; NumDecls; --NumDecls) {
     LocalDeclID LocalID = LocalDeclID::get(
         Reader, F,
         endian::readNext<DeclID, llvm::endianness::little, unaligned>(d));
-    Val.insert(Reader.getGlobalDeclID(F, LocalID));
+    bool HasExplicitRedeclaration = *d++ != 0;
+    Val.insert({Reader.getGlobalDeclID(F, LocalID), HasExplicitRedeclaration});
   }
 }
 
@@ -2465,8 +2480,10 @@ HeaderFileInfoTrait::ReadData(internal_key_ref key, const unsigned char *d,
   HFI.isImport |= (Flags >> 5) & 0x01;
   HFI.isPragmaOnce |= (Flags >> 4) & 0x01;
   HFI.DirInfo = (Flags >> 1) & 0x07;
-  HFI.LazyControllingMacro = Reader.getGlobalIdentifierID(
-      M, endian::readNext<IdentifierID, llvm::endianness::little>(d));
+  // Resolve the identifier now so that a subsequent writer assigns it an ID
+  // in its own identifier table instead of copying this reader's ID.
+  HFI.LazyControllingMacro = Reader.GetIdentifier(Reader.getGlobalIdentifierID(
+      M, endian::readNext<IdentifierID, llvm::endianness::little>(d)));
 
   assert((End - d) % 4 == 0 &&
          "Wrong data length in HeaderFileInfo deserialization");
@@ -2495,6 +2512,49 @@ HeaderFileInfoTrait::ReadData(internal_key_ref key, const unsigned char *d,
   HFI.External = true;
   HFI.IsValid = true;
   return HFI;
+}
+
+//===----------------------------------------------------------------------===//
+// DeclInfoLookupTrait Implementation
+//===----------------------------------------------------------------------===//
+
+std::pair<unsigned, unsigned>
+reader::DeclInfoLookupTrait::ReadKeyDataLength(const unsigned char *&Data) {
+  return readULEBKeyDataLength(Data);
+}
+
+std::pair<unsigned, unsigned>
+reader::DeclImpactLookupTrait::ReadKeyDataLength(const unsigned char *&Data) {
+  return readULEBKeyDataLength(Data);
+}
+
+std::pair<unsigned, unsigned>
+reader::MacroImpactLookupTrait::ReadKeyDataLength(const unsigned char *&Data) {
+  return readULEBKeyDataLength(Data);
+}
+
+void reader::DeclInfoLookupTrait::ReadDataInto(key_type_ref Key,
+                                               const unsigned char *Data,
+                                               unsigned DataLen,
+                                               data_type_builder &Val) {
+  // The first valid copy wins. Do not decode IDs or load module-offset maps
+  // for duplicates that cannot contribute to the result.
+  if (Val.Data.isValid())
+    return;
+  using namespace llvm::support;
+  uint64_t RawLocalID = endian::read<uint64_t>(Data, llvm::endianness::little);
+  LocalDeclID LocalID = LocalDeclID::get(Reader, F, RawLocalID);
+  GlobalDeclID GlobalID = Reader.getGlobalDeclID(F, LocalID);
+  if (GlobalID.isValid())
+    Val.insert(GlobalID);
+}
+
+reader::DeclInfoLookupTrait::file_type
+reader::DeclInfoLookupTrait::ReadFileRef(const unsigned char *&Data) {
+  using namespace llvm::support;
+  uint32_t ModuleFileID =
+      endian::readNext<uint32_t, llvm::endianness::little>(Data);
+  return Reader.getLocalModuleFile(F, ModuleFileID);
 }
 
 void ASTReader::addPendingMacro(IdentifierInfo *II, ModuleFile *M,
@@ -3592,6 +3652,11 @@ ASTReader::ReadControlBlock(ModuleFile &F,
 
       bool IsImportingStdCXXModule = Record[Idx++];
       bool IsCXX20ModuleOrPrebuiltHeaderUnit = Record[Idx++];
+      if (IsImportingStdCXXModule) {
+        F.NamedModuleImports.push_back(ImportedName.str());
+        if (Idx < Record.size() && Record[Idx] != 0)
+          F.ExportedNamedModuleImports.push_back(ImportedName.str());
+      }
 
       off_t StoredSize = 0;
       time_t StoredModTime = 0;
@@ -3644,6 +3709,22 @@ ASTReader::ReadControlBlock(ModuleFile &F,
                 << F.FileName << !F.ModuleName.empty() << F.ModuleName;
             IgnoreImportedByNote = true;
           }
+        }
+      }
+
+      // Query-only readers do not need AST state or global IDs from unchanged
+      // named imports. The frontend separately checks every snapshot module,
+      // including changed transitive dependencies of a skipped import.
+      if (IsModuleRebuildQuery && IsImportingStdCXXModule) {
+        auto It = ModuleRebuildQueryUnchangedModules.find(ImportedName);
+        if (It != ModuleRebuildQueryUnchangedModules.end()) {
+          auto File = FileMgr.getOptionalFileRef(ImportedFile);
+          if (!File || *File != It->second) {
+            Error("unchanged query module resolves to a different or missing "
+                  "file");
+            return Failure;
+          }
+          break;
         }
       }
 
@@ -3785,6 +3866,276 @@ ASTReader::ReadControlBlock(ModuleFile &F,
   }
 }
 
+llvm::Error ASTReader::loadDeclInfos(ModuleFile &F, uint64_t RecordBitNo) {
+  // Save current position
+  uint64_t CurrentBitNo = F.Stream.GetCurrentBitNo();
+
+  // Jump to DECL_INFOS record position (file-local bit offset).
+  if (llvm::Error Err = F.Stream.JumpToBit(RecordBitNo))
+    return Err;
+
+  // Read the record code
+  Expected<unsigned> MaybeCode = F.Stream.ReadCode();
+  if (!MaybeCode)
+    return MaybeCode.takeError();
+
+  // Read the DECL_INFOS record
+  RecordData Record;
+  StringRef Blob;
+  Expected<unsigned> MaybeRecCode =
+      F.Stream.readRecord(*MaybeCode, Record, &Blob);
+  if (!MaybeRecCode)
+    return MaybeRecCode.takeError();
+
+  if (*MaybeRecCode != DECL_INFOS) {
+    return llvm::createStringError(std::errc::illegal_byte_sequence,
+                                   "Expected DECL_INFOS record, got %u",
+                                   *MaybeRecCode);
+  }
+
+  // Parse DECL_INFOS: [Count, Blob]
+  if (Record.empty()) {
+    return llvm::createStringError(std::errc::illegal_byte_sequence,
+                                   "missing count in DECL_INFOS record");
+  }
+
+  F.LocalNumDeclInfos = Record[0];
+
+  // Verify blob size: each entry is an 8-byte hash.
+  if (F.LocalNumDeclInfos > 0) {
+    if (Blob.size() < F.LocalNumDeclInfos * sizeof(uint64_t)) {
+      return llvm::createStringError(
+          std::errc::illegal_byte_sequence,
+          "DECL_INFOS blob too small: expected %zu, got %zu",
+          static_cast<size_t>(F.LocalNumDeclInfos) * sizeof(uint64_t),
+          Blob.size());
+    }
+    F.DeclInfosBlob = Blob;
+  }
+
+  // Jump back to original position
+  if (llvm::Error Err = F.Stream.JumpToBit(CurrentBitNo))
+    return Err;
+
+  return llvm::Error::success();
+}
+
+llvm::Error ASTReader::loadDeclInfoLookupTable(ModuleFile &F,
+                                               uint64_t RecordBitNo) {
+  // Save current position
+  uint64_t CurrentBitNo = F.Stream.GetCurrentBitNo();
+
+  // Jump to DECLINFO_LOOKUP_TABLE record position (file-local bit offset).
+  if (llvm::Error Err = F.Stream.JumpToBit(RecordBitNo))
+    return Err;
+
+  // Read the record code
+  Expected<unsigned> MaybeCode = F.Stream.ReadCode();
+  if (!MaybeCode)
+    return MaybeCode.takeError();
+
+  // Read the DECLINFO_LOOKUP_TABLE record
+  RecordData Record;
+  StringRef Blob;
+  Expected<unsigned> MaybeRec = F.Stream.readRecord(*MaybeCode, Record, &Blob);
+  if (!MaybeRec)
+    return MaybeRec.takeError();
+
+  if (*MaybeRec != DECLINFO_LOOKUP_TABLE) {
+    return llvm::createStringError(std::errc::illegal_byte_sequence,
+                                   "Expected DECLINFO_LOOKUP_TABLE record");
+  }
+
+  // Parse and add to global lookup table
+  auto *Data = (const unsigned char *)Blob.data();
+  if (!DeclInfoLookup)
+    DeclInfoLookup =
+        std::make_unique<serialization::reader::DeclInfoLookupTable>();
+  // Appending a table cannot change the first valid match. Keep positive
+  // results across ordinary imports, but discard them when a table overrides
+  // earlier providers. Misses are not cached, as later imports can supply them.
+  if (DeclInfoLookup->Table.add(
+          &F, Data, serialization::reader::DeclInfoLookupTrait(*this, F)))
+    LazyDeclInfoLookups.clear();
+
+  // Record the raw blob and build PerFileDeclInfoLookups[&F] lazily on first
+  // copy-directed lookup (resolveDeclInfoIDInOwnerFile / hasDeclWithIdentity /
+  // lookupDeclByIdentity) instead of eagerly allocating a per-file table for
+  // every imported BMI during startup.
+  F.DeclInfoLookupBlob = Blob;
+
+  // Jump back to original position
+  if (llvm::Error Err = F.Stream.JumpToBit(CurrentBitNo))
+    return Err;
+
+  return llvm::Error::success();
+}
+llvm::Error ASTReader::loadDeclHashes(ModuleFile &F, const RecordData &Record,
+                                      StringRef Blob) {
+  if (F.DeclHashes)
+    return llvm::createStringError(std::errc::illegal_byte_sequence,
+                                   "duplicate DECL_HASHES record in AST file");
+
+  if (Record.empty())
+    return llvm::createStringError(std::errc::illegal_byte_sequence,
+                                   "DECL_HASHES record missing count");
+
+  unsigned Count = Record[0];
+  if (F.LocalNumDecls && Count != F.LocalNumDecls)
+    return llvm::createStringError(
+        std::errc::illegal_byte_sequence,
+        "DECL_HASHES count mismatch: expected %u but got %u", F.LocalNumDecls,
+        Count);
+
+  if (Blob.size() < Count * sizeof(uint64_t))
+    return llvm::createStringError(
+        std::errc::illegal_byte_sequence,
+        "DECL_HASHES blob too small: expected %zu, got %zu",
+        static_cast<size_t>(Count) * sizeof(uint64_t), Blob.size());
+
+  F.DeclHashes = reinterpret_cast<const UnalignedUInt64 *>(Blob.data());
+  return llvm::Error::success();
+}
+
+std::optional<uint64_t> ASTReader::lookupDeclImpact(ModuleFile &F,
+                                                    uint64_t DeclIdentity) const {
+  if (!F.DeclImpactTableData)
+    return std::nullopt;
+
+  // Keep the reader startup path cheap: ReadASTBlock records the blob location,
+  // and query mode only constructs the on-disk hash table when a module's
+  // impact table is actually queried.
+  if (!F.DeclImpactLookupTable) {
+    auto *Table = serialization::reader::DeclImpactLookupTable::Create(
+        F.DeclImpactTableData + F.DeclImpactTableOffset, F.DeclImpactTableData,
+        serialization::reader::DeclImpactLookupTrait());
+    F.DeclImpactLookupTable = Table;
+  }
+
+  auto *Table = static_cast<serialization::reader::DeclImpactLookupTable *>(
+      F.DeclImpactLookupTable);
+  auto It = Table->find(DeclIdentity);
+  if (It == Table->end())
+    return std::nullopt;
+  return *It;
+}
+
+std::optional<uint64_t> ASTReader::lookupMacroImpact(ModuleFile &F,
+                                                     StringRef MacroName) const {
+  if (!F.MacroImpactTableData)
+    return std::nullopt;
+
+  // MacroImpact uses the same lazy materialization model as DeclImpact: the
+  // AST block scan only caches the blob and offset, and query mode creates the
+  // lookup table on first use for the specific ModuleFile being inspected.
+  if (!F.MacroImpactLookupTable) {
+    auto *Table = serialization::reader::MacroImpactLookupTable::Create(
+        F.MacroImpactTableData + F.MacroImpactTableOffset,
+        F.MacroImpactTableData + sizeof(uint32_t), F.MacroImpactTableData,
+        serialization::reader::MacroImpactLookupTrait());
+    F.MacroImpactLookupTable = Table;
+  }
+
+  auto *Table = static_cast<serialization::reader::MacroImpactLookupTable *>(
+      F.MacroImpactLookupTable);
+  auto It = Table->find(MacroName);
+  if (It == Table->end())
+    return std::nullopt;
+  return *It;
+}
+
+void ASTReader::visitMacroImpacts(
+    ModuleFile &F, llvm::function_ref<bool(StringRef, uint64_t)> Visit) const {
+  if (!F.MacroImpactTableData || !F.MacroImpactTableOffset)
+    return;
+  if (!F.MacroImpactLookupTable) {
+    auto *Table = serialization::reader::MacroImpactLookupTable::Create(
+        F.MacroImpactTableData + F.MacroImpactTableOffset,
+        F.MacroImpactTableData + sizeof(uint32_t), F.MacroImpactTableData,
+        serialization::reader::MacroImpactLookupTrait());
+    F.MacroImpactLookupTable = Table;
+  }
+  auto *Entries = static_cast<serialization::reader::MacroImpactLookupTable *>(
+      F.MacroImpactLookupTable);
+  auto Key = Entries->key_begin();
+  auto Value = Entries->data_begin();
+  for (; Key != Entries->key_end(); ++Key, ++Value)
+    if (!Visit(*Key, *Value))
+      break;
+}
+
+unsigned ASTReader::getDeclImpactEntryCount(ModuleFile &F) const {
+  if (!F.DeclImpactTableData || !F.DeclImpactTableOffset)
+    return 0;
+  if (!F.DeclImpactLookupTable) {
+    auto *Table = serialization::reader::DeclImpactLookupTable::Create(
+        F.DeclImpactTableData + F.DeclImpactTableOffset, F.DeclImpactTableData,
+        serialization::reader::DeclImpactLookupTrait());
+    F.DeclImpactLookupTable = Table;
+  }
+  auto *Table = static_cast<serialization::reader::DeclImpactLookupTable *>(
+      F.DeclImpactLookupTable);
+  return Table->getNumEntries();
+}
+
+unsigned ASTReader::getMacroImpactEntryCount(ModuleFile &F) const {
+  if (!F.MacroImpactTableData || !F.MacroImpactTableOffset)
+    return 0;
+  if (!F.MacroImpactLookupTable) {
+    auto *Table = serialization::reader::MacroImpactLookupTable::Create(
+        F.MacroImpactTableData + F.MacroImpactTableOffset,
+        F.MacroImpactTableData + sizeof(uint32_t), F.MacroImpactTableData,
+        serialization::reader::MacroImpactLookupTrait());
+    F.MacroImpactLookupTable = Table;
+  }
+  auto *Table = static_cast<serialization::reader::MacroImpactLookupTable *>(
+      F.MacroImpactLookupTable);
+  return Table->getNumEntries();
+}
+
+llvm::Error ASTReader::handleDeclInfoPlaceholders(ModuleFile &F,
+                                                  StringRef Blob) {
+  // DECL_INFO_PLACEHOLDERS gives us a compact, fixed-layout anchor for the
+  // DeclInfo side tables before the reader reaches their normal records during
+  // the linear AST block scan. The blob stores two little-endian uint64_t bit
+  // offsets, both relative to F.GlobalBitOffset:
+  //   [0] -> the DECL_INFOS record
+  //   [1] -> the DECLINFO_LOOKUP_TABLE record
+  // We use this placeholder because later DeclInfo-related deserialization may
+  // need both the per-decl info blob and its lookup table immediately, even if
+  // the corresponding records appear later in the stream. So once we see the
+  // placeholder, we proactively jump to those offsets and load both records.
+  // After that, the eventual DECL_INFOS / DECLINFO_LOOKUP_TABLE entries in the
+  // normal scan are treated as already handled and only need to be skipped (or
+  // sanity-checked), because their contents were materialized from the recorded
+  // offsets already. We intentionally do not eagerly load DeclHashes here,
+  // because they are only needed later on the writing path when reusing an
+  // imported decl's already-stored hash.
+
+  if (Blob.size() < 2 * sizeof(uint64_t)) {
+    return llvm::createStringError(std::errc::illegal_byte_sequence,
+                                   "invalid DECL_INFO_PLACEHOLDERS blob size");
+  }
+
+  uint64_t DeclInfosRecordBitNo = llvm::support::endian::read64le(Blob.data());
+  uint64_t DeclInfoLookupRecordBitNo =
+      llvm::support::endian::read64le(Blob.data() + sizeof(uint64_t));
+
+  // Load DECL_INFOS record early
+  if (DeclInfosRecordBitNo != 0) {
+    if (llvm::Error Err = loadDeclInfos(F, DeclInfosRecordBitNo))
+      return Err;
+  }
+
+  // Load DeclInfo lookup table immediately
+  if (DeclInfoLookupRecordBitNo != 0) {
+    if (llvm::Error Err = loadDeclInfoLookupTable(F, DeclInfoLookupRecordBitNo))
+      return Err;
+  }
+
+  return llvm::Error::success();
+}
+
 llvm::Error ASTReader::ReadASTBlock(ModuleFile &F,
                                     unsigned ClientLoadCapabilities) {
   BitstreamCursor &Stream = F.Stream;
@@ -3795,6 +4146,7 @@ llvm::Error ASTReader::ReadASTBlock(ModuleFile &F,
 
   // Read all of the records and blocks for the AST file.
   RecordData Record;
+  bool LoadedQueryTablesFromPlaceholders = false;
   while (true) {
     Expected<llvm::BitstreamEntry> MaybeEntry = Stream.advance();
     if (!MaybeEntry)
@@ -3807,6 +4159,9 @@ llvm::Error ASTReader::ReadASTBlock(ModuleFile &F,
           std::errc::illegal_byte_sequence,
           "error at end of module block in AST file");
     case llvm::BitstreamEntry::EndBlock:
+      if (IsModuleRebuildQuery)
+        return llvm::Error::success();
+
       // Outside of C++, we do not store a lookup map for the translation unit.
       // Instead, mark it as needing a lookup map to be built if this module
       // contains any declarations lexically within it (which it always does!).
@@ -3820,6 +4175,13 @@ llvm::Error ASTReader::ReadASTBlock(ModuleFile &F,
 
       return llvm::Error::success();
     case llvm::BitstreamEntry::SubBlock:
+      // Impact queries do not need declarations, macros, source locations, or
+      // their lazy-loading cursors. Still check the module definition below.
+      if (IsModuleRebuildQuery && Entry.ID != SUBMODULE_BLOCK_ID) {
+        if (llvm::Error Err = Stream.SkipBlock())
+          return Err;
+        continue;
+      }
       switch (Entry.ID) {
       case DECLTYPES_BLOCK_ID:
         // We lazily load the decls block, but we want to set up the
@@ -3874,6 +4236,12 @@ llvm::Error ASTReader::ReadASTBlock(ModuleFile &F,
         F.SubmodulesCursor = Stream;
         if (llvm::Error Err = Stream.SkipBlock())
           return Err;
+        if (IsModuleRebuildQuery) {
+          if (LoadedQueryTablesFromPlaceholders &&
+              (!F.isModule() || F.DidReadTopLevelSubmodule))
+            return llvm::Error::success();
+          break;
+        }
         if (llvm::Error Err =
                 ReadBlockAbbrevs(F.SubmodulesCursor, SUBMODULE_BLOCK_ID))
           return Err;
@@ -3891,6 +4259,12 @@ llvm::Error ASTReader::ReadASTBlock(ModuleFile &F,
         break;
       }
 
+      case DECLINFO_LOOKUP_BLOCK_ID:
+        // Already loaded in handleDeclInfoPlaceholders via placeholder [1]
+        if (llvm::Error Err = Stream.SkipBlock())
+          return Err;
+        break;
+
       default:
         if (llvm::Error Err = Stream.SkipBlock())
           return Err;
@@ -3903,6 +4277,21 @@ llvm::Error ASTReader::ReadASTBlock(ModuleFile &F,
       break;
     }
 
+    // Avoid materializing potentially large declaration-update and offset
+    // records just to discard them. Only the two impact tables are needed.
+    if (IsModuleRebuildQuery) {
+      uint64_t RecordBitNo = Stream.GetCurrentBitNo();
+      Expected<unsigned> Code = Stream.skipRecord(Entry.ID);
+      if (!Code)
+        return Code.takeError();
+      if (*Code != DECL_IMPACT_TABLE && *Code != MACRO_IMPACT_TABLE &&
+          *Code != DECLINFO_LOOKUP_TABLE && *Code != DECL_INFO_PLACEHOLDERS &&
+          *Code != SUBMODULE_METADATA)
+        continue;
+      if (llvm::Error Err = Stream.JumpToBit(RecordBitNo))
+        return Err;
+    }
+
     // Read and process a record.
     Record.clear();
     StringRef Blob;
@@ -3911,6 +4300,76 @@ llvm::Error ASTReader::ReadASTBlock(ModuleFile &F,
     if (!MaybeRecordType)
       return MaybeRecordType.takeError();
     ASTRecordTypes RecordType = (ASTRecordTypes)MaybeRecordType.get();
+
+    if (IsModuleRebuildQuery && RecordType == DECL_INFO_PLACEHOLDERS) {
+      if (Blob.size() >= 4 * sizeof(uint64_t)) {
+        uint64_t LookupBitNo =
+            llvm::support::endian::read64le(Blob.data() + 1 * sizeof(uint64_t));
+        uint64_t DeclImpactBitNo =
+            llvm::support::endian::read64le(Blob.data() + 2 * sizeof(uint64_t));
+        uint64_t MacroImpactBitNo =
+            llvm::support::endian::read64le(Blob.data() + 3 * sizeof(uint64_t));
+        uint64_t SavedBitNo = Stream.GetCurrentBitNo();
+        auto ReadJumpRecord = [&](uint64_t BitNo, unsigned ExpectedCode,
+                                  RecordData &OutRec,
+                                  StringRef &OutBlob) -> llvm::Error {
+          if (llvm::Error Err = Stream.JumpToBit(BitNo))
+            return Err;
+          Expected<unsigned> MaybeCode = Stream.ReadCode();
+          if (!MaybeCode)
+            return MaybeCode.takeError();
+          OutRec.clear();
+          Expected<unsigned> RecCode =
+              Stream.readRecord(*MaybeCode, OutRec, &OutBlob);
+          if (!RecCode)
+            return RecCode.takeError();
+          if (*RecCode != ExpectedCode)
+            return llvm::createStringError(std::errc::illegal_byte_sequence,
+                                           "unexpected placeholder record %u",
+                                           *RecCode);
+          return llvm::Error::success();
+        };
+        if (LookupBitNo) {
+          RecordData TmpRec;
+          StringRef TmpBlob;
+          if (llvm::Error Err = ReadJumpRecord(
+                  LookupBitNo, DECLINFO_LOOKUP_TABLE, TmpRec, TmpBlob))
+            return Err;
+          F.DeclInfoLookupBlob = TmpBlob;
+        }
+        if (DeclImpactBitNo) {
+          RecordData TmpRec;
+          StringRef TmpBlob;
+          if (llvm::Error Err = ReadJumpRecord(
+                  DeclImpactBitNo, DECL_IMPACT_TABLE, TmpRec, TmpBlob))
+            return Err;
+          F.DeclImpactTableData =
+              reinterpret_cast<const unsigned char *>(TmpBlob.data());
+          if (!TmpRec.empty())
+            F.DeclImpactTableOffset = TmpRec[0];
+        }
+        if (MacroImpactBitNo) {
+          RecordData TmpRec;
+          StringRef TmpBlob;
+          if (llvm::Error Err = ReadJumpRecord(
+                  MacroImpactBitNo, MACRO_IMPACT_TABLE, TmpRec, TmpBlob))
+            return Err;
+          F.MacroImpactTableData =
+              reinterpret_cast<const unsigned char *>(TmpBlob.data());
+          if (!TmpRec.empty())
+            F.MacroImpactTableOffset = TmpRec[0];
+        }
+        if (llvm::Error Err = Stream.JumpToBit(SavedBitNo))
+          return Err;
+        LoadedQueryTablesFromPlaceholders = true;
+      }
+      continue;
+    }
+
+    if (IsModuleRebuildQuery && RecordType == DECLINFO_LOOKUP_TABLE) {
+      F.DeclInfoLookupBlob = Blob;
+      continue;
+    }
 
     // If we're not loading an AST context, we don't care about most records.
     if (!ContextObj) {
@@ -3941,6 +4400,14 @@ llvm::Error ASTReader::ReadASTBlock(ModuleFile &F,
       break;
 
     case SUBMODULE_METADATA: {
+      if (IsModuleRebuildQuery) {
+        if (Record.size() >= 3 && Record[2] != 0)
+          F.DidReadTopLevelSubmodule = true;
+        if (LoadedQueryTablesFromPlaceholders &&
+            (!F.isModule() || F.DidReadTopLevelSubmodule))
+          return llvm::Error::success();
+        break;
+      }
       F.BaseSubmoduleID = getTotalNumSubmodules();
       F.LocalNumSubmodules = Record[0];
       F.LocalBaseSubmoduleID = Record[1];
@@ -4013,6 +4480,49 @@ llvm::Error ASTReader::ReadASTBlock(ModuleFile &F,
 
       break;
     }
+
+    case DECL_HASHES: {
+      if (llvm::Error Err = loadDeclHashes(F, Record, Blob))
+        return Err;
+      break;
+    }
+
+    case DECL_INFO_PLACEHOLDERS: {
+      if (llvm::Error Err = handleDeclInfoPlaceholders(F, Blob))
+        return Err;
+      break;
+    }
+
+    case DECL_INFOS: {
+      /// The declinfo should already been loaded if any.
+      if (F.LocalNumDeclInfos > 0 && !F.DeclInfosBlob.empty() &&
+          Record.size() >= 1 && Record[0] != F.LocalNumDeclInfos) {
+        return llvm::createStringError(
+            std::errc::illegal_byte_sequence,
+            "DECL_INFOS count mismatch: expected %u but got %u",
+            F.LocalNumDeclInfos, static_cast<unsigned>(Record[0]));
+      }
+      break;
+    }
+
+    case DECL_IMPACT_TABLE:
+      // Like DeclInfo side tables, we only remember the blob base and emitted
+      // hash-table offset here. The actual chained hash table is created lazily
+      // when query mode first asks this ModuleFile for an impact entry.
+      F.DeclImpactTableData = reinterpret_cast<const unsigned char *>(Blob.data());
+      if (!Record.empty())
+        F.DeclImpactTableOffset = Record[0];
+      break;
+
+    case MACRO_IMPACT_TABLE:
+      // MacroImpact follows the same lazy-read model as DeclImpact: keep the
+      // raw blob location during the linear AST block scan and defer table
+      // construction until a lookup is requested for this ModuleFile.
+      F.MacroImpactTableData =
+          reinterpret_cast<const unsigned char *>(Blob.data());
+      if (!Record.empty())
+        F.MacroImpactTableOffset = Record[0];
+      break;
 
     case TU_UPDATE_LEXICAL: {
       DeclContext *TU = ContextObj->getTranslationUnitDecl();
@@ -4326,6 +4836,7 @@ llvm::Error ASTReader::ReadASTBlock(ModuleFile &F,
       F.SLocEntryOffsets = (const uint32_t *)Blob.data();
       F.LocalNumSLocEntries = Record[0];
       SourceLocation::UIntTy SLocSpaceSize = Record[1];
+      F.SLocSpaceSize = SLocSpaceSize;
       F.SLocEntryOffsetsBase = Record[2] + F.SourceManagerBlockStartOffset;
       std::tie(F.SLocEntryBaseID, F.SLocEntryBaseOffset) =
           SourceMgr.AllocateLoadedSLocEntries(F.LocalNumSLocEntries,
@@ -4454,12 +4965,25 @@ llvm::Error ASTReader::ReadASTBlock(ModuleFile &F,
     }
 
     case DECL_UPDATE_OFFSETS:
-      if (Record.size() % 2 != 0)
+      if (Record.size() % 3 != 0)
         return llvm::createStringError(
             std::errc::illegal_byte_sequence,
             "invalid DECL_UPDATE_OFFSETS block in AST file");
       for (unsigned I = 0, N = Record.size(); I != N; /*in loop*/) {
-        GlobalDeclID ID = ReadDeclID(F, Record, I);
+        LocalDeclID LocalID = LocalDeclID::get(*this, F, Record[I++]);
+        unsigned OwnerModuleFileIndex = Record[I++];
+
+        // Decl updates attach writer-generated content (e.g. an instantiated
+        // function body) to the specific redeclaration copy the writer saw.
+        // A DeclInfoID target's entity hash alone is copy-agnostic, so direct
+        // the lookup to the recorded owner module file.
+        GlobalDeclID ID =
+            LocalID.isDeclInfo()
+                ? resolveDeclInfoIDInOwnerFile(
+                      F, DeclInfoID::fromLocalDeclID(LocalID),
+                      OwnerModuleFileIndex)
+                : getGlobalDeclID(F, LocalID);
+
         DeclUpdateOffsets[ID].push_back(std::make_pair(&F, Record[I++]));
 
         // If we've already loaded the decl, perform the updates when we finish
@@ -5225,6 +5749,7 @@ ASTReader::ASTReadResult ASTReader::ReadAST(ModuleFileName FileName,
           ReadASTCore(FileName, Type, ImportLoc,
                       /*ImportedBy=*/nullptr, Loaded, 0, 0, ASTFileSignature(),
                       ClientLoadCapabilities)) {
+    MacroDependencyOrder.clear();
     ModuleMgr.removeModules(ModuleMgr.begin() + NumModules);
 
     // If we find that any modules are unusable, the global index is going
@@ -5262,6 +5787,9 @@ ASTReader::ASTReadResult ASTReader::ReadAST(ModuleFileName FileName,
       return Failure;
     }
 
+    if (IsModuleRebuildQuery)
+      continue;
+
     // Read the extension blocks.
     while (!SkipCursorToBlock(F.Stream, EXTENSION_BLOCK_ID)) {
       if (llvm::Error Err = ReadExtensionBlock(F)) {
@@ -5276,6 +5804,11 @@ ASTReader::ASTReadResult ASTReader::ReadAST(ModuleFileName FileName,
     TotalModulesSizeInBits += F.SizeInBits;
     GlobalBitOffsetsMap.insert(std::make_pair(F.GlobalBitOffset, &F));
   }
+
+  // Query-only module files have no AST state to finalize or expose to Sema
+  // and the preprocessor. Their control information has already been validated.
+  if (IsModuleRebuildQuery)
+    return Success;
 
   // Preload source locations and interesting indentifiers.
   for (ImportedModule &M : Loaded) {
@@ -6604,6 +7137,14 @@ Module *ASTReader::getSubmodule(uint32_t GlobalID) {
         Error(llvm::createStringError(std::errc::illegal_byte_sequence,
                                       "malformed module definition"));
         return nullptr;
+      }
+
+      // A query only needs to verify that the top-level module is present.
+      // Do not translate source locations or create AST-visible Module objects.
+      if (IsModuleRebuildQuery) {
+        if (Record[1] == 0)
+          F.DidReadTopLevelSubmodule = true;
+        break;
       }
 
       StringRef Name = Blob;
@@ -8601,8 +9142,14 @@ void ASTReader::CompleteRedeclChain(const Decl *D) {
     }
   }
 
-  if (Template)
-    Template->loadLazySpecializationsImpl(Args);
+  if (Template) {
+    // For partial specializations, load all specializations for safety.
+    if (isa<ClassTemplatePartialSpecializationDecl,
+            VarTemplatePartialSpecializationDecl>(D))
+      Template->loadLazySpecializationsImpl();
+    else
+      Template->loadLazySpecializationsImpl(Args);
+  }
 }
 
 CXXCtorInitializer **
@@ -8680,8 +9227,14 @@ CXXBaseSpecifier *ASTReader::GetExternalCXXBaseSpecifiers(uint64_t Offset) {
   return Bases;
 }
 
-GlobalDeclID ASTReader::getGlobalDeclID(ModuleFile &F,
-                                        LocalDeclID LocalID) const {
+GlobalDeclID ASTReader::getGlobalDeclID(ModuleFile &F, LocalDeclID LocalID) {
+
+  // Handle DeclInfoID: resolve via lookup table
+  if (LocalID.isDeclInfo()) {
+    DeclInfoID DID = DeclInfoID::fromLocalDeclID(LocalID);
+    return resolveDeclInfoID(F, DID);
+  }
+
   if (LocalID < NUM_PREDEF_DECL_IDS)
     return GlobalDeclID(LocalID.getRawValue());
 
@@ -8901,7 +9454,183 @@ Decl *ASTReader::GetExistingDecl(GlobalDeclID ID) {
   return DeclsLoaded[Index];
 }
 
+GlobalDeclID ASTReader::resolveDeclInfoID(ModuleFile &F, DeclInfoID ID) {
+  unsigned LocalDeclInfoIndex = ID.getLocalDeclInfoIndex();
+
+  assert(F.LocalNumDeclInfos);
+  if (LocalDeclInfoIndex >= F.LocalNumDeclInfos) {
+    Error("DeclInfo index out of range");
+    return GlobalDeclID();
+  }
+
+  // Parse from DeclInfosBlob
+  // Each entry is an 8-byte hash.
+  if (F.DeclInfosBlob.size() < (LocalDeclInfoIndex + 1) * sizeof(uint64_t)) {
+    Error("DeclInfosBlob too small");
+    return GlobalDeclID();
+  }
+
+  uint64_t Hash = llvm::support::endian::read64le(
+      F.DeclInfosBlob.data() + LocalDeclInfoIndex * sizeof(uint64_t));
+
+  assert(DeclInfoLookup && "DeclInfoLookup should have been initialized");
+
+  // Query lookup table
+  GlobalDeclID Result;
+  if (UseLazyDeclInfoLookup) {
+    auto It = LazyDeclInfoLookups.find(Hash);
+    if (It != LazyDeclInfoLookups.end())
+      Result = It->second;
+    else {
+      Result = DeclInfoLookup->Table.findLazy(
+          Hash, [](GlobalDeclID ID) { return ID.isValid(); });
+      if (Result.isValid())
+        LazyDeclInfoLookups[Hash] = Result;
+    }
+  } else
+    Result = DeclInfoLookup->Table.find(Hash);
+
+  if (!Result.isValid()) {
+    Error("Failed to find DeclInfo with hash: " + llvm::utohexstr(Hash));
+    return GlobalDeclID();
+  }
+
+#ifndef NDEBUG
+  // Function-local declarations (parameters, local variables) hash with the
+  // instantiating unit's name, so their resolution must stay inside the
+  // referencing file's import closure. If this fires, the hash precision for
+  // function-local decls has regressed (see DeclInfoHash.cpp).
+  // Only check decls that are already deserialized to keep this side-effect
+  // free, and only once F's module offset map has been consumed so that
+  // TransitiveImports is populated.
+  if (Decl *D = GetExistingDecl(Result)) {
+    bool IsFunctionLocal =
+        isa<ParmVarDecl>(D) ||
+        (isa<VarDecl>(D) && cast<VarDecl>(D)->isLocalVarDecl());
+    if (IsFunctionLocal && F.ModuleOffsetMap.empty()) {
+      ModuleFile *Owner = getOwningModuleFile(D);
+      assert((Owner == &F || llvm::is_contained(F.TransitiveImports, Owner)) &&
+             "function-local DeclInfo resolved outside the referencing "
+             "file's import closure");
+    }
+  }
+#endif
+
+  return Result;
+}
+
+GlobalDeclID ASTReader::resolveDeclInfoIDInOwnerFile(
+    ModuleFile &F, DeclInfoID ID, unsigned OwnerModuleFileIndex) {
+  // Zero means the writer saw a local decl here; nothing to direct.
+  if (!OwnerModuleFileIndex)
+    return resolveDeclInfoID(F, ID);
+
+  unsigned LocalDeclInfoIndex = ID.getLocalDeclInfoIndex();
+
+  assert(F.LocalNumDeclInfos);
+  if (LocalDeclInfoIndex >= F.LocalNumDeclInfos) {
+    Error("DeclInfo index out of range");
+    return GlobalDeclID();
+  }
+
+  if (F.DeclInfosBlob.size() < (LocalDeclInfoIndex + 1) * sizeof(uint64_t)) {
+    Error("DeclInfosBlob too small");
+    return GlobalDeclID();
+  }
+
+  uint64_t Hash = llvm::support::endian::read64le(
+      F.DeclInfosBlob.data() + LocalDeclInfoIndex * sizeof(uint64_t));
+
+  // Map the writer-relative module file index to the owning module file,
+  // mirroring LocalDeclID::get.
+  if (!F.ModuleOffsetMap.empty())
+    ReadModuleOffsetMap(F);
+
+  if (OwnerModuleFileIndex > F.TransitiveImports.size()) {
+    Error("DeclInfo owner module file index out of range");
+    return GlobalDeclID();
+  }
+
+  ModuleFile *OwnerFile = F.TransitiveImports[OwnerModuleFileIndex - 1];
+  assert(OwnerFile);
+
+  auto &PerFile = PerFileDeclInfoLookups[OwnerFile];
+  if (!PerFile && !OwnerFile->DeclInfoLookupBlob.empty()) {
+    PerFile = std::make_unique<serialization::reader::DeclInfoLookupTable>();
+    PerFile->Table.add(OwnerFile,
+                       reinterpret_cast<const unsigned char *>(
+                           OwnerFile->DeclInfoLookupBlob.data()),
+                       serialization::reader::DeclInfoLookupTrait(*this,
+                                                                  *OwnerFile));
+  }
+  if (PerFile) {
+    GlobalDeclID Result = PerFile->Table.find(Hash);
+    if (Result.isValid())
+      return Result;
+  }
+
+  // The owner file should contain this hash. Fall back to the global lookup
+  // to stay resilient; a miss here indicates an inconsistency between the
+  // writer's recorded owner index and the loaded module files.
+  return resolveDeclInfoID(F, ID);
+}
+
+bool ASTReader::hasDeclWithIdentity(ModuleFile &F, uint64_t Identity) {
+  if (!PerFileDeclInfoLookups.contains(&F) && F.DeclInfoLookupBlob.empty())
+    return false;
+  auto &Lookup = PerFileDeclInfoLookups[&F];
+  if (!Lookup && !F.DeclInfoLookupBlob.empty()) {
+    Lookup = std::make_unique<serialization::reader::DeclInfoLookupTable>();
+    Lookup->Table.add(
+        &F,
+        reinterpret_cast<const unsigned char *>(F.DeclInfoLookupBlob.data()),
+        serialization::reader::DeclInfoLookupTrait(*this, F));
+  }
+  return Lookup && Lookup->Table.containsKey(Identity);
+}
+
+Decl *ASTReader::lookupDeclByIdentity(ModuleFile &F, uint64_t Identity) {
+  auto &Lookup = PerFileDeclInfoLookups[&F];
+  if (!Lookup && !F.DeclInfoLookupBlob.empty()) {
+    Lookup = std::make_unique<serialization::reader::DeclInfoLookupTable>();
+    Lookup->Table.add(
+        &F,
+        reinterpret_cast<const unsigned char *>(F.DeclInfoLookupBlob.data()),
+        serialization::reader::DeclInfoLookupTrait(*this, F));
+  }
+  if (!Lookup)
+    return nullptr;
+  GlobalDeclID ID = Lookup->Table.find(Identity);
+  return ID.isValid() ? GetDecl(ID) : nullptr;
+}
+
+std::optional<uint64_t> ASTReader::getStoredDeclHash(GlobalDeclID ID) const {
+  if (ID < NUM_PREDEF_DECL_IDS)
+    return std::nullopt;
+
+  ModuleFile *MF = getOwningModuleFile(ID);
+  if (!MF || !MF->DeclHashes)
+    return std::nullopt;
+
+  unsigned LocalIndex = ID.getLocalDeclIndex();
+  if (LocalIndex >= MF->LocalNumDecls)
+    return std::nullopt;
+
+  return MF->DeclHashes[LocalIndex].get();
+}
+
+std::optional<uint64_t> ASTReader::getStoredDeclHash(const Decl *D) const {
+  if (!D || !D->isFromASTFile())
+    return std::nullopt;
+
+  return getStoredDeclHash(D->getGlobalID());
+}
+
 Decl *ASTReader::GetDecl(GlobalDeclID ID) {
+
+  // DeclInfoID is already resolved in getGlobalDeclID
+  // GetDecl should only receive true GlobalDeclID now
+
   if (ID < NUM_PREDEF_DECL_IDS)
     return GetExistingDecl(ID);
 
@@ -8958,7 +9687,9 @@ GlobalDeclID ASTReader::ReadDeclID(ModuleFile &F, const RecordDataImpl &Record,
     return GlobalDeclID(0);
   }
 
-  return getGlobalDeclID(F, LocalDeclID::get(*this, F, Record[Idx++]));
+  uint64_t RawValue = Record[Idx++];
+
+  return getGlobalDeclID(F, LocalDeclID::get(*this, F, RawValue));
 }
 
 /// Resolve the offset of a statement into a statement.
@@ -8983,7 +9714,8 @@ Stmt *ASTReader::GetExternalDeclStmt(uint64_t Offset) {
 }
 
 bool ASTReader::LoadExternalSpecializationsImpl(SpecLookupTableTy &SpecLookups,
-                                                const Decl *D) {
+                                                const Decl *D,
+                                                bool OnlyExplicit) {
   assert(D);
 
   auto It = SpecLookups.find(D);
@@ -8995,20 +9727,27 @@ bool ASTReader::LoadExternalSpecializationsImpl(SpecLookupTableTy &SpecLookups,
   llvm::SmallVector<serialization::reader::LazySpecializationInfo, 8> Infos =
       It->second.Table.findAll();
 
-  // Since we've loaded all the specializations, we can erase it from
-  // the lookup table.
-  SpecLookups.erase(It);
+  // Interface queries leave instantiations available for later ordinary lookup.
+  if (!OnlyExplicit)
+    SpecLookups.erase(It);
 
   bool NewSpecsFound = false;
   Deserializing LookupResults(this);
   for (auto &Info : Infos) {
-    if (GetExistingDecl(Info))
+    if ((OnlyExplicit && !Info.second) || GetExistingDecl(Info.first))
       continue;
     NewSpecsFound = true;
-    GetDecl(Info);
+    GetDecl(Info.first);
   }
 
   return NewSpecsFound;
+}
+
+bool ASTReader::LoadExternalExplicitSpecializations(
+    const FunctionTemplateDecl *D) {
+  return LoadExternalSpecializationsImpl(SpecializationsLookups,
+                                         D->getCanonicalDecl(),
+                                         /*OnlyExplicit=*/true);
 }
 
 bool ASTReader::LoadExternalSpecializations(const Decl *D, bool OnlyPartial) {
@@ -9050,10 +9789,10 @@ bool ASTReader::LoadExternalSpecializationsImpl(
 
   bool NewSpecsFound = false;
   for (auto &Info : Infos) {
-    if (GetExistingDecl(Info))
+    if (GetExistingDecl(Info.first))
       continue;
     NewSpecsFound = true;
-    GetDecl(Info);
+    GetDecl(Info.first);
   }
 
   return NewSpecsFound;
@@ -9204,7 +9943,14 @@ bool ASTReader::FindExternalVisibleDeclsByName(const DeclContext *DC,
   DeclsSet DS;
 
   auto Find = [&, this](auto &&Table, auto &&Key) {
-    for (GlobalDeclID ID : Table.find(Key)) {
+    // Name lookup must union all matching providers, unlike the first-valid-ID
+    // lookup. Preserve provider order and deserialize every resulting
+    // declaration. Unqueried identifiers need not be materialized here;
+    // diagnostic queries retain eager lookup and its callbacks.
+    auto IDs = UseLazyDeclContextLookup
+                   ? Table.findLazy(Key, [](const auto &) { return false; })
+                   : Table.find(Key);
+    for (GlobalDeclID ID : IDs) {
       NamedDecl *ND = cast<NamedDecl>(GetDecl(ID));
       if (ND->getDeclName() != Name)
         continue;
@@ -9366,6 +10112,8 @@ void ASTReader::StartTranslationUnit(ASTConsumer *Consumer) {
 
 void ASTReader::PrintStats() {
   std::fprintf(stderr, "*** AST File Statistics:\n");
+  std::fprintf(stderr, "  %u module visits ordering macro definitions\n",
+               NumMacroDependencyVisits);
 
   unsigned NumTypesLoaded =
       TypesLoaded.size() - llvm::count(TypesLoaded.materialized(), QualType());
@@ -10946,6 +11694,20 @@ void ASTReader::visitTopLevelModuleMaps(
   }
 }
 
+unsigned ASTReader::getMacroDependencyOrder(ModuleFile *M) {
+  if (auto It = MacroDependencyOrder.find(M); It != MacroDependencyOrder.end())
+    return It->second;
+  ++NumMacroDependencyVisits;
+  if (M->StandardCXXModule)
+    for (auto *Imported : M->Imports)
+      getMacroDependencyOrder(Imported);
+  // Named-module imports are acyclic. Register after dependencies so a module
+  // always sorts after the providers whose macros it can override.
+  unsigned Order = MacroDependencyOrder.size();
+  MacroDependencyOrder.try_emplace(M, Order);
+  return Order;
+}
+
 void ASTReader::finishPendingActions() {
   while (!PendingIdentifierInfos.empty() ||
          !PendingDeducedFunctionTypes.empty() ||
@@ -11773,7 +12535,8 @@ ASTReader::ASTReader(Preprocessor &PP, ModuleCache &ModCache,
                      bool AllowConfigurationMismatch, bool ValidateSystemInputs,
                      bool ForceValidateUserInputs,
                      bool ValidateASTInputFilesContent, bool UseGlobalIndex,
-                     std::unique_ptr<llvm::Timer> ReadTimer)
+                     std::unique_ptr<llvm::Timer> ReadTimer,
+                     bool IsModuleRebuildQuery)
     : Listener(bool(DisableValidationKind & DisableValidationForModuleKind::PCH)
                    ? cast<ASTReaderListener>(new SimpleASTReaderListener(PP))
                    : cast<ASTReaderListener>(new PCHValidator(PP, *this))),
@@ -11782,7 +12545,8 @@ ASTReader::ASTReader(Preprocessor &PP, ModuleCache &ModCache,
       ContextObj(Context), CodeGenOpts(CodeGenOpts),
       ModuleMgr(PP.getFileManager(), ModCache, PCHContainerRdr,
                 PP.getHeaderSearchInfo()),
-      DummyIdResolver(PP), ReadTimer(std::move(ReadTimer)), isysroot(isysroot),
+      DummyIdResolver(PP), ReadTimer(std::move(ReadTimer)),
+      IsModuleRebuildQuery(IsModuleRebuildQuery), isysroot(isysroot),
       DisableValidationKind(DisableValidationKind),
       AllowASTWithCompilerErrors(AllowASTWithCompilerErrors),
       AllowConfigurationMismatch(AllowConfigurationMismatch),
@@ -11790,7 +12554,8 @@ ASTReader::ASTReader(Preprocessor &PP, ModuleCache &ModCache,
       ForceValidateUserInputs(ForceValidateUserInputs),
       ValidateASTInputFilesContent(ValidateASTInputFilesContent),
       UseGlobalIndex(UseGlobalIndex), CurrSwitchCaseStmts(&SwitchCaseStmts) {
-  SourceMgr.setExternalSLocEntrySource(this);
+  if (!IsModuleRebuildQuery)
+    SourceMgr.setExternalSLocEntrySource(this);
 
   PathBuf.reserve(256);
 

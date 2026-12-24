@@ -18,6 +18,7 @@
 #include "clang/Frontend/ASTUnit.h"
 #include "clang/Frontend/CompilerInstance.h"
 #include "clang/Frontend/MultiplexConsumer.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Frontend/Utils.h"
 #include "clang/Lex/DependencyDirectivesScanner.h"
 #include "clang/Lex/HeaderSearch.h"
@@ -26,11 +27,20 @@
 #include "clang/Parse/ParseHLSLRootSignature.h"
 #include "clang/Serialization/ASTReader.h"
 #include "clang/Serialization/ASTWriter.h"
+#include "clang/Serialization/DeclImpact.h"
 #include "clang/Serialization/ModuleFile.h"
+#include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallString.h"
+#include "llvm/ADT/StringSet.h"
 #include "llvm/Config/llvm-config.h" // for LLVM_HOST_TRIPLE
+#include "llvm/Support/Endian.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/FileSystem.h"
+#include "llvm/Support/IOSandbox.h"
+#include "llvm/Support/JSON.h"
 #include "llvm/Support/MemoryBuffer.h"
+#include "llvm/Support/Path.h"
+#include "llvm/Support/TimeProfiler.h"
 #include "llvm/Support/YAMLTraits.h"
 #include "llvm/Support/raw_ostream.h"
 #include <memory>
@@ -39,6 +49,171 @@
 
 using namespace clang;
 
+namespace {
+using RebuildReason = ModuleRebuildQueryReason;
+
+static StringRef toString(TUSnapshot::DeclDepSource Source) {
+  switch (Source) {
+  case TUSnapshot::DeclDepSource::AST:
+    return "ast";
+  case TUSnapshot::DeclDepSource::Sema:
+    return "sema";
+  case TUSnapshot::DeclDepSource::CodeGen:
+    return "codegen";
+  }
+
+  llvm_unreachable("unknown decl dependency source");
+}
+
+static std::string buildDeclDisplayName(StringRef DeclKind, StringRef Identity) {
+  if (DeclKind.empty())
+    return Identity.str();
+  if (Identity.empty())
+    return DeclKind.str();
+
+  std::string DisplayName = DeclKind.str();
+  DisplayName += ' ';
+  DisplayName += Identity;
+  return DisplayName;
+}
+
+static std::string buildModuleFileNotFoundDetail(StringRef ModuleUnit) {
+  std::string Detail = "module-file-not-found-for:";
+  Detail += ModuleUnit;
+  return Detail;
+}
+
+static RebuildReason makeRebuildReason(StringRef Kind, StringRef ModuleUnit,
+                                       StringRef Identity, StringRef DeclKind,
+                                       StringRef Detail,
+                                       StringRef DisplayName = "",
+                                       StringRef Source = "") {
+  RebuildReason Reason{Kind.str(),       ModuleUnit.str(),  Identity.str(),
+                       DeclKind.str(),   DisplayName.str(), Source.str(),
+                       Detail.str()};
+  if (!Reason.DisplayName.empty())
+    return Reason;
+
+  if (Kind.starts_with("decl-"))
+    Reason.DisplayName = buildDeclDisplayName(DeclKind, Identity);
+  else if (Kind.starts_with("macro-"))
+    Reason.DisplayName = Identity.str();
+  else if (Kind.starts_with("module-"))
+    Reason.DisplayName = ModuleUnit.str();
+
+  return Reason;
+}
+
+static RebuildReason makeDeclImpactCycleReason(const TUSnapshot::DeclDep &Dep) {
+  // Selection also returns the sentinel for a provider without a compatible
+  // selection index. A snapshot containing it cannot identify a cycle.
+  if (Dep.Kind == "template_selection")
+    return makeRebuildReason("template-selection-unavailable", Dep.ModuleUnit,
+                             TUSnapshot::hexString(Dep.Identity), Dep.Kind,
+                             "template-selection-impact-unavailable",
+                             Dep.DisplayName, toString(Dep.Source));
+  return makeRebuildReason("decl-impact-cycle", Dep.ModuleUnit,
+                           TUSnapshot::hexString(Dep.Identity), Dep.Kind,
+                           "decl-impact-cycle-detected-contact-developer",
+                           Dep.DisplayName, toString(Dep.Source));
+}
+
+static void emitModuleRebuildQueryResult(llvm::raw_ostream &Out,
+                                         bool NeedsRebuild,
+                                         ArrayRef<RebuildReason> Reasons,
+                                         bool EmitReasons) {
+  llvm::json::OStream J(Out, 2);
+  J.objectBegin();
+  J.attribute("version", 1);
+  J.attribute("needs_rebuild", NeedsRebuild);
+  if (EmitReasons) {
+    J.attributeArray("reasons", [&] {
+      for (const RebuildReason &Reason : Reasons) {
+        J.objectBegin();
+        J.attribute("kind", Reason.Kind);
+        if (!Reason.ModuleUnit.empty())
+          J.attribute("module_unit", Reason.ModuleUnit);
+        if (!Reason.Identity.empty())
+          J.attribute("identity", Reason.Identity);
+        if (!Reason.DeclKind.empty())
+          J.attribute("decl_kind", Reason.DeclKind);
+        J.attribute("display_name", Reason.DisplayName);
+        if (!Reason.Source.empty())
+          J.attribute("source", Reason.Source);
+        J.attribute("detail", Reason.Detail);
+        J.objectEnd();
+      }
+    });
+  }
+  J.objectEnd();
+  Out << "\n";
+}
+
+static std::optional<std::string>
+resolveNamedModuleFileFromPrebuiltPaths(const HeaderSearchOptions &HSOpts,
+                                        StringRef ModuleName,
+                                        FileManager *FM = nullptr) {
+  SmallString<128> ModuleFileName(ModuleName);
+  std::replace(ModuleFileName.begin(), ModuleFileName.end(), ':', '-');
+
+  auto BypassSandbox = llvm::sys::sandbox::scopedDisable();
+  for (const std::string &Dir : HSOpts.PrebuiltModulePaths) {
+    SmallString<256> Candidate(Dir);
+    llvm::sys::path::append(Candidate, ModuleFileName);
+    Candidate += ".pcm";
+    if (FM ? FM->getOptionalFileRef(Candidate).has_value()
+           : llvm::sys::fs::exists(Candidate))
+      return std::string(Candidate);
+  }
+
+  return std::nullopt;
+}
+
+static std::optional<std::string>
+resolveNamedModuleFile(const HeaderSearchOptions &HSOpts, StringRef ModuleName,
+                       FileManager *FM = nullptr) {
+  auto It = HSOpts.PrebuiltModuleFiles.find(ModuleName);
+  if (It != HSOpts.PrebuiltModuleFiles.end())
+    return It->second;
+
+  return resolveNamedModuleFileFromPrebuiltPaths(HSOpts, ModuleName, FM);
+}
+
+static llvm::Expected<llvm::StringSet<>>
+loadUnchangedModuleNames(StringRef Path, const TUSnapshot &Snapshot,
+                         FileManager *FM = nullptr) {
+  auto BypassSandbox = llvm::sys::sandbox::scopedDisable();
+  auto Buffer = FM ? FM->getBufferForFile(Path) : llvm::MemoryBuffer::getFile(Path);
+  if (!Buffer)
+    return llvm::errorCodeToError(Buffer.getError());
+  auto Value = llvm::json::parse((*Buffer)->getBuffer());
+  if (!Value)
+    return Value.takeError();
+  auto *Object = Value->getAsObject();
+  if (!Object || Object->getInteger("version") != 1)
+    return llvm::createStringError(llvm::inconvertibleErrorCode(),
+                                   "unsupported unchanged-modules version");
+  auto *Names = Object->getArray("unchanged_modules");
+  if (!Names)
+    return llvm::createStringError(llvm::inconvertibleErrorCode(),
+                                   "unchanged_modules must be an array");
+
+  llvm::StringSet<> SnapshotModules;
+  for (const auto &Module : Snapshot.Modules)
+    SnapshotModules.insert(Module.ModuleUnitName);
+  llvm::StringSet<> UnchangedModules;
+  for (const auto &Entry : *Names) {
+    auto Name = Entry.getAsString();
+    if (!Name || Name->empty() || !SnapshotModules.contains(*Name))
+      return llvm::createStringError(
+          llvm::inconvertibleErrorCode(),
+          "unchanged module must name a module in the snapshot");
+    UnchangedModules.insert(*Name);
+  }
+  return UnchangedModules;
+}
+
+} // namespace
 //===----------------------------------------------------------------------===//
 // Custom Actions
 //===----------------------------------------------------------------------===//
@@ -342,6 +517,964 @@ std::unique_ptr<ASTConsumer>
 DumpModuleInfoAction::CreateASTConsumer(CompilerInstance &CI,
                                         StringRef InFile) {
   return std::make_unique<ASTConsumer>();
+}
+
+QueryModuleRebuildInfoAction::QueryModuleRebuildInfoAction(
+    ModuleRebuildQueryResult &Result, std::vector<std::string> UnchangedModules,
+    const ModuleRebuildQueryCache *Cache)
+    : Result(&Result), UnchangedModuleNames(std::move(UnchangedModules)),
+      QueryCache(Cache) {}
+
+std::unique_ptr<ASTConsumer>
+QueryModuleRebuildInfoAction::CreateASTConsumer(CompilerInstance &CI,
+                                                StringRef InFile) {
+  return std::make_unique<ASTConsumer>();
+}
+
+bool QueryModuleRebuildInfoAction::BeginInvocation(CompilerInstance &CI) {
+  if (Result) {
+    *Result = ModuleRebuildQueryResult();
+    if (CI.getFrontendOpts().ModuleRebuildQuerySnapshotPath.empty())
+      Result->Error = "snapshot-path-missing";
+  }
+  CI.getHeaderSearchOpts().ModuleFormat = "obj";
+  // Query mode intentionally drives module loading from snapshot.modules only.
+  // Clearing plain -fmodule-file=<BMI> inputs prevents the normal frontend path
+  // from eagerly loading a module before ExecuteAction has compared it against
+  // the snapshot's required module-unit set.
+  CI.getFrontendOpts().ModuleFiles.clear();
+  auto Loaded = TUSnapshot::loadFromFile(
+      CI.getFrontendOpts().ModuleRebuildQuerySnapshotPath,
+      CI.hasFileManager() ? &CI.getFileManager() : nullptr);
+  if (Loaded) {
+    Snapshot = std::make_shared<TUSnapshot>(std::move(*Loaded));
+    // Legacy diagnostic queries always need AST lookup. Composable proofs can
+    // also establish equality for diagnostics without registering AST state.
+    CI.getFrontendOpts().ModuleRebuildQueryNeedsAST =
+        !Result && CI.getFrontendOpts().ModuleRebuildQueryReasons &&
+        (!Snapshot->LookupInputs || Snapshot->LookupInputs->Version < 2) &&
+        llvm::any_of(Snapshot->DeclDeps, [](const auto &D) {
+          return D.Kind == "overload_set" || D.Kind == "overload_name" ||
+                 D.Kind == "member_lookup" || D.Kind == "template_selection";
+        });
+  } else {
+    if (Result && Result->Error.empty())
+      Result->Error = llvm::toString(Loaded.takeError());
+    else
+      consumeError(Loaded.takeError());
+  }
+  return true;
+}
+
+void QueryModuleRebuildInfoAction::ExecuteAction() {
+  CompilerInstance &CI = getCompilerInstance();
+  SmallVector<RebuildReason, 8> Reasons;
+  const bool EmitReasons = CI.getFrontendOpts().ModuleRebuildQueryReasons;
+  auto EmitResult = [&](bool NeedsRebuild) {
+    if (Result) {
+      Result->Completed = true;
+      Result->NeedsRebuild = NeedsRebuild;
+      Result->Reasons.assign(Reasons.begin(), Reasons.end());
+      return;
+    }
+    llvm::raw_ostream &Out = OutputStream ? *OutputStream : llvm::outs();
+    emitModuleRebuildQueryResult(Out, NeedsRebuild, Reasons, EmitReasons);
+  };
+  auto RecordError = [&](StringRef Error) {
+    if (Result && Result->Error.empty())
+      Result->Error = Error.str();
+  };
+  auto RecordChange = [&]() {
+    if (Result)
+      Result->ConfirmedRebuild = true;
+    return true;
+  };
+  // The C API stops at the first input preventing reuse even with reasons, so
+  // requesting reasons never changes its result.
+  const bool StopAtFirst = !EmitReasons || Result;
+
+  if (CI.getFrontendOpts().ModuleRebuildQuerySnapshotPath.empty()) {
+    RecordError("snapshot-path-missing");
+    if (EmitReasons)
+      Reasons.push_back(makeRebuildReason("query-error", "", "", "",
+                                          "snapshot-path-missing"));
+    EmitResult(true);
+    return;
+  }
+
+  if (!Snapshot) {
+    RecordError("snapshot-load-failed");
+    if (EmitReasons)
+      Reasons.push_back(
+          makeRebuildReason("query-error", "", "", "", "snapshot-load-failed"));
+    EmitResult(true);
+    return;
+  }
+
+  if (Snapshot->Version != TUSnapshot::CurrentVersion) {
+    RecordError("snapshot-version-unsupported");
+    if (EmitReasons)
+      Reasons.push_back(makeRebuildReason("snapshot-version-mismatch", "", "",
+                                          "", "snapshot-version-unsupported"));
+    EmitResult(true);
+    return;
+  }
+
+  llvm::StringSet<> UnchangedModules;
+  StringRef UnchangedPath =
+      CI.getFrontendOpts().ModuleRebuildQueryUnchangedModulesPath;
+  if (Result) {
+    llvm::StringSet<> SnapshotModules;
+    for (const auto &Module : Snapshot->Modules)
+      SnapshotModules.insert(Module.ModuleUnitName);
+    for (const std::string &Name : UnchangedModuleNames) {
+      if (Name.empty() || !SnapshotModules.contains(Name)) {
+        RecordError("unchanged module must name a module in the snapshot: '" +
+                    Name + "'");
+        if (EmitReasons)
+          Reasons.push_back(makeRebuildReason("query-error", Name, "", "",
+                                              "unchanged-modules-load-failed"));
+        EmitResult(true);
+        return;
+      }
+      UnchangedModules.insert(Name);
+    }
+  } else if (!UnchangedPath.empty()) {
+    auto Names = loadUnchangedModuleNames(
+        UnchangedPath, *Snapshot,
+        CI.hasFileManager() ? &CI.getFileManager() : nullptr);
+    if (!Names) {
+      consumeError(Names.takeError());
+      if (EmitReasons)
+        Reasons.push_back(makeRebuildReason("query-error", "", "", "",
+                                            "unchanged-modules-load-failed"));
+      EmitResult(true);
+      return;
+    }
+    UnchangedModules = std::move(*Names);
+  }
+
+  auto Cycle = llvm::find_if(Snapshot->DeclDeps, [](const auto &Dep) {
+    return serialization::isDeclImpactCycleSentinel(Dep.Impact);
+  });
+  // The boolean CLI answer is already known. The C API distinguishes an
+  // incompatible input (Unknown) from a conservative rebuild.
+  if (!Result && !EmitReasons && Cycle != Snapshot->DeclDeps.end()) {
+    EmitResult(true);
+    return;
+  }
+
+  // Hints remain useful with a full reader. They waive impact comparisons,
+  // not the AST imports needed to resolve a changed module's overloads.
+  llvm::StringMap<FileEntryRef> UnchangedFiles;
+  for (const auto &Entry : UnchangedModules) {
+    auto Path = resolveNamedModuleFile(CI.getHeaderSearchOpts(), Entry.first(),
+                                       &CI.getFileManager());
+    if (Path)
+      if (auto File = CI.getFileManager().getOptionalFileRef(*Path))
+        UnchangedFiles.try_emplace(Entry.first(), *File);
+  }
+  auto IsUnchanged = [&](StringRef Name) {
+    return UnchangedFiles.contains(Name);
+  };
+  bool AllUnchanged = llvm::all_of(Snapshot->Modules, [&](const auto &M) {
+    return IsUnchanged(M.ModuleUnitName);
+  });
+  // Cycles and orphan deps must never be waived by hints.
+  if (AllUnchanged &&
+      llvm::all_of(
+          Snapshot->DeclDeps,
+          [&](const auto &D) {
+            return !serialization::isDeclImpactCycleSentinel(D.Impact) &&
+                   (D.Kind == "overload_name" ||
+                    D.Kind == "template_selection" ||
+                    IsUnchanged(D.ModuleUnit));
+          }) &&
+      llvm::all_of(Snapshot->MacroDeps,
+                   [&](const auto &D) { return IsUnchanged(D.ModuleUnit); })) {
+    // Preserve the no-import fast path, but still bind the reference manifest
+    // to the exact output artifact. Hints have already been limited to names
+    // in Snapshot.Modules, so an orphan serialized provider is rejected too.
+    auto Valid = Snapshot->visitSerializedDeclReferences(
+        CI.getFileManager(),
+        [&](StringRef Provider, StringRef) { return IsUnchanged(Provider); });
+    bool NeedsRebuild = !Valid || !*Valid;
+    if (NeedsRebuild) {
+      std::string Detail = Valid ? "serialized-provider-not-in-snapshot"
+                                 : llvm::toString(Valid.takeError());
+      RecordError(Detail);
+      if (EmitReasons)
+        Reasons.push_back(makeRebuildReason("query-error", "", "",
+                                            "serialized-decl", Detail));
+    }
+    EmitResult(NeedsRebuild);
+    return;
+  }
+
+  if (!CI.getASTReader())
+    CI.createASTReader(/*IsModuleRebuildQuery=*/true);
+  ASTReader *Reader = CI.getASTReader().get();
+
+  if (Reader->isModuleRebuildQuery())
+    Reader->setModuleRebuildQueryUnchangedModules(UnchangedFiles);
+
+  // Index only concrete loaded ModuleFiles, not ModuleManager's module-map
+  // metadata. Include recursively loaded imports without rescanning the chain
+  // for every snapshot module. Failed loads roll back only their new modules;
+  // the previously indexed prefix remains valid.
+  llvm::StringMap<serialization::ModuleFile *> LoadedModulesByName;
+  auto IndexLoadedModules = [&](unsigned Begin) {
+    auto &Manager = Reader->getModuleManager();
+    for (unsigned I = Begin, End = Manager.size(); I < End; ++I) {
+      auto &MF = Manager[I];
+      LoadedModulesByName.try_emplace(MF.ModuleName, &MF);
+    }
+  };
+  IndexLoadedModules(0);
+
+  llvm::StringSet<> FailedModuleLoads;
+  auto LoadModule =
+      [&](StringRef ModuleUnitName) -> serialization::ModuleFile * {
+    if (auto *Loaded = LoadedModulesByName.lookup(ModuleUnitName))
+      return Loaded;
+    if (FailedModuleLoads.contains(ModuleUnitName))
+      return nullptr;
+
+    std::optional<std::string> ModuleFile = resolveNamedModuleFile(
+        CI.getHeaderSearchOpts(), ModuleUnitName, &CI.getFileManager());
+    if (!ModuleFile) {
+      FailedModuleLoads.insert(ModuleUnitName);
+      RecordError(buildModuleFileNotFoundDetail(ModuleUnitName));
+      if (EmitReasons)
+        Reasons.push_back(
+            makeRebuildReason("module-missing", ModuleUnitName, "", "",
+                              buildModuleFileNotFoundDetail(ModuleUnitName)));
+      return nullptr;
+    }
+
+    unsigned NumModules = Reader->getModuleManager().size();
+    serialization::ModuleFile *Loaded = nullptr;
+    bool Success =
+        CI.loadModuleFile(ModuleFileName::makeExplicit(*ModuleFile), Loaded);
+    IndexLoadedModules(NumModules);
+    if (!Success || !Loaded) {
+      FailedModuleLoads.insert(ModuleUnitName);
+      RecordError("prebuilt-module-load-failed:" + ModuleUnitName.str());
+      if (EmitReasons)
+        Reasons.push_back(makeRebuildReason("module-missing", ModuleUnitName,
+                                            "", "",
+                                            "prebuilt-module-load-failed"));
+      return nullptr;
+    }
+    return Loaded;
+  };
+
+  // A sentinel is a conservative answer for compatible inputs. Validate the
+  // unhinted PCMs first so it cannot mask a different compiler branch.
+  auto ReportCycle = [&](const TUSnapshot::DeclDep &Dep) {
+    if (Result)
+      for (const auto &M : Snapshot->Modules)
+        if (!IsUnchanged(M.ModuleUnitName) && !LoadModule(M.ModuleUnitName))
+          return true;
+    if (EmitReasons)
+      Reasons.push_back(makeDeclImpactCycleReason(Dep));
+    return RecordChange();
+  };
+  if (Result && Cycle != Snapshot->DeclDeps.end()) {
+    EmitResult(ReportCycle(*Cycle));
+    return;
+  }
+
+  std::unique_ptr<serialization::OverloadImpactCache> Overloads;
+  std::unique_ptr<serialization::MemberLookupImpactCache> Members;
+  std::unique_ptr<serialization::TemplateSelectionImpactCache> Selections;
+
+  auto DeclNeedsRebuild = [&](const TUSnapshot::DeclDep &Dep,
+                              serialization::ModuleFile *MF,
+                              std::optional<uint64_t> Resolved = std::nullopt) {
+    bool Unchanged = IsUnchanged(Dep.ModuleUnit);
+    if (!MF && !Resolved && Dep.Kind != "overload_name" &&
+        Dep.Kind != "template_selection" &&
+        (!Unchanged || Dep.Kind == "overload_set" ||
+         Dep.Kind == "member_lookup")) {
+      RecordError(buildModuleFileNotFoundDetail(Dep.ModuleUnit));
+      if (EmitReasons)
+        Reasons.push_back(
+            makeRebuildReason("module-missing", Dep.ModuleUnit,
+                              TUSnapshot::hexString(Dep.Identity), Dep.Kind,
+                              buildModuleFileNotFoundDetail(Dep.ModuleUnit),
+                              Dep.DisplayName, toString(Dep.Source)));
+      return true;
+    }
+
+    if (serialization::isDeclImpactCycleSentinel(Dep.Impact))
+      return ReportCycle(Dep);
+
+    if (Unchanged && Dep.Kind != "overload_set" &&
+        Dep.Kind != "overload_name" && Dep.Kind != "member_lookup" &&
+        Dep.Kind != "template_selection")
+      return false;
+
+    std::optional<uint64_t> CurrentImpact = Resolved;
+    if (Resolved) {
+      // A composed module proof or table-only comparison supplied the value.
+    } else if (Dep.Kind == "template_selection") {
+      if (!Selections)
+        Selections =
+            std::make_unique<serialization::TemplateSelectionImpactCache>(
+                *Reader);
+      CurrentImpact = Selections->compute(Dep.Identity);
+    } else if (Dep.Kind == "member_lookup") {
+      CurrentImpact = Members->compute(*Dep.MemberLookup);
+    } else if (Dep.Kind == "overload_name") {
+      CurrentImpact = Overloads->compute(*Dep.Lookup);
+    } else if (Dep.Kind == "overload_set") {
+      if (const auto *FD = dyn_cast_or_null<FunctionDecl>(
+              Reader->lookupDeclByIdentity(*MF, Dep.Identity)))
+        CurrentImpact = Overloads->compute(FD);
+    } else {
+      CurrentImpact = Reader->lookupDeclImpact(*MF, Dep.Identity);
+    }
+    if (!CurrentImpact) {
+      // The DeclImpact table may not carry an entry for every decl kind
+      // (e.g., ParmVarDecls, local variables, or GMF decls that were not
+      // individually serialized).  Snapshot generation applies the same
+      // fallback: when lookupDeclImpact returns nullopt, it stores
+      // DeclIdentity as the impact value (see TUSnapshot.cpp).
+      //
+      // If the snapshot also lacked an entry (Dep.Impact == Dep.Identity),
+      // the decl's impact hasn't changed - skip it.  If the snapshot had a
+      // real impact value (Dep.Impact != Dep.Identity), the decl was
+      // previously in the table but is now gone - report decl-missing.
+      if (Dep.Kind != "overload_set" && Dep.Kind != "overload_name" &&
+          Dep.Kind != "member_lookup" &&
+          !StringRef(Dep.Kind).starts_with("class_") &&
+          Dep.Kind != "legacy_record" && Dep.Impact == Dep.Identity)
+        return false;
+
+      if (EmitReasons)
+        Reasons.push_back(makeRebuildReason(
+            "decl-missing", Dep.ModuleUnit, TUSnapshot::hexString(Dep.Identity),
+            Dep.Kind, "decl-impact-missing", Dep.DisplayName,
+            toString(Dep.Source)));
+      return RecordChange();
+    }
+
+    if (serialization::isDeclImpactCycleSentinel(*CurrentImpact)) {
+      if (Dep.Kind != "member_lookup")
+        return ReportCycle(Dep);
+      RecordError("member-lookup-unavailable:" + Dep.ModuleUnit + ":" +
+                  TUSnapshot::hexString(Dep.Identity));
+      if (EmitReasons)
+        Reasons.push_back(makeRebuildReason(
+            "query-error", Dep.ModuleUnit, TUSnapshot::hexString(Dep.Identity),
+            Dep.Kind, "member-lookup-unavailable", Dep.DisplayName,
+            toString(Dep.Source)));
+      return true;
+    }
+
+    if (*CurrentImpact != Dep.Impact) {
+      if (EmitReasons) {
+        std::string Detail = Dep.Kind;
+        Detail += "-impact-changed";
+        Reasons.push_back(
+            makeRebuildReason("decl-impact-changed", Dep.ModuleUnit,
+                              TUSnapshot::hexString(Dep.Identity), Dep.Kind,
+                              Detail, Dep.DisplayName, toString(Dep.Source)));
+      }
+      return RecordChange();
+    }
+    return false;
+  };
+
+  llvm::DenseMap<serialization::ModuleFile *,
+                 llvm::StringMap<std::optional<uint64_t>>>
+      MacroImpacts;
+  auto LookupMacro = [&](serialization::ModuleFile &MF, StringRef Key) {
+    auto &Cache = MacroImpacts[&MF];
+    auto [It, Inserted] = Cache.try_emplace(Key);
+    if (Inserted)
+      It->second = Reader->lookupMacroImpact(MF, Key);
+    return It->second;
+  };
+
+  auto MacroNeedsRebuild = [&](const TUSnapshot::MacroDep &Dep,
+                               serialization::ModuleFile *MF) {
+    if (IsUnchanged(Dep.ModuleUnit))
+      return false;
+    if (!MF) {
+      RecordError(buildModuleFileNotFoundDetail(Dep.ModuleUnit));
+      if (EmitReasons)
+        Reasons.push_back(makeRebuildReason(
+            "module-missing", Dep.ModuleUnit, Dep.Identity, "macro",
+            buildModuleFileNotFoundDetail(Dep.ModuleUnit)));
+      return true;
+    }
+
+    std::optional<uint64_t> CurrentImpact =
+        LookupMacro(*MF, getMacroImpactKey(Dep.Identity, Dep.Kind));
+    if (!CurrentImpact && Dep.Kind == MacroDependencyKind::Numeric)
+      CurrentImpact = LookupMacro(*MF, Dep.Identity);
+    if (CurrentImpact && Dep.Kind == MacroDependencyKind::Definition)
+      CurrentImpact = *CurrentImpact != 0;
+
+    if (!CurrentImpact) {
+      // Conditional reads also record names that were absent from a module.
+      // Absence and an explicitly exported #undef have the same zero impact.
+      if (Dep.Impact == 0)
+        return false;
+      if (EmitReasons)
+        Reasons.push_back(makeRebuildReason("macro-missing", Dep.ModuleUnit,
+                                            Dep.Identity, "macro",
+                                            "macro-impact-missing"));
+      return RecordChange();
+    }
+
+    if (*CurrentImpact != Dep.Impact) {
+      if (EmitReasons)
+        Reasons.push_back(makeRebuildReason(
+            "macro-impact-changed", Dep.ModuleUnit, Dep.Identity, "macro",
+            "macro-final-state-changed"));
+      return RecordChange();
+    }
+    return false;
+  };
+
+  auto IsReplayedDependency = [](const TUSnapshot::DeclDep &D) {
+    return D.Kind == "overload_set" || D.Kind == "overload_name" ||
+           D.Kind == "member_lookup" || D.Kind == "template_selection";
+  };
+  // Probe the observed-name index with macros that actually exist. Empty
+  // modules require no name probes; no names x modules result cache is built.
+  llvm::StringMap<SmallVector<const TUSnapshot::MacroAbsence *, 2>> AbsentNames;
+  for (const auto &D : Snapshot->MacroAbsences)
+    // Absence depends on definedness, irrespective of the observation kind.
+    // Numeric entries are optional; probe/visit the ordinary macro keys only.
+    AbsentNames[D.Identity].push_back(&D);
+  llvm::StringMap<unsigned> MacroModuleIDs;
+  for (unsigned I = 0; I < Snapshot->MacroModules.size(); ++I)
+    MacroModuleIDs.try_emplace(Snapshot->MacroModules[I], I);
+  auto CheckMacroAbsences = [&](const TUSnapshot::ModuleUnitDep &Module,
+                                serialization::ModuleFile *MF) {
+    StringRef Name = Module.ModuleUnitName;
+    if (!MF || IsUnchanged(Name))
+      return false;
+    // A source pragma can enable macro export without changing command-line
+    // options. Providers omitted from per-name scopes still need this check.
+    if (Module.NoExportedMacros && Reader->getMacroImpactEntryCount(*MF)) {
+      if (EmitReasons)
+        Reasons.push_back(makeRebuildReason("macro-impact-changed", Name, "",
+                                            "macro", "macro-export-enabled"));
+      return RecordChange();
+    }
+    if (AbsentNames.empty())
+      return false;
+    auto ModuleID = MacroModuleIDs.find(Name);
+    if (ModuleID == MacroModuleIDs.end())
+      return false;
+    bool Changed = false;
+    auto Check = [&](StringRef Key, uint64_t Impact) {
+      if (!Impact)
+        return true;
+      auto It = AbsentNames.find(Key);
+      if (It == AbsentNames.end())
+        return true;
+      for (const auto *D : It->second) {
+        if (Snapshot->MacroScopes[D->Scope].contains(ModuleID->second)) {
+          Changed = RecordChange();
+          if (EmitReasons)
+            Reasons.push_back(makeRebuildReason("macro-impact-changed", Name,
+                                                D->Identity, "macro",
+                                                "macro-final-state-changed"));
+          // Old snapshots can contain the same name under several kinds or
+          // scopes. One matching scope establishes this provider's change.
+          return !StopAtFirst;
+        }
+      }
+      return true;
+    };
+    // Choose the smaller side: a module with many unobserved exported macros
+    // should not require a full table scan for a handful of observed names.
+    if (Reader->getMacroImpactEntryCount(*MF) > AbsentNames.size()) {
+      for (const auto &Entry : AbsentNames) {
+        if (!llvm::any_of(Entry.second, [&](const auto *D) {
+              return Snapshot->MacroScopes[D->Scope].contains(ModuleID->second);
+            }))
+          continue;
+        if (!Check(Entry.first(),
+                   Reader->lookupMacroImpact(*MF, Entry.first()).value_or(0)))
+          break;
+      }
+    } else
+      Reader->visitMacroImpacts(*MF, Check);
+    return Changed;
+  };
+  std::optional<TUSnapshot::LookupInputComparison> LookupComparison;
+  auto GetLookupComparison = [&]() -> const TUSnapshot::LookupInputComparison & {
+    if (!LookupComparison) {
+      if (Reader->isModuleRebuildQuery()) {
+        llvm::function_ref<std::string(StringRef, StringRef)> DigestFn;
+        if (QueryCache && QueryCache->DigestProvider)
+          DigestFn = QueryCache->DigestProvider;
+        LookupComparison = Snapshot->compareLookupInputs(
+            *Reader, IsUnchanged, DigestFn, /*TrustVerifiedBinding=*/true);
+      } else {
+        LookupComparison.emplace();
+        LookupComparison->Impacts.resize(Snapshot->DeclDeps.size());
+      }
+    }
+    return *LookupComparison;
+  };
+  auto CheckReplayedDependencies = [&]() {
+    if (!llvm::any_of(Snapshot->DeclDeps, IsReplayedDependency))
+      return false;
+    // Keep support for the old indivisible proof. New snapshots compose
+    // per-module evidence, including inputs whose BMI was deliberately skipped.
+    if (StopAtFirst && Reader->isModuleRebuildQuery() &&
+        Snapshot->hasMatchingLookupInputs(*Reader))
+      return false;
+    const auto &Comparison = GetLookupComparison();
+    bool Changed = false;
+    bool NeedsAST = false;
+    bool LoadedSelectionInputs = false;
+    for (unsigned I = 0; I < Snapshot->DeclDeps.size(); ++I) {
+      const auto &D = Snapshot->DeclDeps[I];
+      if (!IsReplayedDependency(D))
+        continue;
+      if (D.Kind != "template_selection") {
+        NeedsAST |= !Comparison.Impacts[I].has_value();
+        continue;
+      }
+      // Template selection only reads impact tables. A changed selection can
+      // decide a boolean query before any full AST reader is constructed.
+      if (!Comparison.Impacts[I] && !LoadedSelectionInputs) {
+        for (const auto &M : Snapshot->Modules)
+          if (!LoadModule(M.ModuleUnitName)) {
+            Changed = true;
+            if (StopAtFirst)
+              return true;
+          }
+        LoadedSelectionInputs = true;
+      }
+      if (DeclNeedsRebuild(D, nullptr, Comparison.Impacts[I])) {
+        Changed = true;
+        if (StopAtFirst)
+          return true;
+      }
+    }
+    if (!NeedsAST)
+      return Changed;
+    if (NeedsAST && Reader->isModuleRebuildQuery()) {
+      // Query-only readers have not registered AST, macro or source-location
+      // state. Replace one only after the cheap comparisons fail to decide.
+      // Keep the PCM buffer cache; rebuild the reader's per-file AST state.
+      LoadedModulesByName.clear();
+      MacroImpacts.clear();
+      Selections.reset();
+      CI.setASTReader(nullptr);
+      CI.getFrontendOpts().ModuleRebuildQueryNeedsAST = true;
+      CI.createASTReader();
+      Reader = CI.getASTReader().get();
+    }
+    // The stable cache begins only after the entire imported AST is available.
+    for (const auto &M : Snapshot->Modules)
+      if (!LoadModule(M.ModuleUnitName)) {
+        Changed = true;
+        if (StopAtFirst)
+          return true;
+      }
+    // Enable sparse name-index lookup only after the complete named-module
+    // closure has been imported. PCH/header-module mixtures and diagnostic
+    // queries keep eager merging and its identifier/selector loading effects.
+    Reader->setUseLazyDeclContextLookup(
+        StopAtFirst && CI.getLangOpts().CPlusPlus && !CI.getLangOpts().ObjC &&
+        Reader->getModuleManager().size() != 0 &&
+        llvm::all_of(Reader->getModuleManager(), [](const auto &MF) {
+          return MF.isModule() && MF.StandardCXXModule;
+        }));
+    Overloads = std::make_unique<serialization::OverloadImpactCache>(*Reader);
+    if (!Snapshot->DirectImports.empty())
+      Overloads->setVisibleModules(Snapshot->DirectImports);
+    Members = std::make_unique<serialization::MemberLookupImpactCache>(*Reader);
+    llvm::StringSet<> RequestedModules;
+    for (const auto &M : Snapshot->Modules)
+      RequestedModules.insert(M.ModuleUnitName);
+    // Unresolved recipes can depend on materialization by earlier lookups.
+    // Preserve their original replay order, including preparation by proven
+    // recipes, whenever the conservative influence proof cannot avoid AST use.
+    for (const auto &D : Snapshot->DeclDeps)
+      if (IsReplayedDependency(D) && D.Kind != "template_selection") {
+        auto *MF = RequestedModules.contains(D.ModuleUnit)
+                       ? LoadedModulesByName.lookup(D.ModuleUnit)
+                       : nullptr;
+        if (DeclNeedsRebuild(D, MF)) {
+          Changed = true;
+          if (StopAtFirst)
+            return true;
+        }
+      }
+    return Changed;
+  };
+
+  // Check newly transitively loaded modules (not present in Snapshot->Modules)
+  // that export macros, as well as transitive `export import` visibility drops
+  // for modules referenced by this TU.
+  auto CheckClosureInvariants = [&]() {
+    llvm::StringSet<> SnapshotModuleSet;
+    for (const auto &M : Snapshot->Modules)
+      SnapshotModuleSet.insert(M.ModuleUnitName);
+    for (auto &MF : Reader->getModuleManager()) {
+      if (!MF.StandardCXXModule || MF.ModuleName.empty() ||
+          SnapshotModuleSet.contains(MF.ModuleName))
+        continue;
+      if (Reader->getMacroImpactEntryCount(MF) > 0) {
+        if (EmitReasons)
+          Reasons.push_back(makeRebuildReason(
+              "macro-impact-changed", MF.ModuleName, "", "macro",
+              "transitive-macro-export-added"));
+        return RecordChange();
+      }
+    }
+    // Verify that any transitive module that was visible via `export import`
+    // at compile time and still depended upon by this TU remains visible.
+    if (!Snapshot->DirectImports.empty() &&
+        !Snapshot->VisibleTransitiveImports.empty()) {
+      llvm::StringSet<> DepModules;
+      for (const auto &D : Snapshot->DeclDeps)
+        if (!D.ModuleUnit.empty())
+          DepModules.insert(D.ModuleUnit);
+      for (const auto &M : Snapshot->MacroDeps)
+        if (!M.ModuleUnit.empty())
+          DepModules.insert(M.ModuleUnit);
+      // A previously visible transitive module `WasVis` can only lose
+      // visibility if some other module `M != WasVis` along an `export import`
+      // path changed (C++20 module import graphs are DAGs). Checking this per
+      // target avoids opening unchanged importers when only a leaf target
+      // module changed.
+      SmallVector<StringRef, 4> TargetsToCheck;
+      for (const std::string &WasVis : Snapshot->VisibleTransitiveImports) {
+        if (!DepModules.contains(WasVis))
+          continue;
+        bool PotentialBridgeChanged = llvm::any_of(
+            Snapshot->Modules, [&](const auto &M) {
+              return M.ModuleUnitName != WasVis &&
+                     !IsUnchanged(M.ModuleUnitName);
+            });
+        if (PotentialBridgeChanged)
+          TargetsToCheck.push_back(WasVis);
+      }
+      if (!TargetsToCheck.empty()) {
+        {
+          SmallVector<StringRef, 8> Worklist(Snapshot->DirectImports.begin(),
+                                             Snapshot->DirectImports.end());
+          llvm::StringSet<> CurrentVisible;
+          llvm::StringMap<unsigned> ModuleIndices;
+          if (Snapshot->LookupInputs &&
+              Snapshot->LookupInputs->Modules.size() ==
+                  Snapshot->Modules.size()) {
+            for (unsigned I = 0; I < Snapshot->Modules.size(); ++I)
+              ModuleIndices[Snapshot->Modules[I].ModuleUnitName] = I;
+          }
+          while (!Worklist.empty()) {
+            StringRef Name = Worklist.pop_back_val();
+            if (!CurrentVisible.insert(Name).second)
+              continue;
+            if (IsUnchanged(Name)) {
+              if (auto *MF = LoadedModulesByName.lookup(Name)) {
+                for (const auto &Exp : MF->ExportedNamedModuleImports)
+                  Worklist.push_back(Exp);
+              } else if (auto It = ModuleIndices.find(Name);
+                         It != ModuleIndices.end()) {
+                for (unsigned ExpIdx :
+                     Snapshot->LookupInputs->Modules[It->second]
+                         .ExportedImports)
+                  if (ExpIdx < Snapshot->Modules.size())
+                    Worklist.push_back(
+                        Snapshot->Modules[ExpIdx].ModuleUnitName);
+              }
+              continue;
+            }
+            if (auto *MF = LoadModule(Name))
+              for (const auto &Exp : MF->ExportedNamedModuleImports)
+                Worklist.push_back(Exp);
+          }
+          bool AnyMissing = llvm::any_of(TargetsToCheck, [&](StringRef WasVis) {
+            return !CurrentVisible.contains(WasVis);
+          });
+          if (AnyMissing) {
+            SmallVector<std::string, 8> FallbackWorklist;
+            for (const auto &Entry : CurrentVisible)
+              FallbackWorklist.push_back(Entry.getKey().str());
+            llvm::StringSet<> Expanded;
+            while (!FallbackWorklist.empty()) {
+              std::string Name = FallbackWorklist.pop_back_val();
+              if (!Expanded.insert(Name).second)
+                continue;
+              if (auto *MF = LoadModule(Name))
+                for (const auto &Exp : MF->ExportedNamedModuleImports) {
+                  CurrentVisible.insert(Exp);
+                  FallbackWorklist.push_back(Exp);
+                }
+            }
+          }
+          for (StringRef WasVis : TargetsToCheck) {
+            if (!CurrentVisible.contains(WasVis)) {
+              if (EmitReasons)
+                Reasons.push_back(makeRebuildReason(
+                    "module-visibility-changed", WasVis, "", "",
+                    "reexport-removed"));
+              return RecordChange();
+            }
+          }
+        }
+      }
+    }
+    return false;
+  };
+
+  auto CheckSerializedReferences = [&]() {
+    llvm::TimeTraceScope TimeScope("Check Serialized Declaration References");
+    llvm::StringMap<unsigned> RequiredModules;
+    for (unsigned I = 0; I < Snapshot->Modules.size(); ++I)
+      RequiredModules.try_emplace(Snapshot->Modules[I].ModuleUnitName, I);
+    // When reusing a serialized PCM, every module recorded in its
+    // MODULE_OFFSET_MAP must remain transitively reachable from its direct
+    // imports, otherwise ReadModuleOffsetMap fails when importing the PCM.
+    if (!Snapshot->SerializedASTs.empty() && !Snapshot->DirectImports.empty()) {
+      bool AnyChanged = llvm::any_of(Snapshot->Modules, [&](const auto &M) {
+        return !IsUnchanged(M.ModuleUnitName);
+      });
+      if (AnyChanged) {
+        SmallVector<StringRef, 8> Worklist(Snapshot->DirectImports.begin(),
+                                           Snapshot->DirectImports.end());
+        llvm::StringSet<> Reachable;
+        llvm::StringMap<unsigned> ModuleIndices;
+        if (Snapshot->LookupInputs &&
+            Snapshot->LookupInputs->Modules.size() == Snapshot->Modules.size())
+          for (unsigned I = 0; I < Snapshot->Modules.size(); ++I)
+            ModuleIndices[Snapshot->Modules[I].ModuleUnitName] = I;
+        while (!Worklist.empty()) {
+          StringRef Name = Worklist.pop_back_val();
+          if (!Reachable.insert(Name).second)
+            continue;
+          if (IsUnchanged(Name)) {
+            if (auto *MF = LoadedModulesByName.lookup(Name)) {
+              for (const auto &Imp : MF->NamedModuleImports)
+                Worklist.push_back(Imp);
+            } else if (auto It = ModuleIndices.find(Name);
+                       It != ModuleIndices.end()) {
+              for (unsigned ImpIdx :
+                   Snapshot->LookupInputs->Modules[It->second].Imports)
+                if (ImpIdx < Snapshot->Modules.size())
+                  Worklist.push_back(Snapshot->Modules[ImpIdx].ModuleUnitName);
+            }
+            continue;
+          }
+          if (auto *MF = LoadModule(Name))
+            for (const auto &Imp : MF->NamedModuleImports)
+              Worklist.push_back(Imp);
+        }
+        bool AnyMissing = llvm::any_of(Snapshot->Modules, [&](const auto &M) {
+          return !Reachable.contains(M.ModuleUnitName);
+        });
+        if (AnyMissing) {
+          SmallVector<std::string, 8> FallbackWorklist;
+          for (const auto &Entry : Reachable)
+            FallbackWorklist.push_back(Entry.getKey().str());
+          llvm::StringSet<> Expanded;
+          while (!FallbackWorklist.empty()) {
+            std::string Name = FallbackWorklist.pop_back_val();
+            if (!Expanded.insert(Name).second)
+              continue;
+            if (auto *MF = LoadModule(Name))
+              for (const auto &Imp : MF->NamedModuleImports) {
+                Reachable.insert(Imp);
+                FallbackWorklist.push_back(Imp);
+              }
+          }
+        }
+        for (const auto &M : Snapshot->Modules) {
+          if (!Reachable.contains(M.ModuleUnitName)) {
+            RecordChange();
+            if (EmitReasons)
+              Reasons.push_back(makeRebuildReason(
+                  "serialized-import-removed", M.ModuleUnitName, "",
+                  "serialized-decl", "transitive-import-removed"));
+            return true;
+          }
+        }
+      }
+    }
+    auto Complete = Snapshot->visitSerializedDeclReferences(
+        CI.getFileManager(), [&](StringRef Provider, StringRef Hashes) {
+          auto Required = RequiredModules.find(Provider);
+          if (Required == RequiredModules.end()) {
+            RecordError("serialized-provider-not-in-snapshot");
+            if (EmitReasons)
+              Reasons.push_back(makeRebuildReason(
+                  "query-error", Provider, "", "serialized-decl",
+                  "serialized-provider-not-in-snapshot"));
+            return false;
+          }
+          if (IsUnchanged(Provider))
+            return true;
+          // The validated proof binds the original provider bytes and the
+          // serialized-reference manifest. Byte-identical providers preserve
+          // their declarations, just as explicit unchanged hints do. Share
+          // the comparison with replay rather than hashing the inputs twice.
+          const auto &Comparison = GetLookupComparison();
+          if (Required->second < Comparison.UnchangedModules.size() &&
+              Comparison.UnchangedModules[Required->second])
+            return true;
+          auto *OriginalProvider = LoadModule(Provider);
+          while (!Hashes.empty()) {
+            uint64_t Hash = llvm::support::endian::read64le(Hashes.data());
+            Hashes = Hashes.drop_front(8);
+            if (OriginalProvider &&
+                Reader->hasDeclWithIdentity(*OriginalProvider, Hash))
+              continue;
+            // The provider is an optimization hint, not part of ordinary API
+            // identity. Search the current import closure (including any newly
+            // added transitive partitions) when a declaration has moved.
+            bool Found = false;
+            for (const auto &M : Snapshot->Modules)
+              LoadModule(M.ModuleUnitName);
+            for (auto &MF : Reader->getModuleManager())
+              if (MF.StandardCXXModule &&
+                  Reader->hasDeclWithIdentity(MF, Hash)) {
+                Found = true;
+                break;
+              }
+            if (Found)
+              continue;
+            if (Result && !FailedModuleLoads.empty())
+              return false;
+            RecordChange();
+            if (EmitReasons)
+              Reasons.push_back(makeRebuildReason(
+                  "serialized-decl-missing", Provider,
+                  TUSnapshot::hexString(Hash), "serialized-decl",
+                  "serialized-reference-unresolvable"));
+            return false;
+          }
+          return true;
+        });
+    if (!Complete) {
+      std::string Detail = llvm::toString(Complete.takeError());
+      RecordError(Detail);
+      if (EmitReasons)
+        Reasons.push_back(makeRebuildReason("query-error", "", "",
+                                            "serialized-decl", Detail));
+      return true;
+    }
+    return !*Complete;
+  };
+
+  auto RecordOrphan = [&](StringRef ModuleUnit) {
+    RecordError("dependency-module-not-in-snapshot:" + ModuleUnit.str());
+    if (EmitReasons)
+      Reasons.push_back(makeRebuildReason("query-error", ModuleUnit, "", "",
+                                          "dependency-module-not-in-snapshot"));
+  };
+
+  if (StopAtFirst) {
+    // loadFromFile normalizes each list by module name. Walk their ranges
+    // together so a changed module can stop the query before unrelated modules
+    // are opened. Only snapshot.modules may request loads; an orphan dependency
+    // still requires a rebuild, even if its owner was loaded transitively.
+    ArrayRef<TUSnapshot::DeclDep> DeclDeps = Snapshot->DeclDeps;
+    while (!DeclDeps.empty() && (DeclDeps.front().Kind == "overload_name" ||
+                                 DeclDeps.front().Kind == "template_selection"))
+      DeclDeps = DeclDeps.drop_front();
+    ArrayRef<TUSnapshot::MacroDep> MacroDeps = Snapshot->MacroDeps;
+    for (const auto &ModuleUnit : Snapshot->Modules) {
+      StringRef Name = ModuleUnit.ModuleUnitName;
+      if (Name.empty())
+        continue;
+
+      if (!DeclDeps.empty() && DeclDeps.front().ModuleUnit < Name) {
+        RecordOrphan(DeclDeps.front().ModuleUnit);
+        EmitResult(true);
+        return;
+      }
+      if (!MacroDeps.empty() && MacroDeps.front().ModuleUnit < Name) {
+        RecordOrphan(MacroDeps.front().ModuleUnit);
+        EmitResult(true);
+        return;
+      }
+
+      bool Unchanged = IsUnchanged(Name);
+      auto *MF = Unchanged ? nullptr : LoadModule(Name);
+      if (!MF && !Unchanged) {
+        EmitResult(true);
+        return;
+      }
+      while (!DeclDeps.empty() && DeclDeps.front().ModuleUnit == Name) {
+        if (!IsReplayedDependency(DeclDeps.front()) &&
+            DeclNeedsRebuild(DeclDeps.front(), MF)) {
+          EmitResult(true);
+          return;
+        }
+        DeclDeps = DeclDeps.drop_front();
+      }
+      while (!MacroDeps.empty() && MacroDeps.front().ModuleUnit == Name) {
+        if (MacroNeedsRebuild(MacroDeps.front(), MF)) {
+          EmitResult(true);
+          return;
+        }
+        MacroDeps = MacroDeps.drop_front();
+      }
+      if (CheckMacroAbsences(ModuleUnit, MF)) {
+        EmitResult(true);
+        return;
+      }
+    }
+    bool Changed = !DeclDeps.empty() || !MacroDeps.empty();
+    if (Changed)
+      RecordOrphan(!DeclDeps.empty() ? StringRef(DeclDeps.front().ModuleUnit)
+                                     : StringRef(MacroDeps.front().ModuleUnit));
+    if (!Changed)
+      Changed = CheckClosureInvariants();
+    if (!Changed)
+      Changed = CheckSerializedReferences();
+    if (!Changed)
+      Changed = CheckReplayedDependencies();
+    EmitResult(Changed);
+    return;
+  }
+
+  // Full diagnostics retain the original order: module failures, declaration
+  // reasons, then macro reasons. Keep the requested-module map separate from
+  // the loaded-module index so imports absent from snapshot.modules cannot
+  // accidentally satisfy orphan dependencies.
+  llvm::StringMap<serialization::ModuleFile *> ModuleUnitsByName;
+  bool NeedsRebuild = false;
+  for (const auto &ModuleUnit : Snapshot->Modules) {
+    StringRef Name = ModuleUnit.ModuleUnitName;
+    if (Name.empty() || IsUnchanged(Name))
+      continue;
+    if (auto *MF = LoadModule(Name))
+      ModuleUnitsByName[Name] = MF;
+    else
+      NeedsRebuild = true;
+  }
+  for (const auto &Dep : Snapshot->DeclDeps)
+    if (!IsReplayedDependency(Dep))
+      NeedsRebuild |=
+          DeclNeedsRebuild(Dep, ModuleUnitsByName.lookup(Dep.ModuleUnit));
+  for (const auto &Dep : Snapshot->MacroDeps)
+    NeedsRebuild |=
+        MacroNeedsRebuild(Dep, ModuleUnitsByName.lookup(Dep.ModuleUnit));
+
+  for (const auto &M : Snapshot->Modules)
+    NeedsRebuild |=
+        CheckMacroAbsences(M, ModuleUnitsByName.lookup(M.ModuleUnitName));
+  NeedsRebuild |= CheckClosureInvariants();
+  bool InvalidReferences = CheckSerializedReferences();
+  NeedsRebuild |= InvalidReferences;
+  if (!InvalidReferences)
+    NeedsRebuild |= CheckReplayedDependencies();
+  EmitResult(NeedsRebuild);
 }
 
 std::unique_ptr<ASTConsumer>

@@ -863,6 +863,11 @@ llvm::StructType *CodeGenTypes::ConvertRecordDeclType(const RecordDecl *RD) {
   if (!RD || !RD->isCompleteDefinition() || !Ty->isOpaque())
     return Ty;
 
+  // Object storage and member accesses depend on this layout even when no
+  // constructor call, RTTI, or vtable is emitted. Record the layout dependency
+  // independently of the imported functions and variables being referenced.
+  CGM.recordReferencedRecordDecl(RD);
+
   // Force conversion of non-virtual base classes recursively.
   if (const CXXRecordDecl *CRD = dyn_cast<CXXRecordDecl>(RD)) {
     for (const auto &I : CRD->bases()) {

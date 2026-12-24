@@ -12,9 +12,11 @@ add_clang_library(clangSerialization
   ASTReader.cpp
   ASTReaderDecl.cpp
   ASTReaderStmt.cpp
+  DeclImpactHash.cpp
   ASTWriter.cpp
   ASTWriterDecl.cpp
   ASTWriterStmt.cpp
+  DeclInfoHash.cpp
   GeneratePCH.cpp
   GlobalModuleIndex.cpp
   InMemoryModuleCache.cpp

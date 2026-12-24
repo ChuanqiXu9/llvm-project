@@ -21,6 +21,7 @@
 #include "clang/Basic/Diagnostic.h"
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Frontend/CompilerInstance.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/IR/DataLayout.h"
 #include "llvm/IR/LLVMContext.h"
@@ -40,6 +41,7 @@ namespace {
     const HeaderSearchOptions &HeaderSearchOpts; // Only used for debug info.
     const PreprocessorOptions &PreprocessorOpts; // Only used for debug info.
     const CodeGenOptions &CodeGenOpts;
+    TUSnapshotCollector *Collector;
 
     unsigned HandlingTopLevelDecls;
 
@@ -79,10 +81,11 @@ namespace {
                       const HeaderSearchOptions &HSO,
                       const PreprocessorOptions &PPO, const CodeGenOptions &CGO,
                       llvm::LLVMContext &C,
-                      CoverageSourceInfo *CoverageInfo = nullptr)
+                      CoverageSourceInfo *CoverageInfo = nullptr,
+                      TUSnapshotCollector *Collector = nullptr)
         : Diags(diags), Ctx(nullptr), FS(std::move(FS)), HeaderSearchOpts(HSO),
-          PreprocessorOpts(PPO), CodeGenOpts(CGO), HandlingTopLevelDecls(0),
-          CoverageInfo(CoverageInfo),
+          PreprocessorOpts(PPO), CodeGenOpts(CGO), Collector(Collector),
+          HandlingTopLevelDecls(0), CoverageInfo(CoverageInfo),
           M(new llvm::Module(ExpandModuleName(ModuleName, CGO), C)) {
       C.setDiscardValueNames(CGO.DiscardValueNames);
     }
@@ -170,7 +173,8 @@ namespace {
         M->setDarwinTargetVariantSDKVersion(*TVSDKVersion);
       Builder.reset(new CodeGen::CodeGenModule(Context, FS, HeaderSearchOpts,
                                                PreprocessorOpts, CodeGenOpts,
-                                               *M, Diags, CoverageInfo));
+                                               *M, Diags, CoverageInfo,
+                                               Collector));
 
       for (auto &&Lib : CodeGenOpts.DependentLibraries)
         Builder->AddDependentLib(Lib);
@@ -400,20 +404,22 @@ clang::CreateLLVMCodeGen(DiagnosticsEngine &Diags, llvm::StringRef ModuleName,
                          const HeaderSearchOptions &HeaderSearchOpts,
                          const PreprocessorOptions &PreprocessorOpts,
                          const CodeGenOptions &CGO, llvm::LLVMContext &C,
-                         CoverageSourceInfo *CoverageInfo) {
+                         CoverageSourceInfo *CoverageInfo,
+                         TUSnapshotCollector *Collector) {
   return std::make_unique<CodeGeneratorImpl>(Diags, ModuleName, std::move(FS),
                                              HeaderSearchOpts, PreprocessorOpts,
-                                             CGO, C, CoverageInfo);
+                                             CGO, C, CoverageInfo, Collector);
 }
 
 std::unique_ptr<CodeGenerator>
 clang::CreateLLVMCodeGen(const CompilerInstance &CI, StringRef ModuleName,
                          llvm::LLVMContext &C,
-                         CoverageSourceInfo *CoverageInfo) {
+                         CoverageSourceInfo *CoverageInfo,
+                         TUSnapshotCollector *Collector) {
   return CreateLLVMCodeGen(CI.getDiagnostics(), ModuleName,
                            CI.getVirtualFileSystemPtr(),
                            CI.getHeaderSearchOpts(), CI.getPreprocessorOpts(),
-                           CI.getCodeGenOpts(), C, CoverageInfo);
+                           CI.getCodeGenOpts(), C, CoverageInfo, Collector);
 }
 
 namespace clang {

@@ -436,6 +436,11 @@ LLVM_19 {
 
 LLVM_20 {
   global:
+    clang_disposeRebuildQueryReasons;
+    clang_ModuleRebuildSession_create;
+    clang_ModuleRebuildSession_dispose;
+    clang_ModuleRebuildSession_query;
+    clang_queryModuleRebuild;
     clang_getOffsetOfBase;
     clang_getTypePrettyPrinted;
     clang_isBeforeInTranslationUnit;

@@ -28,6 +28,7 @@
 #include "clang/Frontend/LayoutOverrideSource.h"
 #include "clang/Frontend/MultiplexConsumer.h"
 #include "clang/Frontend/SARIFDiagnosticPrinter.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Frontend/Utils.h"
 #include "clang/Lex/HeaderSearch.h"
 #include "clang/Lex/LiteralSupport.h"
@@ -434,6 +435,7 @@ FrontendAction::CreateWrappedASTConsumer(CompilerInstance &CI,
                    << ", error: " << ErrorCode.message() << "\n";
     }
   }
+  bool NeedTUSnapshotConsumer = CI.getTUSnapshotCollector();
 
   // Validate -add-plugin args.
   bool FoundAllPlugins = true;
@@ -452,8 +454,13 @@ FrontendAction::CreateWrappedASTConsumer(CompilerInstance &CI,
   if (!FoundAllPlugins)
     return nullptr;
 
+  // If there are no registered plugins and no extra consumers we don't need to
+  // wrap the consumer.
+  if (FrontendPluginRegistry::begin() == FrontendPluginRegistry::end() &&
+      Consumers.empty() && !NeedTUSnapshotConsumer)
+    return Consumer;
   // If this is a code completion run, avoid invoking the plugin consumers
-  if (CI.hasCodeCompletionConsumer())
+  if (CI.hasCodeCompletionConsumer() && !NeedTUSnapshotConsumer)
     return Consumer;
 
   // Collect the list of plugins that go before the main action (in Consumers)
@@ -491,11 +498,18 @@ FrontendAction::CreateWrappedASTConsumer(CompilerInstance &CI,
 
   // Add to Consumers the main consumer, then all the plugins that go after it
   Consumers.push_back(std::move(Consumer));
-  if (!AfterConsumers.empty()) {
-    // If we have plugins after the main consumer, which may be the codegen
-    // action, they likely will need the ASTContext, so don't clear it in the
-    // codegen action.
+  if (NeedTUSnapshotConsumer)
+    Consumers.push_back(
+        createTUSnapshotASTConsumer(*CI.getTUSnapshotCollector()));
+  if ((NeedTUSnapshotConsumer &&
+       !CI.getFrontendOpts().ModuleOutputPath.empty()) ||
+      !AfterConsumers.empty()) {
+    // Keep the AST alive when plugins or -fmodule-output PCM generation run
+    // after CodeGen. Ordinary TUs finalize their snapshot right before
+    // BackendConsumer clears the AST, keeping peak RSS low during LLVM backend.
     CI.getCodeGenOpts().ClearASTBeforeBackend = false;
+  }
+  if (!AfterConsumers.empty()) {
     for (auto &C : AfterConsumers)
       Consumers.push_back(std::move(C));
   }
@@ -1235,6 +1249,11 @@ bool FrontendAction::BeginSourceFile(CompilerInstance &CI,
       .getModuleMap()
       .finishModuleDeclarationScope();
 
+  if (!CI.getFrontendOpts().TUSnapshotOutputPath.empty() &&
+      !CI.getTUSnapshotCollector())
+    CI.setTUSnapshotCollector(
+        std::make_unique<TUSnapshotCollector>(getCurrentFileOrBufferName()));
+
   // Create the AST context and consumer unless this is a preprocessor only
   // action.
   if (!usesPreprocessorOnly()) {
@@ -1353,6 +1372,28 @@ bool FrontendAction::BeginSourceFile(CompilerInstance &CI,
       CI.getASTContext().setExternalSource(std::move(HLSLSema));
   }
 
+  // Wire TU snapshot collector if it was created.
+  if (CI.getTUSnapshotCollector()) {
+    if (CI.hasPreprocessor()) {
+      Preprocessor &PP = CI.getPreprocessor();
+      PP.setTUSnapshotCollector(CI.getTUSnapshotCollector());
+      PP.addPPCallbacks(std::make_unique<TUSnapshotPPCallbacks>(
+          *CI.getTUSnapshotCollector()));
+      if (CI.getASTReader()) {
+        for (const auto &MF : CI.getASTReader()->getModuleManager()) {
+          if (MF.StandardCXXModule && !MF.ModuleName.empty()) {
+            if (Module *M = PP.getHeaderSearchInfo().getModuleMap().findModule(
+                    MF.ModuleName))
+              CI.getTUSnapshotCollector()->recordImportedModule(M);
+            else
+              CI.getTUSnapshotCollector()->recordImportedModuleUnitByName(
+                  MF.ModuleName, /*ExportsMacros=*/false);
+          }
+        }
+      }
+    }
+  }
+
   FailureCleanup.release();
   return true;
 }
@@ -1388,13 +1429,49 @@ void FrontendAction::EndSourceFile() {
   if (CI.hasPreprocessor())
     CI.getPreprocessor().EndSourceFile();
 
-  // Inform the diagnostic client we are done with this source file.
-  // Do this after notifying the preprocessor, so that end-of-file preprocessor
-  // callbacks can report diagnostics.
-  CI.getDiagnosticClient().EndSourceFile();
-
   // Finalize the action.
   EndSourceFileAction();
+
+  // Write TU snapshot if requested and compilation was successful.
+  if (!CI.getDiagnostics().hasErrorOccurred() &&
+      !CI.getFrontendOpts().TUSnapshotOutputPath.empty() &&
+      CI.getTUSnapshotCollector()) {
+    if (CI.getASTReader()) {
+      for (const auto &MF : CI.getASTReader()->getModuleManager()) {
+        if (MF.StandardCXXModule && !MF.ModuleName.empty()) {
+          CI.getTUSnapshotCollector()->recordImportedModuleUnitByName(
+              MF.ModuleName, /*ExportsMacros=*/false);
+          if (MF.isDirectlyImported())
+            CI.getTUSnapshotCollector()->recordDirectImportUnitByName(
+                MF.ModuleName);
+        }
+      }
+      CI.getTUSnapshotCollector()->finalizeDeclDependencies(
+          *CI.getASTReader());
+      if (!CI.getDiagnostics().hasErrorOccurred() &&
+          !CI.getTUSnapshotCollector()->hasRecordedLookupInputs()) {
+        CI.getTUSnapshotCollector()->getSnapshot().recordLookupInputs(
+            *CI.getASTReader());
+        CI.getTUSnapshotCollector()->markLookupInputsRecorded();
+      }
+    }
+
+    std::error_code EC;
+    llvm::raw_fd_ostream OS(CI.getFrontendOpts().TUSnapshotOutputPath, EC,
+                            llvm::sys::fs::OF_None);
+    if (EC) {
+      CI.getDiagnostics().Report(diag::err_fe_unable_to_open_output)
+          << CI.getFrontendOpts().TUSnapshotOutputPath << EC.message();
+    } else {
+      CI.getTUSnapshotCollector()->writeSnapshot(
+          OS, CI.getFrontendOpts().TUSnapshotOutputPath,
+          CI.getFrontendOpts().TUSnapshotFormat ==
+              FrontendOptions::TUSnapshotFormatKind::JSON);
+    }
+  }
+
+  // Inform the diagnostic client we are done with this source file.
+  CI.getDiagnosticClient().EndSourceFile();
 
   // Sema references the ast consumer, so reset sema first.
   //
@@ -1420,6 +1497,8 @@ void FrontendAction::EndSourceFile() {
     if (CI.hasSourceManager()) {
       CI.getSourceManager().PrintStats();
     }
+    if (auto *Collector = CI.getTUSnapshotCollector())
+      Collector->printStats(llvm::errs());
     llvm::errs() << "\n";
   }
 

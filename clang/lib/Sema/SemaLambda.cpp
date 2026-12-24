@@ -542,6 +542,16 @@ void Sema::handleLambdaNumbering(
   }
 
   if (!MCtx) {
+    if (getLangOpts().CPlusPlusModules &&
+        Class->getDeclContext()->isFileContext()) {
+      // A file-local closure may still be exposed through a module interface.
+      // Give it a lexical index without assigning an ABI mangling number or
+      // a context declaration that would merge closures from distinct TUs.
+      const DeclContext *DC = Class->getDeclContext()->getPrimaryContext();
+      Numbering.IndexInContext =
+          Context.getManglingNumberContext(DC).getNextLambdaIndex();
+      Class->setLambdaNumbering(Numbering);
+    }
     // This lambda doesn't need a mangle numbering.
     return;
   }

@@ -28,7 +28,9 @@
 #include "clang/Driver/DriverDiagnostic.h"
 #include "clang/Frontend/CompilerInstance.h"
 #include "clang/Frontend/MultiplexConsumer.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/Preprocessor.h"
+#include "clang/Serialization/ASTReader.h"
 #include "clang/Serialization/ASTWriter.h"
 #include "llvm/ADT/ScopeExit.h"
 #include "llvm/Bitcode/BitcodeReader.h"
@@ -94,7 +96,8 @@ BackendConsumer::BackendConsumer(CompilerInstance &CI, BackendAction Action,
     : CI(CI), Diags(CI.getDiagnostics()), CodeGenOpts(CI.getCodeGenOpts()),
       TargetOpts(CI.getTargetOpts()), LangOpts(CI.getLangOpts()),
       AsmOutStream(std::move(OS)), FS(VFS), Action(Action),
-      Gen(CreateLLVMCodeGen(CI, InFile, C, CoverageInfo)),
+      Gen(CreateLLVMCodeGen(CI, InFile, C, CoverageInfo,
+                            CI.getTUSnapshotCollector())),
       LinkModules(std::move(LinkModules)), DiagConsumer(Diags, CodeGenOpts) {
   DiagConsumer.setCurLinkModule(CurLinkModule);
   TimerIsEnabled = CodeGenOpts.TimePasses;
@@ -254,6 +257,28 @@ void BackendConsumer::HandleTranslationUnit(ASTContext &C) {
     DiagConsumer.setDIFileSources(DI->getDIFileSources());
 
   if (CodeGenOpts.ClearASTBeforeBackend) {
+    // Finalize TU snapshot dependencies and lookup inputs before freeing the
+    // AST so normal object compilation does not retain Clang's AST throughout
+    // LLVM backend optimization and machine code generation.
+    if (auto *Collector = CI.getTUSnapshotCollector();
+        Collector && CI.getASTReader() &&
+        !CI.getDiagnostics().hasErrorOccurred() &&
+        !CI.getFrontendOpts().TUSnapshotOutputPath.empty()) {
+      for (const auto &MF : CI.getASTReader()->getModuleManager()) {
+        if (MF.StandardCXXModule && !MF.ModuleName.empty()) {
+          Collector->recordImportedModuleUnitByName(MF.ModuleName,
+                                                    /*ExportsMacros=*/false);
+          if (MF.isDirectlyImported())
+            Collector->recordDirectImportUnitByName(MF.ModuleName);
+        }
+      }
+      Collector->finalizeDeclDependencies(*CI.getASTReader());
+      if (!CI.getDiagnostics().hasErrorOccurred() &&
+          !Collector->hasRecordedLookupInputs()) {
+        Collector->getSnapshot().recordLookupInputs(*CI.getASTReader());
+        Collector->markLookupInputsRecorded();
+      }
+    }
     LLVM_DEBUG(llvm::dbgs() << "Clearing AST...\n");
     // Access to the AST is no longer available after this.
     // Other things that the ASTContext manages are still available, e.g.

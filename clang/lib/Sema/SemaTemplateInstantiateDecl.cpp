@@ -2450,6 +2450,8 @@ Decl *TemplateDeclInstantiator::VisitEnumDecl(EnumDecl *D) {
 
   Enum->setInstantiationOfMemberEnum(D, TSK_ImplicitInstantiation);
   Enum->setAccess(D->getAccess());
+  Enum->setEmbeddedInDeclarator(D->isEmbeddedInDeclarator());
+  Enum->setFreeStanding(D->isFreeStanding());
   // Forward the mangling number from the template to the instantiated decl.
   SemaRef.Context.setManglingNumber(Enum, SemaRef.Context.getManglingNumber(D));
   // See if the old tag was defined along with a declarator.
@@ -2915,6 +2917,9 @@ Decl *TemplateDeclInstantiator::VisitCXXRecordDecl(CXXRecordDecl *D) {
   SemaRef.InstantiateAttrsForDecl(TemplateArgs, D, Record, LateAttrs,
                                                               StartingScope);
 
+  Record->setImplicit(D->isImplicit());
+  Record->setEmbeddedInDeclarator(D->isEmbeddedInDeclarator());
+  Record->setFreeStanding(D->isFreeStanding());
   // FIXME: Check against AS_none is an ugly hack to work around the issue that
   // the tag decls introduced by friend class declarations don't have an access
   // specifier. Remove once this area of the code gets sorted out.

@@ -80,3 +80,43 @@ const char *clang::getTraitSpelling(ExpressionTrait T) {
   assert(T <= ET_Last && "invalid enum value!");
   return ExpressionTraitSpellings[T];
 }
+
+bool clang::isTypeTraitIndependentOfDefinition(TypeTrait T) {
+  switch (T) {
+  case UTT_IsVoid:
+  case UTT_IsIntegral:
+  case UTT_IsFloatingPoint:
+  case UTT_IsArray:
+  case UTT_IsBoundedArray:
+  case UTT_IsPointer:
+  case UTT_IsLvalueReference:
+  case UTT_IsRvalueReference:
+  case UTT_IsMemberFunctionPointer:
+  case UTT_IsMemberObjectPointer:
+  case UTT_IsEnum:
+  case UTT_IsScopedEnum:
+  case UTT_IsUnion:
+  case UTT_IsClass:
+  case UTT_IsFunction:
+  case UTT_IsReference:
+  case UTT_IsArithmetic:
+  case UTT_IsFundamental:
+  case UTT_IsObject:
+  case UTT_IsScalar:
+  case UTT_IsCompound:
+  case UTT_IsMemberPointer:
+  case UTT_IsTypedResourceElementCompatible:
+  case UTT_IsVulkanTypedResourceElementCompatible:
+  case UTT_IsConstantBufferElementCompatible:
+  case UTT_IsConst:
+  case UTT_IsVolatile:
+  case UTT_IsSigned:
+  case UTT_IsUnboundedArray:
+  case UTT_IsUnsigned:
+  case UTT_IsInterfaceClass:
+  case BTT_IsSame:
+    return true;
+  default:
+    return false;
+  }
+}

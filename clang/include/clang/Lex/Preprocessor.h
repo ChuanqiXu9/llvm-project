@@ -25,6 +25,7 @@
 #include "clang/Basic/TokenKinds.h"
 #include "clang/Lex/HeaderSearch.h"
 #include "clang/Lex/Lexer.h"
+#include "clang/Lex/MacroImpact.h"
 #include "clang/Lex/MacroInfo.h"
 #include "clang/Lex/ModuleLoader.h"
 #include "clang/Lex/ModuleMap.h"
@@ -85,6 +86,7 @@ class PreprocessorOptions;
 class ScratchBuffer;
 class TargetInfo;
 class NoTrivialPPDirectiveTracer;
+class TUSnapshotCollector;
 
 namespace Builtin {
 class Context;
@@ -211,6 +213,7 @@ class Preprocessor {
   HeaderSearch      &HeaderInfo;
   ModuleLoader      &TheModuleLoader;
   TextEncoding TE;
+  TUSnapshotCollector *TheTUSnapshotCollector = nullptr;
 
   /// External source of macros.
   ExternalPreprocessorSource *ExternalSource;
@@ -1309,6 +1312,22 @@ public:
     return TheModuleLoader.HadFatalFailure;
   }
 
+  void setTUSnapshotCollector(TUSnapshotCollector *Collector) {
+    TheTUSnapshotCollector = Collector;
+  }
+
+  TUSnapshotCollector *getTUSnapshotCollector() const {
+    return TheTUSnapshotCollector;
+  }
+
+  /// Record the module-provided state observed by expansion or a conditional
+  /// macro read, including absence in the modules currently imported.
+  void recordTUSnapshotMacroDependency(
+      const IdentifierInfo *II, const MacroDefinition &MD,
+      MacroDependencyKind Kind = MacroDependencyKind::Expansion);
+  void recordTUSnapshotConditionalMacroDependency(const Token &Tok,
+                                                  bool ValueLive);
+
   /// Retrieve the number of Directives that have been processed by the
   /// Preprocessor.
   unsigned getNumDirectives() const {
@@ -1525,6 +1544,17 @@ public:
                               MacroInfo *Macro,
                               ArrayRef<ModuleMacro *> Overrides, bool &IsNew);
   ModuleMacro *getModuleMacro(Module *Mod, const IdentifierInfo *II);
+
+  /// Imported macros overridden by local directives for this identifier.
+  /// Named-module writers need these edges in addition to the final definition
+  /// so importing the resulting BMI does not revive an overridden definition.
+  ArrayRef<ModuleMacro *>
+  getOverriddenModuleMacros(const IdentifierInfo *II) const {
+    auto I = CurSubmoduleState->Macros.find(II);
+    if (I == CurSubmoduleState->Macros.end())
+      return {};
+    return I->second.getOverriddenMacros();
+  }
 
   /// Get the list of leaf (non-overridden) module macros for a name.
   ArrayRef<ModuleMacro*> getLeafModuleMacros(const IdentifierInfo *II) const {

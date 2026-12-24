@@ -138,8 +138,12 @@ public:
   // Compute a deterministic hash value across processes that is suitable for
   // on-disk serialization.
   unsigned computeStableHash() const {
-    return static_cast<unsigned>(xxh3_64bits(
-        reinterpret_cast<const uint8_t *>(data()), sizeof(unsigned) * size()));
+    return static_cast<unsigned>(computeStableHash64());
+  }
+
+  uint64_t computeStableHash64() const {
+    return xxh3_64bits(
+        reinterpret_cast<const uint8_t *>(data()), sizeof(unsigned) * size());
   }
 };
 
@@ -216,6 +220,8 @@ public:
   // Compute a deterministic hash value across processes that is suitable for
   // on-disk serialization.
   unsigned computeStableHash() const { return getRef().computeStableHash(); }
+
+  uint64_t computeStableHash64() const { return getRef().computeStableHash64(); }
 
   operator FoldingSetNodeIDRef() const { return Bits; }
 

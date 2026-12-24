@@ -3801,6 +3801,43 @@ def fmodule_output : Flag<["-"], "fmodule-output">, Flags<[NoXarchOption]>,
   Visibility<[ClangOption, CLOption, CC1Option]>,
   HelpText<"Save intermediate module file results when compiling a standard C++ module unit.">;
 
+def ftu_snapshot_output_EQ : Joined<["-"], "ftu-snapshot-output=">,
+  Flags<[NoXarchOption]>, Visibility<[ClangOption, CC1Option]>,
+  MarshallingInfoString<FrontendOpts<"TUSnapshotOutputPath">>,
+  HelpText<"Write a TU snapshot to the specified path after successful compilation.">;
+
+def ftu_snapshot_format_EQ : Joined<["-"], "ftu-snapshot-format=">,
+  Flags<[NoXarchOption]>, Visibility<[ClangOption, CC1Option]>,
+  Values<"bitstream,json">,
+  NormalizedValuesScope<"FrontendOptions::TUSnapshotFormatKind">,
+  NormalizedValues<["Bitstream", "JSON"]>,
+  MarshallingInfoEnum<FrontendOpts<"TUSnapshotFormat">, "Bitstream">,
+  HelpText<"Select the TU snapshot output format (default: bitstream).">;
+
+def fmodule_rebuild_query_snapshot_EQ : Joined<["-"], "fmodule-rebuild-query-snapshot=">,
+  Flags<[NoXarchOption]>, Visibility<[ClangOption, CC1Option]>,
+  MarshallingInfoString<FrontendOpts<"ModuleRebuildQuerySnapshotPath">>,
+  HelpText<"Read a TU snapshot for module rebuild query (format detected automatically).">;
+
+def fmodule_rebuild_query_reasons : Flag<["-"], "fmodule-rebuild-query-reasons">,
+  Flags<[NoXarchOption]>, Visibility<[ClangOption, CC1Option]>,
+  MarshallingInfoFlag<FrontendOpts<"ModuleRebuildQueryReasons">>,
+  HelpText<"Include rebuild reasons in module rebuild query output.">;
+
+def fmodule_rebuild_query_unchanged_modules_EQ : Joined<["-"], "fmodule-rebuild-query-unchanged-modules=">,
+  Flags<[NoXarchOption]>, Visibility<[ClangOption, CC1Option]>,
+  MarshallingInfoString<FrontendOpts<"ModuleRebuildQueryUnchangedModulesPath">>,
+  HelpText<"Read a trusted JSON list of modules unchanged since the query snapshot was produced.">;
+
+defm module_rebuild_ignore_line_macro_impact : BoolFOption<
+  "module-rebuild-ignore-line-macro-impact",
+  LangOpts<"ModuleRebuildIgnoreLineMacroImpact">, DefaultTrue,
+  PosFlag<SetTrue, [], [ClangOption, CC1Option],
+          "Ignore changes to values produced by __LINE__ when computing module rebuild impact hashes">,
+  NegFlag<SetFalse, [], [ClangOption, CC1Option],
+          "Do not ignore changes to values produced by __LINE__ when computing module rebuild impact hashes">,
+  BothFlags<[NoXarchOption]>>;
+
 def fimplicit_modules_lock_timeout_EQ : Joined<["-"], "fimplicit-modules-lock-timeout=">,
   Flags<[NoXarchOption]>, Visibility<[ClangOption, CLOption, CC1Option]>,
   MetaVarName<"<seconds>">,
@@ -6788,6 +6825,9 @@ def muclibc : Flag<["-"], "muclibc">, Group<m_libc_Group>, Flags<[HelpHidden]>;
 def module_file_info : Flag<["-"], "module-file-info">, Flags<[]>,
   Visibility<[ClangOption, CC1Option]>, Group<Action_Group>,
   HelpText<"Provide information about a particular module file">;
+def query_module_rebuild_info : Flag<["-"], "query-module-rebuild-info">,
+  Flags<[]>, Visibility<[ClangOption, CC1Option]>, Group<Action_Group>,
+  HelpText<"Query rebuild impact information from a particular module file">;
 def mthumb : Flag<["-"], "mthumb">, Group<m_Group>;
 def mtune_EQ : Joined<["-"], "mtune=">, Group<m_Group>,
   Visibility<[ClangOption, FlangOption]>,

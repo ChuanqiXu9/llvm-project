@@ -32,6 +32,8 @@
 #include "clang/AST/StmtSYCL.h"
 #include "clang/Basic/DiagnosticParse.h"
 #include "clang/Basic/OpenMPKinds.h"
+#include "clang/Frontend/TUSnapshot.h"
+#include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/Designator.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
 #include "clang/Sema/Lookup.h"
@@ -49,6 +51,7 @@
 #include "clang/Sema/Template.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/Support/ErrorHandling.h"
+#include "llvm/Support/SaveAndRestore.h"
 #include <algorithm>
 #include <optional>
 
@@ -16034,6 +16037,13 @@ TreeTransform<Derived>::TransformRequiresExpr(RequiresExpr *E) {
   RequiresExprBodyDecl *Body = RequiresExprBodyDecl::Create(
       getSema().Context, getSema().CurContext,
       E->getBody()->getBeginLoc());
+
+  std::optional<llvm::SaveAndRestore<TUSnapshotCollector::RequirementScope>>
+      SavedLookupScope;
+  if (auto *Collector = SemaRef.getPreprocessor().getTUSnapshotCollector())
+    SavedLookupScope.emplace(Collector->ActiveRequirement,
+                             TUSnapshotCollector::RequirementScope{
+                                 Body, E->getBody()});
 
   Sema::ContextRAII SavedContext(getSema(), Body, /*NewThisContext*/false);
 

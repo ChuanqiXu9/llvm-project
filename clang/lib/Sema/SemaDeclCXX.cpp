@@ -31,6 +31,7 @@
 #include "clang/Basic/PartialDiagnostic.h"
 #include "clang/Basic/Specifiers.h"
 #include "clang/Basic/TargetInfo.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/LiteralSupport.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/CXXFieldCollector.h"
@@ -2891,6 +2892,8 @@ CXXBaseSpecifier *Sema::CheckBaseSpecifier(CXXRecordDecl *Class,
     // C++ [class]p3:
     //   If a class is marked final and it appears as a base-type-specifier in
     //   base-clause, the program is ill-formed.
+    if (auto *Collector = PP.getTUSnapshotCollector())
+      Collector->recordClassObservation(BaseDecl, 0);
     if (FinalAttr *FA = BaseDecl->getAttr<FinalAttr>()) {
       Diag(BaseLoc, diag::err_class_marked_final_used_as_base)
           << BaseDecl->getDeclName() << FA->isSpelledAsSealed();
@@ -3143,6 +3146,14 @@ bool Sema::IsDerivedFrom(SourceLocation Loc, CXXRecordDecl *Derived,
   if (!isCompleteType(Loc, Context.getCanonicalTagType(Derived)) &&
       !Derived->isBeingDefined())
     return false;
+
+  if (TUSnapshotCollector *Collector = PP.getTUSnapshotCollector()) {
+    if (Collector->CompletingMemberLookup)
+      Collector->recordClassObservation(Derived, 0);
+    else
+      Collector->recordReferencedDecl(Derived,
+                                      TUSnapshot::DeclDepSource::Sema);
+  }
 
   return Derived->isDerivedFrom(Base, Paths);
 }
@@ -7122,6 +7133,20 @@ ReportOverrides(Sema &S, unsigned DiagID, const CXXMethodDecl *MD,
 void Sema::CheckCompletedCXXClass(Scope *S, CXXRecordDecl *Record) {
   if (!Record)
     return;
+
+  // Completing a class derives special-member and ABI properties from its
+  // subobjects. A module that serializes those properties must observe them
+  // even if this compilation never constructs an object of the new class.
+  if (auto *Collector = PP.getTUSnapshotCollector()) {
+    auto ObserveSubobject = [&](QualType T) {
+      if (const auto *RD = Context.getBaseElementType(T)->getAsCXXRecordDecl())
+        Collector->recordClassObservation(RD, 0);
+    };
+    for (const auto *Field : Record->fields())
+      ObserveSubobject(Field->getType());
+    for (const auto &Base : Record->bases())
+      ObserveSubobject(Base.getType());
+  }
 
   if (Record->isAbstract() && !Record->isInvalidDecl()) {
     AbstractUsageInfo Info(*this, Record);
@@ -14713,6 +14738,11 @@ bool SpecialMemberExceptionSpecInfo::visitBase(CXXBaseSpecifier *Base) {
 bool SpecialMemberExceptionSpecInfo::visitField(FieldDecl *FD) {
   if (CSM == CXXSpecialMemberKind::DefaultConstructor &&
       FD->hasInClassInitializer()) {
+    // Traits/noexcept can inspect an initializer without building a
+    // CXXDefaultInitExpr or defining the default constructor.
+    if (auto *Collector = S.getPreprocessor().getTUSnapshotCollector())
+      Collector->recordReferencedDecl(FD, TUSnapshot::DeclDepSource::Sema,
+                                      /*UsesDefaultInitializer=*/true);
     Expr *E = FD->getInClassInitializer();
     if (!E)
       // FIXME: It's a little wasteful to build and throw away a
@@ -20107,6 +20137,9 @@ void Sema::MarkVTableUsed(SourceLocation Loc, CXXRecordDecl *Class,
       }
     }
   }
+
+  if (TUSnapshotCollector *Collector = PP.getTUSnapshotCollector())
+    Collector->recordClassObservation(Class, 1);
 
   // Local classes need to have their virtual members marked
   // immediately. For all other classes, we mark their virtual members

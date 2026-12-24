@@ -22,6 +22,8 @@
 #include "clang/Basic/DiagnosticParse.h"
 #include "clang/Basic/DiagnosticSema.h"
 #include "clang/Basic/Specifiers.h"
+#include "clang/Frontend/TUSnapshot.h"
+#include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
 #include "clang/Sema/Initialization.h"
 #include "clang/Sema/Lookup.h"
@@ -29,6 +31,7 @@
 #include "clang/Sema/Sema.h"
 #include "clang/Sema/SemaHLSL.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/Support/SaveAndRestore.h"
 
 using namespace clang;
 
@@ -337,6 +340,9 @@ static bool CheckUnaryTypeTraitTypeCompleteness(Sema &S, TypeTrait UTT,
   // We apply this rule to all the type trait expressions used to implement
   // these class templates. We also try to follow any GCC documented behavior
   // in these expressions to ensure portability of standard libraries.
+  if (isTypeTraitIndependentOfDefinition(UTT))
+    return true;
+
   switch (UTT) {
   default:
     llvm_unreachable("not a UTT");
@@ -346,52 +352,6 @@ static bool CheckUnaryTypeTraitTypeCompleteness(Sema &S, TypeTrait UTT,
 
     // is_complete_type somewhat obviously cannot require a complete type.
   case UTT_IsCompleteType:
-    // Fall-through
-
-    // These traits are modeled on the type predicates in C++0x
-    // [meta.unary.cat] and [meta.unary.comp]. They are not specified as
-    // requiring a complete type, as whether or not they return true cannot be
-    // impacted by the completeness of the type.
-  case UTT_IsVoid:
-  case UTT_IsIntegral:
-  case UTT_IsFloatingPoint:
-  case UTT_IsArray:
-  case UTT_IsBoundedArray:
-  case UTT_IsPointer:
-  case UTT_IsLvalueReference:
-  case UTT_IsRvalueReference:
-  case UTT_IsMemberFunctionPointer:
-  case UTT_IsMemberObjectPointer:
-  case UTT_IsEnum:
-  case UTT_IsScopedEnum:
-  case UTT_IsUnion:
-  case UTT_IsClass:
-  case UTT_IsFunction:
-  case UTT_IsReference:
-  case UTT_IsArithmetic:
-  case UTT_IsFundamental:
-  case UTT_IsObject:
-  case UTT_IsScalar:
-  case UTT_IsCompound:
-  case UTT_IsMemberPointer:
-  case UTT_IsTypedResourceElementCompatible:
-  case UTT_IsVulkanTypedResourceElementCompatible:
-  case UTT_IsConstantBufferElementCompatible:
-    // Fall-through
-
-    // These traits are modeled on type predicates in C++0x [meta.unary.prop]
-    // which requires some of its traits to have the complete type. However,
-    // the completeness of the type cannot impact these traits' semantics, and
-    // so they don't require it. This matches the comments on these traits in
-    // Table 49.
-  case UTT_IsConst:
-  case UTT_IsVolatile:
-  case UTT_IsSigned:
-  case UTT_IsUnboundedArray:
-  case UTT_IsUnsigned:
-
-    // This type trait always returns false, checking the type is moot.
-  case UTT_IsInterfaceClass:
     return true;
 
     // We diagnose incomplete class types later.
@@ -1550,11 +1510,41 @@ static TypeTraitReturnType GetReturnType(TypeTrait Kind) {
   return TypeTraitReturnType::Bool;
 }
 
+// Most definition-independent traits (e.g. is_pointer and is_same) cannot
+// observe a change to a tag's category at all.
+static bool observesTagCategory(TypeTrait Kind) {
+  switch (Kind) {
+  case UTT_IsEnum:
+  case UTT_IsScopedEnum:
+  case UTT_IsUnion:
+  case UTT_IsClass:
+  case UTT_IsScalar:
+  case UTT_IsInterfaceClass:
+    return true;
+  default:
+    return false;
+  }
+}
+
 ExprResult Sema::BuildTypeTrait(TypeTrait Kind, SourceLocation KWLoc,
                                 ArrayRef<TypeSourceInfo *> Args,
                                 SourceLocation RParenLoc) {
   if (!CheckTypeTraitArity(getTypeTraitArity(Kind), KWLoc, Args.size()))
     return ExprError();
+
+  auto *SnapshotCollector = PP.getTUSnapshotCollector();
+  bool UnusedCompletingFlag = false;
+  bool LayoutSensitiveTrait =
+      Kind == UTT_HasUniqueObjectRepresentations ||
+      Kind == BTT_IsLayoutCompatible;
+  // Most type traits observe class_property rather than layout/padding.
+  // Suppress full class_layout recording during completeness checks unless the
+  // trait itself inspects object layout/padding.
+  llvm::SaveAndRestore<bool> SuppressTraitLayout(
+      SnapshotCollector && !LayoutSensitiveTrait
+          ? SnapshotCollector->CompletingMemberLookup
+          : UnusedCompletingFlag,
+      true);
 
   if (Kind <= UTT_Last && !CheckUnaryTypeTraitTypeCompleteness(
                               *this, Kind, KWLoc, Args[0]->getType()))
@@ -1574,6 +1564,58 @@ ExprResult Sema::BuildTypeTrait(TypeTrait Kind, SourceLocation KWLoc,
   case TypeTraitReturnType::Bool: {
     bool Result = EvaluateBooleanTypeTrait(*this, Kind, KWLoc, Args, RParenLoc,
                                            Dependent);
+    if (!Dependent && !isUnevaluatedContext() && observesTagCategory(Kind))
+      if (auto *Collector = PP.getTUSnapshotCollector())
+        for (const auto *Arg : Args)
+          if (const auto *Tag = Arg->getType()->getAs<TagType>())
+            Collector->recordTypeCategory(Tag->getDecl());
+    if (!Dependent && (Kind == BTT_IsBaseOf || Kind == BTT_IsVirtualBaseOf)) {
+      if (auto *Collector = PP.getTUSnapshotCollector()) {
+        // is_base_of permits an incomplete base, and even an incomplete
+        // derived type when both operands name the same class. Only the
+        // distinct derived class's base graph needs a definition summary.
+        for (const auto *Arg : Args)
+          if (const auto *Tag = Arg->getType()->getAs<TagType>())
+            Collector->recordTypeCategory(Tag->getDecl());
+        const auto *Base = Args[0]->getType()->getAs<RecordType>();
+        const auto *Derived = Args[1]->getType()->getAs<RecordType>();
+        if (Base && Derived && !Base->getDecl()->isUnion() &&
+            !Derived->getDecl()->isUnion() &&
+            (Kind == BTT_IsVirtualBaseOf ||
+             !Context.hasSameUnqualifiedType(Args[0]->getType(),
+                                             Args[1]->getType())))
+          Collector->recordClassObservation(Derived->getDecl(), 0);
+      }
+    } else if (!Dependent && !isTypeTraitIndependentOfDefinition(Kind))
+      if (auto *Collector = PP.getTUSnapshotCollector()) {
+        auto RecordTraitType = [&](auto &&Self, QualType T) -> void {
+          T = Context.getBaseElementType(T.getNonReferenceType());
+          if (const auto *PT = T->getAs<PointerType>()) {
+            Self(Self, PT->getPointeeType());
+            return;
+          }
+          if (const auto *MPT = T->getAs<MemberPointerType>()) {
+            Self(Self, MPT->getPointeeType());
+            if (NestedNameSpecifier Q = MPT->getQualifier();
+                Q.getKind() == NestedNameSpecifier::Kind::Type)
+              Self(Self, QualType(Q.getAsType(), 0));
+            return;
+          }
+          if (const auto *Record = T->getAs<RecordType>()) {
+            if (LayoutSensitiveTrait)
+              Collector->recordReferencedDecl(Record->getDecl(),
+                                              TUSnapshot::DeclDepSource::Sema);
+            else
+              Collector->recordClassObservation(Record->getDecl(), 0);
+          } else if (const auto *Enum = T->getAs<EnumType>())
+            // Enum traits depend on the enum declaration, not on a class
+            // summary (which the provider never publishes for enums).
+            Collector->recordReferencedDecl(Enum->getDecl(),
+                                            TUSnapshot::DeclDepSource::Sema);
+        };
+        for (const auto *Arg : Args)
+          RecordTraitType(RecordTraitType, Arg->getType());
+      }
     return TypeTraitExpr::Create(Context, Context.getLogicalOperationType(),
                                  KWLoc, Kind, Args, RParenLoc, Result);
   }

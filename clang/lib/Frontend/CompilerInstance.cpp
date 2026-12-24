@@ -231,7 +231,8 @@ IntrusiveRefCntPtr<ASTReader> CompilerInstance::getASTReader() const {
   return TheASTReader;
 }
 void CompilerInstance::setASTReader(IntrusiveRefCntPtr<ASTReader> Reader) {
-  assert(ModCache.get() == &Reader->getModuleManager().getModuleCache() &&
+  assert((!Reader ||
+          ModCache.get() == &Reader->getModuleManager().getModuleCache()) &&
          "Expected ASTReader to use the same PCM cache");
   TheASTReader = std::move(Reader);
 }
@@ -1802,7 +1803,7 @@ static void checkConfigMacros(Preprocessor &PP, Module *M,
   }
 }
 
-void CompilerInstance::createASTReader() {
+void CompilerInstance::createASTReader(bool IsModuleRebuildQuery) {
   if (TheASTReader)
     return;
 
@@ -1824,6 +1825,11 @@ void CompilerInstance::createASTReader() {
   std::string Sysroot = HSOpts.Sysroot;
   const PreprocessorOptions &PPOpts = getPreprocessorOpts();
   const FrontendOptions &FEOpts = getFrontendOpts();
+  // The frontend may create the reader before ExecuteAction when -fmodules
+  // is enabled. Select the same query-only mode in that case as well.
+  IsModuleRebuildQuery |=
+      FEOpts.ProgramAction == frontend::QueryModuleRebuildInfo;
+  IsModuleRebuildQuery &= !FEOpts.ModuleRebuildQueryNeedsAST;
   std::unique_ptr<llvm::Timer> ReadTimer;
 
   if (timerGroup)
@@ -1840,7 +1846,17 @@ void CompilerInstance::createASTReader() {
       +HSOpts.ModulesValidateSystemHeaders,
       +HSOpts.ModulesForceValidateUserHeaders,
       +HSOpts.ValidateASTInputFilesContent,
-      +getFrontendOpts().UseGlobalModuleIndex, std::move(ReadTimer));
+      +getFrontendOpts().UseGlobalModuleIndex, std::move(ReadTimer),
+      IsModuleRebuildQuery);
+  // Named-module compilation also resolves only the identities it uses. Keep
+  // first-match results and the sparse table index instead of eagerly merging
+  // every imported declaration. Table overrides invalidate cached results.
+  TheASTReader->setUseLazyDeclInfoLookup(
+      FEOpts.ProgramAction == frontend::QueryModuleRebuildInfo ||
+      getLangOpts().CPlusPlusModules);
+  // Query-only readers do not provide AST nodes or preprocessor state.
+  if (IsModuleRebuildQuery)
+    return;
   if (hasASTConsumer()) {
     TheASTReader->setDeserializationListener(
         getASTConsumer().GetASTDeserializationListener());
@@ -1889,7 +1905,8 @@ bool CompilerInstance::loadModuleFile(
   case ASTReader::Success:
     // We successfully loaded the module file; remember the set of provided
     // modules so that we don't try to load implicit modules for them.
-    ListenerRef.registerAll();
+    if (!TheASTReader->isModuleRebuildQuery())
+      ListenerRef.registerAll();
     return true;
 
   case ASTReader::ConfigurationMismatch:

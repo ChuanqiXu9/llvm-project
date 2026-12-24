@@ -22,6 +22,7 @@
 #include "clang/Basic/SourceManager.h"
 #include "clang/Basic/Specifiers.h"
 #include "clang/Basic/TargetInfo.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/Designator.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
@@ -10543,6 +10544,9 @@ QualType Sema::DeduceTemplateSpecializationFromInitializer(
   // initialization, we (eventually) consider constructors.
   if (Result == OR_No_Viable_Function)
     Result = TryToResolveOverload(/*OnlyListConstructor*/false);
+
+  if (auto *Collector = PP.getTUSnapshotCollector())
+    Collector->recordDeductionGuideLookup(Template);
 
   switch (Result) {
   case OR_Ambiguous:

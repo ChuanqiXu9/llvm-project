@@ -34,6 +34,7 @@
 #include "clang/Basic/SourceLocation.h"
 #include "clang/Basic/SourceManager.h"
 #include "clang/Basic/TargetInfo.h"
+#include "clang/Frontend/TUSnapshot.h"
 #include "clang/Lex/CodeCompletionHandler.h"
 #include "clang/Lex/DependencyDirectivesScanner.h"
 #include "clang/Lex/ExternalPreprocessorSource.h"
@@ -1015,6 +1016,19 @@ void Preprocessor::Lex(Token &Result) {
 
   if (Result.is(tok::unknown) && TheModuleLoader.HadFatalFailure)
     return;
+
+  // The identifier fast path need not call HandleIdentifier for an absent
+  // macro. Observe ordinary tokens here too: a newly exported macro can
+  // rewrite a name that previously denoted a local declaration.
+  // Cached parser annotations carry semantic data rather than IdentifierInfo;
+  // raw identifiers likewise do not have an IdentifierInfo yet.
+  if (TUSnapshotCollector *Collector = getTUSnapshotCollector();
+      Collector && Collector->hasMacroModules() &&
+      (LexLevel == 1 || InMacroArgPreExpansion) && !DisableMacroExpansion &&
+      !ParsingIfOrElifDirective && !Result.isExpandDisabled() &&
+      !Result.isAnnotation() && Result.isNot(tok::raw_identifier))
+    if (const IdentifierInfo *II = Result.getIdentifierInfo())
+      recordTUSnapshotMacroDependency(II, getMacroDefinition(II));
 
   if (Result.is(tok::code_completion) && Result.getIdentifierInfo()) {
     // Remember the identifier before code completion token.

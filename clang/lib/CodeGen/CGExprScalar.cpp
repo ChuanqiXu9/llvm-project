@@ -723,6 +723,13 @@ public:
     if (isa<MemberPointerType>(E->getType())) // never sugared
       return CGF.CGM.getMemberPointerConstant(E);
 
+    // Neither operator in &*p accesses the pointee. Avoid lowering its record
+    // type (and recording a layout dependency) merely to return the pointer.
+    if (const auto *Deref =
+            dyn_cast<UnaryOperator>(E->getSubExpr()->IgnoreParens()))
+      if (Deref->getOpcode() == UO_Deref && Deref->getType()->isRecordType())
+        return Visit(Deref->getSubExpr());
+
     return EmitLValue(E->getSubExpr()).getPointer(CGF);
   }
   Value *VisitUnaryDeref(const UnaryOperator *E) {

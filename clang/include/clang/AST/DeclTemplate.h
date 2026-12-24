@@ -1077,6 +1077,12 @@ public:
     return spec_range(spec_begin(), spec_end());
   }
 
+  /// Retrieve specializations relevant to the template's lookup interface
+  /// without loading cached implicit instantiations. The result also includes
+  /// any already-loaded instantiations; callers must filter by specialization
+  /// kind after choosing the appropriate redeclaration for their context.
+  llvm::SmallVector<FunctionDecl *> getSpecializationsForInterface() const;
+
   spec_iterator spec_begin() const {
     return makeSpecIterator(getSpecializations(), false);
   }

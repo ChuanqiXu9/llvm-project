@@ -14,6 +14,7 @@
 
 #include "clang/AST/ExternalASTSource.h"
 #include "clang/AST/ASTContext.h"
+#include "clang/AST/DeclTemplate.h"
 #include "clang/AST/DeclarationName.h"
 #include "clang/Basic/ASTSourceDescriptor.h"
 #include "clang/Basic/IdentifierTable.h"
@@ -102,6 +103,11 @@ bool ExternalASTSource::FindExternalVisibleDeclsByName(
 
 bool ExternalASTSource::LoadExternalSpecializations(const Decl *D, bool) {
   return false;
+}
+
+bool ExternalASTSource::LoadExternalExplicitSpecializations(
+    const FunctionTemplateDecl *D) {
+  return LoadExternalSpecializations(D, /*OnlyPartial=*/false);
 }
 
 bool ExternalASTSource::LoadExternalSpecializations(

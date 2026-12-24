@@ -31,11 +31,17 @@ public:
   // Does NOT take ownership of the elements in L.
   MultiplexASTDeserializationListener(
       const std::vector<ASTDeserializationListener *> &L);
+  // A single child needs no forwarding layer. The consumer still owns it;
+  // bypassing this wrapper does not change its lifetime.
+  ASTDeserializationListener *getListener() {
+    return Listeners.size() == 1 ? Listeners.front() : this;
+  }
   void ReaderInitialized(ASTReader *Reader) override;
   void IdentifierRead(serialization::IdentifierID ID, IdentifierInfo *II) override;
   void MacroRead(serialization::MacroID ID, MacroInfo *MI) override;
   void TypeRead(serialization::TypeIdx Idx, QualType T) override;
   void DeclRead(GlobalDeclID ID, const Decl *D) override;
+  void FoundDeclByNameLookup(const NamedDecl *ND) override;
   void PredefinedDeclBuilt(PredefinedDeclIDs ID, const Decl *D) override;
   void SelectorRead(serialization::SelectorID iD, Selector Sel) override;
   void MacroDefinitionRead(serialization::PreprocessedEntityID,
