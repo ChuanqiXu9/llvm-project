@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.Rewrite.InclusionRewriter.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.SourceManager;
+import :Frontend.PreprocessorOutputOptions;
+import :Lex.Pragma;
+import :Lex.Preprocessor;
+import :Rewrite.Frontend.Rewriters;
+
 //===--- InclusionRewriter.cpp - Rewrite includes into their expansions ---===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,14 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/SourceManager.h"
-#include "clang/Frontend/PreprocessorOutputOptions.h"
-#include "clang/Lex/Pragma.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Rewrite/Frontend/Rewriters.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/raw_ostream.h"
-#include <optional>
 
 using namespace clang;
 using namespace llvm;
@@ -44,9 +49,9 @@ class InclusionRewriter : public PPCallbacks {
   /// Tracks where inclusions that change the file are found.
   std::map<SourceLocation, IncludedFile> FileIncludes;
   /// Tracks where inclusions that import modules are found.
-  std::map<SourceLocation, const Module *> ModuleIncludes;
+  std::map<SourceLocation, const clang::Module *> ModuleIncludes;
   /// Tracks where inclusions that enter modules (in a module build) are found.
-  std::map<SourceLocation, const Module *> ModuleEntryIncludes;
+  std::map<SourceLocation, const clang::Module *> ModuleEntryIncludes;
   /// Tracks where #if and #elif directives get evaluated and whether to true.
   std::map<SourceLocation, bool> IfConditions;
   /// Used transitively for building up the FileIncludes mapping over the
@@ -63,7 +68,7 @@ public:
   void handleModuleBegin(Token &Tok) {
     assert(Tok.getKind() == tok::annot_module_begin);
     ModuleEntryIncludes.insert(
-        {Tok.getLocation(), (Module *)Tok.getAnnotationValue()});
+        {Tok.getLocation(), (clang::Module *)Tok.getAnnotationValue()});
   }
 private:
   void FileChanged(SourceLocation Loc, FileChangeReason Reason,
@@ -75,7 +80,7 @@ private:
                           StringRef FileName, bool IsAngled,
                           CharSourceRange FilenameRange,
                           OptionalFileEntryRef File, StringRef SearchPath,
-                          StringRef RelativePath, const Module *SuggestedModule,
+                          StringRef RelativePath, const clang::Module *SuggestedModule,
                           bool ModuleImported,
                           SrcMgr::CharacteristicKind FileType) override;
   void If(SourceLocation Loc, SourceRange ConditionRange,
@@ -85,7 +90,7 @@ private:
   void WriteLineInfo(StringRef Filename, int Line,
                      SrcMgr::CharacteristicKind FileType,
                      StringRef Extra = StringRef());
-  void WriteImplicitModuleImport(const Module *Mod);
+  void WriteImplicitModuleImport(const clang::Module *Mod);
   void OutputContentUpTo(const MemoryBufferRef &FromFile, unsigned &WriteFrom,
                          unsigned WriteTo, StringRef EOL, int &lines,
                          bool EnsureNewline);
@@ -95,8 +100,8 @@ private:
                            const IncludedFile *Inc = nullptr);
   const IncludedFile *FindIncludeAtLocation(SourceLocation Loc) const;
   StringRef getIncludedFileName(const IncludedFile *Inc) const;
-  const Module *FindModuleAtLocation(SourceLocation Loc) const;
-  const Module *FindEnteredModule(SourceLocation Loc) const;
+  const clang::Module *FindModuleAtLocation(SourceLocation Loc) const;
+  const clang::Module *FindEnteredModule(SourceLocation Loc) const;
   bool IsIfAtLocationTrue(SourceLocation Loc) const;
   StringRef NextIdentifierName(Lexer &RawLex, Token &RawToken);
 };
@@ -144,7 +149,7 @@ void InclusionRewriter::WriteLineInfo(StringRef Filename, int Line,
   OS << MainEOL;
 }
 
-void InclusionRewriter::WriteImplicitModuleImport(const Module *Mod) {
+void InclusionRewriter::WriteImplicitModuleImport(const clang::Module *Mod) {
   OS << "#pragma clang module import " << Mod->getFullModuleName(true)
      << " /* clang -frewrite-includes: implicit import */" << MainEOL;
 }
@@ -190,7 +195,7 @@ void InclusionRewriter::InclusionDirective(
     StringRef /*FileName*/, bool /*IsAngled*/,
     CharSourceRange /*FilenameRange*/, OptionalFileEntryRef /*File*/,
     StringRef /*SearchPath*/, StringRef /*RelativePath*/,
-    const Module *SuggestedModule, bool ModuleImported,
+    const clang::Module *SuggestedModule, bool ModuleImported,
     SrcMgr::CharacteristicKind FileType) {
   if (ModuleImported) {
     auto P = ModuleIncludes.insert(std::make_pair(HashLoc, SuggestedModule));
@@ -227,7 +232,7 @@ InclusionRewriter::FindIncludeAtLocation(SourceLocation Loc) const {
 
 /// Simple lookup for a SourceLocation (specifically one denoting the hash in
 /// an inclusion directive) in the map of module inclusion information.
-const Module *
+const clang::Module *
 InclusionRewriter::FindModuleAtLocation(SourceLocation Loc) const {
   const auto I = ModuleIncludes.find(Loc);
   if (I != ModuleIncludes.end())
@@ -237,7 +242,7 @@ InclusionRewriter::FindModuleAtLocation(SourceLocation Loc) const {
 
 /// Simple lookup for a SourceLocation (specifically one denoting the hash in
 /// an inclusion directive) in the map of module entry information.
-const Module *
+const clang::Module *
 InclusionRewriter::FindEnteredModule(SourceLocation Loc) const {
   const auto I = ModuleEntryIncludes.find(Loc);
   if (I != ModuleEntryIncludes.end())
@@ -432,10 +437,10 @@ void InclusionRewriter::Process(FileID FileId,
             if (FileId != PP.getPredefinesFileID())
               WriteLineInfo(FileName, Line - 1, FileType, "");
             StringRef LineInfoExtra;
-            if (const Module *Mod = FindModuleAtLocation(Loc))
+            if (const clang::Module *Mod = FindModuleAtLocation(Loc))
               WriteImplicitModuleImport(Mod);
             else if (Inc) {
-              const Module *Mod = FindEnteredModule(Loc);
+              const clang::Module *Mod = FindEnteredModule(Loc);
               if (Mod)
                 OS << "#pragma clang module begin "
                    << Mod->getFullModuleName(true) << "\n";

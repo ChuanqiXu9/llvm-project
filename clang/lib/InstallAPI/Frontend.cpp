@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.InstallAPI.Frontend.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Availability;
+import :InstallAPI.Frontend;
+import :InstallAPI.FrontendRecords;
+import :Lex.Preprocessor;
+
 //===- Frontend.cpp ---------------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/InstallAPI/Frontend.h"
-#include "clang/AST/Availability.h"
-#include "clang/InstallAPI/FrontendRecords.h"
-#include "clang/Lex/Preprocessor.h"
-#include "llvm/ADT/StringRef.h"
 
 using namespace llvm;
 using namespace llvm::MachO;

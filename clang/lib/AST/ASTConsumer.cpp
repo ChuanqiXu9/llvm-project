@@ -1,3 +1,10 @@
+module clang:impl.AST.ASTConsumer.tu;
+
+import std.compat;
+import :AST.ASTConsumer;
+import :AST.Decl;
+import :AST.DeclGroup;
+
 //===--- ASTConsumer.cpp - Abstract interface for reading ASTs --*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,9 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclGroup.h"
 using namespace clang;
 
 bool ASTConsumer::HandleTopLevelDecl(DeclGroupRef D) {

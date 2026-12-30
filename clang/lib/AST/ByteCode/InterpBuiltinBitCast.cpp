@@ -1,3 +1,59 @@
+module;
+#include "LLVMMacros.h"
+#include "ByteCodeMacros.h"
+
+module clang:impl.AST.ByteCode.InterpBuiltinBitCast.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.APValue;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.Attr;
+import :AST.CharUnits;
+import :AST.ComparisonCategories;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.OptionalDiagnostic;
+import :AST.RecordLayout;
+import :AST.Reflection;
+import :AST.Stmt;
+import :AST.TypeBase;
+import :Basic.BuiltinTraits;
+import :Basic.SourceLocation;
+import :Basic.TargetInfo;
+import :impl.AST.ByteCode.BitcastBuffer;
+import :impl.AST.ByteCode.Block;
+import :impl.AST.ByteCode.Boolean;
+import :impl.AST.ByteCode.Char;
+import :impl.AST.ByteCode.Context;
+import :impl.AST.ByteCode.DeclOrExpr;
+import :impl.AST.ByteCode.Descriptor;
+import :impl.AST.ByteCode.DynamicAllocator;
+import :impl.AST.ByteCode.FixedPoint;
+import :impl.AST.ByteCode.Floating;
+import :impl.AST.ByteCode.Frame;
+import :impl.AST.ByteCode.FrameAllocator;
+import :impl.AST.ByteCode.Function;
+import :impl.AST.ByteCode.InitMap;
+import :impl.AST.ByteCode.Integral;
+import :impl.AST.ByteCode.IntegralAP;
+import :impl.AST.ByteCode.InterpBuiltinBitCast;
+import :impl.AST.ByteCode.InterpFrame;
+import :impl.AST.ByteCode.InterpStack;
+import :impl.AST.ByteCode.InterpState;
+import :impl.AST.ByteCode.MemberPointer;
+import :impl.AST.ByteCode.Pointer;
+import :impl.AST.ByteCode.PrimType;
+import :impl.AST.ByteCode.Primitives;
+import :impl.AST.ByteCode.Record;
+import :impl.AST.ByteCode.Reflect;
+import :impl.AST.ByteCode.Source;
+import :impl.AST.ByteCode.State;
+import :impl.AST.ExprConstShared;
+
 //===-------------------- InterpBuiltinBitCast.cpp --------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,22 +61,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "InterpBuiltinBitCast.h"
-#include "BitcastBuffer.h"
-#include "Boolean.h"
-#include "Char.h"
-#include "Context.h"
-#include "Floating.h"
-#include "Integral.h"
-#include "InterpState.h"
-#include "MemberPointer.h"
-#include "Pointer.h"
-#include "Record.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/Basic/TargetInfo.h"
 
-#include <variant>
 
 using namespace clang;
 using namespace clang::interp;

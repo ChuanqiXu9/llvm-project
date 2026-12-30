@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Serialization.GeneratePCH.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :Basic.DiagnosticFrontend;
+import :Lex.HeaderSearch;
+import :Lex.HeaderSearchOptions;
+import :Lex.Preprocessor;
+import :Sema.SemaConsumer;
+import :Serialization.ASTWriter;
+
 //===--- GeneratePCH.cpp - Sema Consumer for PCH Generation -----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,14 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/HeaderSearchOptions.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/SemaConsumer.h"
-#include "clang/Serialization/ASTWriter.h"
-#include "llvm/Bitstream/BitstreamWriter.h"
 
 using namespace clang;
 

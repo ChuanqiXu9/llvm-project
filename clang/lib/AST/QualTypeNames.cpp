@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.QualTypeNames.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclTemplate;
+import :AST.DeclarationName;
+import :AST.Mangle;
+import :AST.NestedNameSpecifier;
+import :AST.QualTypeNames;
+import :AST.Type;
+
 //===------- QualTypeNames.cpp - Generate Complete QualType Names ---------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/QualTypeNames.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/Mangle.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/Type.h"
 
 namespace clang {
 

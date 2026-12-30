@@ -1,3 +1,32 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.RetainCountChecker.RetainCountDiagnostics.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.ParentMap;
+import :Analysis.DomainSpecific.CocoaConventions;
+import :Analysis.PathDiagnostic;
+import :Analysis.RetainSummaryManager;
+import :Analysis.SelectorExtras;
+import :Basic.LangOptions;
+import :Basic.SourceManager;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Core.BugReporter.BugReporterVisitors;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.CheckerManager;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Core.PathSensitive.ProgramStateTrait;
+import :StaticAnalyzer.Core.PathSensitive.SymbolManager;
+import :impl.StaticAnalyzer.Checkers.RetainCountChecker.RetainCountChecker;
+import :impl.StaticAnalyzer.Checkers.RetainCountChecker.RetainCountDiagnostics;
+
 // RetainCountDiagnostics.cpp - Checks for leaks and other issues -*- C++ -*--//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,11 +40,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "RetainCountDiagnostics.h"
-#include "RetainCountChecker.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include <optional>
 
 using namespace clang;
 using namespace ento;

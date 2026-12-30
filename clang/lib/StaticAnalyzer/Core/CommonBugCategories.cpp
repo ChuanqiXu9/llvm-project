@@ -1,3 +1,8 @@
+module clang:impl.StaticAnalyzer.Core.CommonBugCategories.tu;
+
+import std.compat;
+import :StaticAnalyzer.Core.BugReporter.CommonBugCategories;
+
 //=--- CommonBugCategories.cpp - Provides common issue categories -*- C++ -*-=//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/BugReporter/CommonBugCategories.h"
 
 // Common strings used for the "category" of many static analyzer issues.
 namespace clang {

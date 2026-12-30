@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.ScopeInfo.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclObjC;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :Sema.ScopeInfo;
+
 //===--- ScopeInfo.cpp - Information about a semantic context -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,12 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
 
 using namespace clang;
 using namespace sema;

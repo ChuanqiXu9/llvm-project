@@ -1,3 +1,16 @@
+module clang:impl.Sema.SemaWasm.tu;
+
+import std.compat;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.Type;
+import :Basic.AddressSpaces;
+import :Basic.DiagnosticSema;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Sema.Sema;
+import :Sema.SemaWasm;
+
 //===------ SemaWasm.cpp ---- WebAssembly target-specific routines --------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,15 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaWasm.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/AddressSpaces.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/Sema.h"
 
 namespace clang {
 

@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.Scope.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :Sema.Scope;
+
 //===- Scope.cpp - Lexical scope information --------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,9 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/Scope.h"
-#include "clang/AST/Decl.h"
-#include "llvm/Support/raw_ostream.h"
 
 using namespace clang;
 

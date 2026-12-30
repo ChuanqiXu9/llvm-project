@@ -1,3 +1,32 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.Transfer.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.OperationKinds;
+import :AST.Stmt;
+import :AST.StmtVisitor;
+import :AST.Type;
+import :Analysis.FlowSensitive.ASTOps;
+import :Analysis.FlowSensitive.AdornedCFG;
+import :Analysis.FlowSensitive.DataflowAnalysisContext;
+import :Analysis.FlowSensitive.DataflowEnvironment;
+import :Analysis.FlowSensitive.NoopAnalysis;
+import :Analysis.FlowSensitive.RecordOps;
+import :Analysis.FlowSensitive.StorageLocation;
+import :Analysis.FlowSensitive.Transfer;
+import :Analysis.FlowSensitive.Value;
+import :Basic.Builtins;
+import :Basic.LLVM;
+import :Basic.OperatorKinds;
+
 //===-- Transfer.cpp --------------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,30 +40,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/Transfer.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/FlowSensitive/ASTOps.h"
-#include "clang/Analysis/FlowSensitive/AdornedCFG.h"
-#include "clang/Analysis/FlowSensitive/DataflowAnalysisContext.h"
-#include "clang/Analysis/FlowSensitive/DataflowEnvironment.h"
-#include "clang/Analysis/FlowSensitive/NoopAnalysis.h"
-#include "clang/Analysis/FlowSensitive/RecordOps.h"
-#include "clang/Analysis/FlowSensitive/StorageLocation.h"
-#include "clang/Analysis/FlowSensitive/Value.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "llvm/Support/Casting.h"
-#include <assert.h>
-#include <cassert>
 
 #define DEBUG_TYPE "dataflow"
 

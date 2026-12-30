@@ -1,3 +1,12 @@
+module clang:impl.Sema.SemaSystemZ.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticSema;
+import :Basic.TargetBuiltins;
+import :Sema.Sema;
+import :Sema.SemaSystemZ;
+
 //===------ SemaSystemZ.cpp ------ SystemZ target-specific routines -------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaSystemZ.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Sema/Sema.h"
-#include "llvm/ADT/APSInt.h"
-#include <optional>
 
 namespace clang {
 

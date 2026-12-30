@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.MacroInfo.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.TokenKinds;
+import :Lex.MacroInfo;
+import :Lex.Preprocessor;
+import :Lex.Token;
+
 //===- MacroInfo.cpp - Information about #defined identifiers -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,18 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/MacroInfo.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/Token.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <optional>
 
 using namespace clang;
 

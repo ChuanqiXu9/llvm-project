@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.DeclPrinter.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.DeclVisitor;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.PrettyPrinter;
+import :Basic.Module;
+import :Basic.SourceManager;
+
 //===--- DeclPrinter.cpp - Printing implementation for Decl ASTs ----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,20 +30,6 @@
 // AST back out to C/Objective-C/C++/Objective-C++ code.
 //
 //===----------------------------------------------------------------------===//
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/PrettyPrinter.h"
-#include "clang/Basic/Module.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Support/raw_ostream.h"
 using namespace clang;
 
 namespace {

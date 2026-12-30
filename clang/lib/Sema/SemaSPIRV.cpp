@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaSPIRV.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Sema.Sema;
+import :Sema.SemaSPIRV;
+
 //===- SemaSPIRV.cpp - Semantic Analysis for SPIRV constructs--------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -8,10 +20,6 @@
 // This implements Semantic Analysis for SPIRV constructs.
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaSPIRV.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/Sema.h"
 
 // SPIR-V enumerants. Enums have only the required entries, see SPIR-V specs for
 // values.

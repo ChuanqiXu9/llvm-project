@@ -1,7 +1,14 @@
-#include "clang/StaticAnalyzer/Core/BugReporter/BugType.h"
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
-#include "clang/StaticAnalyzer/Frontend/CheckerRegistry.h"
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.plugins.SampleAnalyzer.MainCallChecker.tu;
+
+import std.compat;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Frontend.CheckerRegistry;
+
 
 // This simple plugin is used by clang/test/Analysis/checker-plugins.c
 // to test the use of a checker that is defined in a plugin.

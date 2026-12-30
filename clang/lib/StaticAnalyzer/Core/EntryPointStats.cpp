@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.EntryPointStats.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclBase;
+import :Analysis.AnalysisDeclContext;
+import :StaticAnalyzer.Core.PathSensitive.EntryPointStats;
+import :UnifiedSymbolResolution.USRGeneration;
+
 //===- EntryPointStats.cpp --------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,18 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/EntryPointStats.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/UnifiedSymbolResolution/USRGeneration.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/ManagedStatic.h"
-#include "llvm/Support/raw_ostream.h"
-#include <iterator>
 
 using namespace clang;
 using namespace ento;

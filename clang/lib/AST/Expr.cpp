@@ -1,3 +1,35 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.Expr.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.APValue;
+import :AST.ASTContext;
+import :AST.ASTLambda;
+import :AST.Attr;
+import :AST.ComputeDependence;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.DependenceFlags;
+import :AST.EvaluatedExprVisitor;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.IgnoreExpr;
+import :AST.Mangle;
+import :AST.RecordLayout;
+import :AST.StmtVisitor;
+import :AST.TypeBase;
+import :Basic.Builtins;
+import :Basic.CharInfo;
+import :Basic.SourceManager;
+import :Basic.TargetInfo;
+import :Lex.Lexer;
+import :Lex.LiteralSupport;
+import :Lex.Preprocessor;
+
 //===--- Expr.cpp - Expression AST Node Implementation --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,36 +42,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/Expr.h"
-#include "clang/AST/APValue.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/ComputeDependence.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DependenceFlags.h"
-#include "clang/AST/EvaluatedExprVisitor.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/IgnoreExpr.h"
-#include "clang/AST/Mangle.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/TypeBase.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Lex/LiteralSupport.h"
-#include "clang/Lex/Preprocessor.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Format.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cstring>
-#include <optional>
 using namespace clang;
 
 const Expr *Expr::getBestDynamicClassTypeExpr() const {

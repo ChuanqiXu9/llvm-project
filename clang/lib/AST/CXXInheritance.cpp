@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.CXXInheritance.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.CXXInheritance;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.RecordLayout;
+import :AST.TemplateName;
+import :AST.Type;
+import :Basic.LLVM;
+
 //===- CXXInheritance.cpp - C++ Inheritance -------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,23 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/LLVM.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/iterator_range.h"
-#include <algorithm>
-#include <cassert>
-#include <utility>
 
 using namespace clang;
 

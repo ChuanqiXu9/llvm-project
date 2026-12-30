@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaOpenCL.tu;
+
+import std.compat;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.Expr;
+import :Basic.DiagnosticSema;
+import :Sema.ParsedAttr;
+import :Sema.Sema;
+import :Sema.SemaOpenCL;
+
 //===--- SemaOpenCL.cpp --- Semantic Analysis for OpenCL constructs -------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,14 +25,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaOpenCL.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/Expr.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/Sema.h"
 
 namespace clang {
 SemaOpenCL::SemaOpenCL(Sema &S) : SemaBase(S) {}

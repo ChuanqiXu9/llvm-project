@@ -1,3 +1,54 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+
+module clang:impl.Driver.ToolChains.CommonArgs.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CodeGenOptions;
+import :Basic.Cuda;
+import :Basic.TargetID;
+import :Driver.Action;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.CudaInstallationDetector;
+import :Driver.Driver;
+import :Driver.DriverDiagnostic;
+import :Driver.InputInfo;
+import :Driver.Job;
+import :Driver.LazyDetector;
+import :Driver.Multilib;
+import :Driver.RocmInstallationDetector;
+import :Driver.SanitizerArgs;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Driver.Util;
+import :Driver.XRayArgs;
+import :Frontend.CompilerInvocation;
+import :Options.Options;
+import :impl.Driver.ToolChains.AMDGPU;
+import :impl.Driver.ToolChains.Arch.AArch64;
+import :impl.Driver.ToolChains.Arch.ARM;
+import :impl.Driver.ToolChains.Arch.CSKY;
+import :impl.Driver.ToolChains.Arch.LoongArch;
+import :impl.Driver.ToolChains.Arch.M68k;
+import :impl.Driver.ToolChains.Arch.Mips;
+import :impl.Driver.ToolChains.Arch.PPC;
+import :impl.Driver.ToolChains.Arch.RISCV;
+import :impl.Driver.ToolChains.Arch.Sparc;
+import :impl.Driver.ToolChains.Arch.SystemZ;
+import :impl.Driver.ToolChains.Arch.VE;
+import :impl.Driver.ToolChains.Arch.X86;
+import :impl.Driver.ToolChains.Cuda;
+import :impl.Driver.ToolChains.Gnu;
+import :impl.Driver.ToolChains.HIPAMD;
+import :impl.Driver.ToolChains.Hexagon;
+import :impl.Driver.ToolChains.Linux;
+import :impl.Driver.ToolChains.MSP430;
+import :impl.Driver.ToolChains.Solaris;
+
 //===--- CommonArgs.cpp - Args handling for multiple toolchains -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,60 +57,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Driver/CommonArgs.h"
-#include "Arch/AArch64.h"
-#include "Arch/ARM.h"
-#include "Arch/CSKY.h"
-#include "Arch/LoongArch.h"
-#include "Arch/M68k.h"
-#include "Arch/Mips.h"
-#include "Arch/PPC.h"
-#include "Arch/RISCV.h"
-#include "Arch/Sparc.h"
-#include "Arch/SystemZ.h"
-#include "Arch/VE.h"
-#include "Arch/X86.h"
-#include "HIPAMD.h"
-#include "Hexagon.h"
-#include "MSP430.h"
-#include "Solaris.h"
-#include "ToolChains/Cuda.h"
-#include "clang/Basic/CodeGenOptions.h"
-#include "clang/Config/config.h"
-#include "clang/Driver/Action.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/InputInfo.h"
-#include "clang/Driver/Job.h"
-#include "clang/Driver/SanitizerArgs.h"
-#include "clang/Driver/ToolChain.h"
-#include "clang/Driver/Util.h"
-#include "clang/Driver/XRayArgs.h"
-#include "clang/Frontend/CompilerInvocation.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/ADT/Twine.h"
-#include "llvm/Config/llvm-config.h"
-#include "llvm/Option/Arg.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Option/Option.h"
-#include "llvm/Support/CodeGen.h"
-#include "llvm/Support/Compression.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/Process.h"
-#include "llvm/Support/Program.h"
-#include "llvm/Support/Threading.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/Support/YAMLParser.h"
-#include "llvm/TargetParser/AMDGPUTargetParser.h"
-#include "llvm/TargetParser/Host.h"
-#include "llvm/TargetParser/PPCTargetParser.h"
-#include <optional>
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.RecordLayoutBuilder.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.Attr;
+import :AST.CXXInheritance;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.Expr;
+import :AST.RecordLayout;
+import :AST.VTableBuilder;
+import :Basic.TargetInfo;
+
 //=== RecordLayoutBuilder.cpp - Helper class for building record layouts ---==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,19 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTDiagnostic.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/VTableBuilder.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/Support/Format.h"
-#include "llvm/Support/MathExtras.h"
 
 using namespace clang;
 

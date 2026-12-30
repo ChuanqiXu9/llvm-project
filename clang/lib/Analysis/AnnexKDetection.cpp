@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.AnnexKDetection.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.AnnexKDetection;
+import :Basic.LangOptions;
+import :Lex.Preprocessor;
+
 //==- AnnexKDetection.cpp - Annex K availability detection -------*- C++ -*-==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,10 +22,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/AnnexKDetection.h"
 
-#include "clang/Basic/LangOptions.h"
-#include "clang/Lex/Preprocessor.h"
 
 namespace clang::analysis {
 

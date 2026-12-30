@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.TextDiagnostic.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CharInfo;
+import :Basic.DiagnosticOptions;
+import :Basic.FileManager;
+import :Basic.SourceManager;
+import :Frontend.TextDiagnostic;
+import :Lex.Lexer;
+import :Lex.Preprocessor;
+
 //===--- TextDiagnostic.cpp - Text Diagnostic Pretty-Printing -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,21 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/TextDiagnostic.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Lex/Preprocessor.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Support/ConvertUTF.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Locale.h"
-#include "llvm/Support/MathExtras.h"
-#include "llvm/Support/Path.h"
-#include <algorithm>
-#include <optional>
 
 using namespace clang;
 

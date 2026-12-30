@@ -1,3 +1,27 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaCoroutine.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTLambda;
+import :AST.Decl;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.IgnoreExpr;
+import :AST.StmtCXX;
+import :Basic.Builtins;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Sema.DynamicAllocationArgumentsCXX;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Initialization;
+import :Sema.Overload;
+import :Sema.ScopeInfo;
+import :Sema.SemaInternal;
+import :impl.Sema.CoroutineStmtBuilder;
+
 //===-- SemaCoroutine.cpp - Semantic Analysis for Coroutines --------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -13,21 +37,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "CoroutineStmtBuilder.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/IgnoreExpr.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/DynamicAllocationArgumentsCXX.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Overload.h"
-#include "clang/Sema/ScopeInfo.h"
 
 using namespace clang;
 using namespace sema;

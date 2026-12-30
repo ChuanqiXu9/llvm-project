@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.HIPUtility.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.TargetID;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.Tool;
+import :Options.Options;
+import :impl.Driver.ToolChains.HIPUtility;
+
 //===--- HIPUtility.cpp - Common HIP Tool Chain Utilities -------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "HIPUtility.h"
-#include "clang/Basic/TargetID.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Options/Options.h"
-#include "llvm/Support/Path.h"
 
 using namespace clang;
 using namespace clang::driver;

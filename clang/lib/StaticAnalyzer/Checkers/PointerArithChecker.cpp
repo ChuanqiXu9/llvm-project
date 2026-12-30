@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.PointerArithChecker.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclCXX;
+import :AST.ExprCXX;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.CheckerManager;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+
 //=== PointerArithChecker.cpp - Pointer arithmetic checker -----*- C++ -*--===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,14 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/StaticAnalyzer/Checkers/BuiltinCheckerRegistration.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugType.h"
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "clang/StaticAnalyzer/Core/CheckerManager.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
-#include "llvm/ADT/StringRef.h"
 
 using namespace clang;
 using namespace ento;
@@ -32,7 +39,7 @@ enum class AllocKind {
 };
 } // end namespace
 
-namespace llvm {
+extern "C++" namespace llvm {
 template <> struct FoldingSetTrait<AllocKind> {
   static inline void Profile(AllocKind X, FoldingSetNodeID &ID) {
     ID.AddInteger(static_cast<int>(X));

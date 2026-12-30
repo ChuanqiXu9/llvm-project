@@ -1,3 +1,30 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseExpr.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Availability;
+import :AST.ExprCXX;
+import :AST.LocInfoType;
+import :Basic.PrettyStackTrace;
+import :Lex.LiteralSupport;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.DeclSpec;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.ParsedTemplate;
+import :Sema.Scope;
+import :Sema.SemaCUDA;
+import :Sema.SemaCodeCompletion;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenACC;
+import :Sema.SemaOpenMP;
+import :Sema.SemaSYCL;
+import :Sema.TypoCorrection;
+
 //===--- ParseExpr.cpp - Expression Parsing -------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -20,27 +47,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Availability.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/LocInfoType.h"
-#include "clang/Basic/PrettyStackTrace.h"
-#include "clang/Lex/LiteralSupport.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/ParsedTemplate.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/Sema/SemaCodeCompletion.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaOpenACC.h"
-#include "clang/Sema/SemaOpenMP.h"
-#include "clang/Sema/SemaSYCL.h"
-#include "clang/Sema/TypoCorrection.h"
-#include "llvm/ADT/SmallVector.h"
-#include <optional>
 using namespace clang;
 
 ExprResult

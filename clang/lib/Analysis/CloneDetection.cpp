@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.CloneDetection.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.DataCollection;
+import :AST.StmtVisitor;
+import :Analysis.CloneDetection;
+import :Basic.SourceManager;
+
 //===--- CloneDetection.cpp - Finds code clones in an AST -------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,13 +23,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/CloneDetection.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DataCollection.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/Support/MD5.h"
-#include "llvm/Support/Path.h"
 
 using namespace clang;
 

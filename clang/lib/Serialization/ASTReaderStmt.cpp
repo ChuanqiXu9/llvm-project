@@ -1,3 +1,48 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Serialization.ASTReaderStmt.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConcept;
+import :AST.ASTContext;
+import :AST.AttrIterator;
+import :AST.Decl;
+import :AST.DeclAccessPair;
+import :AST.DeclCXX;
+import :AST.DeclGroup;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.DeclarationName;
+import :AST.DependenceFlags;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.NestedNameSpecifier;
+import :AST.OpenMPClause;
+import :AST.OperationKinds;
+import :AST.Stmt;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.StmtVisitor;
+import :AST.TemplateBase;
+import :AST.Type;
+import :AST.UnresolvedSet;
+import :Basic.BuiltinTraits;
+import :Basic.CapturedStmt;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.OpenMPKinds;
+import :Basic.SourceLocation;
+import :Basic.Specifiers;
+import :Lex.Token;
+import :Serialization.ASTBitCodes;
+import :Serialization.ASTRecordReader;
+
 //===- ASTReaderStmt.cpp - Stmt/Expr Deserialization ----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,53 +56,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTConcept.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/AttrIterator.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclAccessPair.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclGroup.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/DependenceFlags.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/ExprOpenMP.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/OpenMPClause.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/AST/StmtOpenMP.h"
-#include "clang/AST/StmtSYCL.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/UnresolvedSet.h"
-#include "clang/Basic/BuiltinTraits.h"
-#include "clang/Basic/CapturedStmt.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/OpenMPKinds.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Lex/Token.h"
-#include "clang/Serialization/ASTBitCodes.h"
-#include "clang/Serialization/ASTRecordReader.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Bitstream/BitstreamReader.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <optional>
-#include <string>
 
 using namespace clang;
 using namespace serialization;

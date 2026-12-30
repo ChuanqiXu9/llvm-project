@@ -1,3 +1,8 @@
+module clang:impl.Lex.PPCallbacks.tu;
+
+import std.compat;
+import :Lex.PPCallbacks;
+
 //===--- PPCallbacks.cpp - Callbacks for Preprocessor actions ---*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/PPCallbacks.h"
 
 using namespace clang;
 

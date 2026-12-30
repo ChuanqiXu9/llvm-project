@@ -1,3 +1,8 @@
+module clang:impl.Basic.OperatorPrecedence.tu;
+
+import std.compat;
+import :Basic.OperatorPrecedence;
+
 //===--- OperatorPrecedence.cpp ---------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,7 +15,6 @@
 /// Defines and computes precedence levels for binary/ternary operators.
 ///
 //===----------------------------------------------------------------------===//
-#include "clang/Basic/OperatorPrecedence.h"
 
 namespace clang {
 

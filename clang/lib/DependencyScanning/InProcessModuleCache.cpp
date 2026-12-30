@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.DependencyScanning.InProcessModuleCache.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.AtomicLineLogger;
+import :DependencyScanning.InProcessModuleCache;
+import :Serialization.InMemoryModuleCache;
+import :Serialization.ModuleCache;
+
 //===- InProcessModuleCache.cpp - Implicit Module Cache ---------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,18 +18,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/DependencyScanning/InProcessModuleCache.h"
 
-#include "clang/Basic/AtomicLineLogger.h"
-#include "clang/Serialization/InMemoryModuleCache.h"
-#include "clang/Serialization/ModuleCache.h"
-#include "llvm/Support/AdvisoryLock.h"
-#include "llvm/Support/Chrono.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/IOSandbox.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/Path.h"
 
 using namespace clang;
 using namespace dependencies;

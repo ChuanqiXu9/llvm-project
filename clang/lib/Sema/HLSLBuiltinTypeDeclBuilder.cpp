@@ -1,3 +1,27 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.HLSLBuiltinTypeDeclBuilder.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclFriend;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.HLSLResource;
+import :AST.Stmt;
+import :AST.Type;
+import :Basic.SourceLocation;
+import :Basic.Specifiers;
+import :Sema.Lookup;
+import :Sema.Sema;
+import :Sema.SemaHLSL;
+import :impl.Sema.HLSLBuiltinTypeDeclBuilder;
+
 //===--- HLSLBuiltinTypeDeclBuilder.cpp - HLSL Builtin Type Decl Builder --===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,23 +35,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "HLSLBuiltinTypeDeclBuilder.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclFriend.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/HLSLResource.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaHLSL.h"
-#include "llvm/ADT/SmallVector.h"
 
 using namespace llvm::hlsl;
 

@@ -1,3 +1,93 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ASTContext.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.APValue;
+import :AST.ASTConcept;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.ASTLambda;
+import :AST.ASTMutationListener;
+import :AST.ASTStructuralEquivalence;
+import :AST.ASTTypeTraits;
+import :AST.Attr;
+import :AST.AttrIterator;
+import :AST.CXXInheritance;
+import :AST.CharUnits;
+import :AST.Comment;
+import :AST.ComparisonCategories;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclContextInternals;
+import :AST.DeclObjC;
+import :AST.DeclOpenMP;
+import :AST.DeclTemplate;
+import :AST.DeclarationName;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExternalASTSource;
+import :AST.Mangle;
+import :AST.MangleNumberingContext;
+import :AST.NestedNameSpecifier;
+import :AST.OptionalDiagnostic;
+import :AST.ParentMapContext;
+import :AST.RawCommentList;
+import :AST.RecordLayout;
+import :AST.Reflection;
+import :AST.Stmt;
+import :AST.TemplateBase;
+import :AST.TemplateName;
+import :AST.Type;
+import :AST.TypeBase;
+import :AST.TypeLoc;
+import :AST.UnresolvedSet;
+import :AST.VTableBuilder;
+import :Basic.AddressSpaces;
+import :Basic.BuiltinTraits;
+import :Basic.Builtins;
+import :Basic.CommentOptions;
+import :Basic.DiagnosticAST;
+import :Basic.ExceptionSpecificationType;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.Linkage;
+import :Basic.Module;
+import :Basic.NoSanitizeList;
+import :Basic.ObjCRuntime;
+import :Basic.ProfileList;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.Specifiers;
+import :Basic.TargetCXXABI;
+import :Basic.TargetInfo;
+import :Basic.XRayLists;
+import :Lex.MacroInfo;
+import :impl.AST.ByteCode.Block;
+import :impl.AST.ByteCode.Context;
+import :impl.AST.ByteCode.DeclOrExpr;
+import :impl.AST.ByteCode.Descriptor;
+import :impl.AST.ByteCode.FixedPoint;
+import :impl.AST.ByteCode.FrameAllocator;
+import :impl.AST.ByteCode.Function;
+import :impl.AST.ByteCode.InitMap;
+import :impl.AST.ByteCode.IntegralAP;
+import :impl.AST.ByteCode.InterpStack;
+import :impl.AST.ByteCode.MemberPointer;
+import :impl.AST.ByteCode.Pointer;
+import :impl.AST.ByteCode.PrimType;
+import :impl.AST.ByteCode.Primitives;
+import :impl.AST.ByteCode.Reflect;
+import :impl.AST.ByteCode.Source;
+import :impl.AST.ByteCode.State;
+import :impl.AST.CXXABI;
+import :impl.AST.ExprConstShared;
+
 //===- ASTContext.cpp - Context to hold long-lived AST nodes --------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,100 +100,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "ByteCode/Context.h"
-#include "CXXABI.h"
-#include "clang/AST/APValue.h"
-#include "clang/AST/ASTConcept.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/ASTStructuralEquivalence.h"
-#include "clang/AST/ASTTypeTraits.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/AttrIterator.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/CharUnits.h"
-#include "clang/AST/Comment.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclContextInternals.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclOpenMP.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExternalASTSource.h"
-#include "clang/AST/Mangle.h"
-#include "clang/AST/MangleNumberingContext.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/ParentMapContext.h"
-#include "clang/AST/RawCommentList.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/AST/UnresolvedSet.h"
-#include "clang/AST/VTableBuilder.h"
-#include "clang/Basic/AddressSpaces.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/CommentOptions.h"
-#include "clang/Basic/DiagnosticAST.h"
-#include "clang/Basic/ExceptionSpecificationType.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/Linkage.h"
-#include "clang/Basic/Module.h"
-#include "clang/Basic/NoSanitizeList.h"
-#include "clang/Basic/ObjCRuntime.h"
-#include "clang/Basic/ProfileList.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Basic/TargetCXXABI.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Basic/XRayLists.h"
-#include "clang/Lex/MacroInfo.h"
-#include "llvm/ADT/APFixedPoint.h"
-#include "llvm/ADT/APInt.h"
-#include "llvm/ADT/APSInt.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/ADT/PointerUnion.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Frontend/OpenMP/OMPIRBuilder.h"
-#include "llvm/Support/Capacity.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/MD5.h"
-#include "llvm/Support/MathExtras.h"
-#include "llvm/Support/SipHash.h"
-#include "llvm/Support/raw_ostream.h"
-#include "llvm/TargetParser/AArch64TargetParser.h"
-#include "llvm/TargetParser/RISCVTargetParser.h"
-#include "llvm/TargetParser/Triple.h"
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <cstdint>
-#include <cstdlib>
-#include <map>
-#include <memory>
-#include <optional>
-#include <string>
-#include <tuple>
-#include <utility>
 
 using namespace clang;
 
@@ -16702,4 +16698,22 @@ ASTContext::getPaddingIntervals(QualType Ty) const {
   assert(res && "Failed to insert?");
 
   return itr->second;
+}
+
+void *operator new(size_t Bytes, const clang::ASTContext &C,
+                   size_t Alignment) {
+  return C.Allocate(Bytes, Alignment);
+}
+
+void operator delete(void *Ptr, const clang::ASTContext &C, size_t) {
+  C.Deallocate(Ptr);
+}
+
+void *operator new[](size_t Bytes, const clang::ASTContext &C,
+                     size_t Alignment) {
+  return C.Allocate(Bytes, Alignment);
+}
+
+void operator delete[](void *Ptr, const clang::ASTContext &C, size_t) {
+  C.Deallocate(Ptr);
 }

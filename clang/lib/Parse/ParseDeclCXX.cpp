@@ -1,3 +1,30 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseDeclCXX.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.DeclTemplate;
+import :AST.PrettyDeclStackTrace;
+import :Basic.AttributeCommonInfo;
+import :Basic.Attributes;
+import :Basic.CharInfo;
+import :Basic.DiagnosticParse;
+import :Basic.TargetInfo;
+import :Basic.TokenKinds;
+import :Lex.LiteralSupport;
+import :Parse.ParseHLSLRootSignature;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.DeclSpec;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.ParsedTemplate;
+import :Sema.Scope;
+import :Sema.SemaCodeCompletion;
+import :Sema.SemaHLSL;
+
 //===--- ParseDeclCXX.cpp - C++ Declaration Parsing -------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,27 +37,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/PrettyDeclStackTrace.h"
-#include "clang/Basic/AttributeCommonInfo.h"
-#include "clang/Basic/Attributes.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/DiagnosticParse.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Lex/LiteralSupport.h"
-#include "clang/Parse/ParseHLSLRootSignature.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/ParsedTemplate.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/SemaCodeCompletion.h"
-#include "clang/Sema/SemaHLSL.h"
-#include "llvm/Support/TimeProfiler.h"
-#include <optional>
 
 using namespace clang;
 

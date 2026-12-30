@@ -1,3 +1,13 @@
+module clang:impl.StaticAnalyzer.Checkers.BoolAssignmentChecker.tu;
+
+import std.compat;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Checkers.Taint;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.CheckerManager;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+
 //== BoolAssignmentChecker.cpp - Boolean assignment checker -----*- C++ -*--==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,13 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Checkers/BuiltinCheckerRegistration.h"
-#include "clang/StaticAnalyzer/Checkers/Taint.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugType.h"
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "clang/StaticAnalyzer/Core/CheckerManager.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
-#include <optional>
 
 using namespace clang;
 using namespace ento;

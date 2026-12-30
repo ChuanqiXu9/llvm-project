@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.TestModuleFileExtension.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticFrontend;
+import :Basic.LLVM;
+import :Serialization.ASTReader;
+import :Serialization.ModuleFileExtension;
+import :impl.Frontend.TestModuleFileExtension;
+
 //===-- TestModuleFileExtension.cpp - Module Extension Tester -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,12 +18,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "TestModuleFileExtension.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Serialization/ASTReader.h"
-#include "llvm/Bitstream/BitstreamWriter.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cstdio>
 using namespace clang;
 using namespace clang::serialization;
 

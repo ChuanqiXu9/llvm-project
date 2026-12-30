@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/ASTMatchers/ASTMatchersMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.LoopUnrolling.tu;
+
+import std.compat;
+import llvm.core;
+import :ASTMatchers.ASTMatchFinder;
+import :ASTMatchers.ASTMatchers;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Core.PathSensitive.LoopUnrolling;
+
 //===--- LoopUnrolling.cpp - Unroll loops -----------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,12 +26,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/ASTMatchers/ASTMatchers.h"
-#include "clang/ASTMatchers/ASTMatchFinder.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallEvent.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/LoopUnrolling.h"
-#include <optional>
 
 using namespace clang;
 using namespace ento;

@@ -1,3 +1,40 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.Type.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTFwd;
+import :AST.Attr;
+import :AST.CharUnits;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclFriend;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.DependenceFlags;
+import :AST.Expr;
+import :AST.NestedNameSpecifier;
+import :AST.PrettyPrinter;
+import :AST.TemplateBase;
+import :AST.TemplateName;
+import :AST.Type;
+import :AST.TypeVisitor;
+import :Basic.AddressSpaces;
+import :Basic.ExceptionSpecificationType;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.Linkage;
+import :Basic.Specifiers;
+import :Basic.TargetCXXABI;
+import :Basic.TargetInfo;
+import :Basic.Visibility;
+import :impl.AST.Linkage;
+
 //===- Type.cpp - Type representation and manipulation --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,47 +47,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/Type.h"
-#include "Linkage.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/CharUnits.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclFriend.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DependenceFlags.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/PrettyPrinter.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/TypeVisitor.h"
-#include "clang/Basic/AddressSpaces.h"
-#include "clang/Basic/ExceptionSpecificationType.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/Linkage.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Basic/TargetCXXABI.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Basic/Visibility.h"
-#include "llvm/ADT/APInt.h"
-#include "llvm/ADT/APSInt.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/MathExtras.h"
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <cstring>
-#include <optional>
 
 using namespace clang;
 

@@ -1,3 +1,11 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.BoundsChecking.tu;
+
+import std.compat;
+import :StaticAnalyzer.Checkers.BoundsChecking;
+
 //===- BoundsChecking.cpp - Bounds checking related APIs --------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,7 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Checkers/BoundsChecking.h"
 
 using namespace clang;
 using namespace ento;

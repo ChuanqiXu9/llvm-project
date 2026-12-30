@@ -1,0 +1,58 @@
+module;
+#include "LLVMMacros.h"
+
+export module clang:ScalableStaticAnalysis.Core.TUSummary.ExtractorRegistry;
+
+export import std.compat;
+export import llvm.core;
+export import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor;
+
+//===- ExtractorRegistry.h --------------------------------------*- C++ -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// Registry for TUSummaryExtractors, and some helper functions.
+// To register some custom extractor, insert this code:
+//
+//   namespace clang::ssaf {
+//   // NOLINTNEXTLINE(misc-use-internal-linkage)
+//   volatile int MyExtractorAnchorSource = 0;
+//   } // namespace clang::ssaf
+//   static TUSummaryExtractorRegistry::Add<MyExtractor>
+//     X("MyExtractor", "My awesome extractor");
+//
+// Finally, extend the `AnchorSources` list in the force-linker header:
+// clang/include/clang/ScalableStaticAnalysis/SSAFBuiltinForceLinker.h:
+//
+//===----------------------------------------------------------------------===//
+
+
+
+export namespace clang::ssaf {
+
+/// Check if a TUSummaryExtractor was registered with a given name.
+bool isTUSummaryExtractorRegistered(llvm::StringRef SummaryName);
+
+/// Try to instantiate a TUSummaryExtractor with a given name.
+/// This might return null if the construction of the desired TUSummaryExtractor
+/// failed.
+/// It's a fatal error if there is no extractor registered with the name.
+std::unique_ptr<TUSummaryExtractor>
+makeTUSummaryExtractor(llvm::StringRef SummaryName, TUSummaryBuilder &Builder);
+
+/// Print the list of available TUSummaryExtractors.
+void printAvailableTUSummaryExtractors(llvm::raw_ostream &OS);
+
+// Registry for adding new TUSummaryExtractor implementations.
+using TUSummaryExtractorRegistry =
+    llvm::Registry<TUSummaryExtractor, TUSummaryBuilder &>;
+
+} // namespace clang::ssaf
+
+LLVM_DECLARE_REGISTRY_EX(CLANG_ABI_EXPORT,
+                         clang::ssaf::TUSummaryExtractorRegistry)
+

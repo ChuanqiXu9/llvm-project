@@ -1,19 +1,30 @@
+file(GLOB_RECURSE CLANGANALYSISLIFETIMESAFETY_PUB_MODULES_0 CONFIGURE_DEPENDS "${CLANG_SOURCE_DIR}/include/clang/Analysis/Analyses/LifetimeSafety/*.cppm")
+file(GLOB_RECURSE CLANGANALYSISLIFETIMESAFETY_PRIV_MODULES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cppm")
+
 add_clang_library(clangAnalysisLifetimeSafety
-  Checker.cpp
-  Facts.cpp
-  FactsGenerator.cpp
-  LifetimeAnnotations.cpp
-  LifetimeSafety.cpp
-  LiveOrigins.cpp
-  LifetimeStats.cpp
-  Loans.cpp
-  LoanPropagation.cpp
-  MovedLoans.cpp
-  Origins.cpp
+
+  MODULE_SOURCES
+  ${CLANGANALYSISLIFETIMESAFETY_PUB_MODULES_0}
+  ${CLANGANALYSISLIFETIMESAFETY_PRIV_MODULES}
+  ${CMAKE_CURRENT_SOURCE_DIR}/Checker.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/Facts.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/FactsGenerator.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/LifetimeAnnotations.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/LifetimeSafety.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/LiveOrigins.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/LifetimeStats.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/Loans.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/LoanPropagation.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/MovedLoans.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/Origins.cpp
+
+  LLVM_MODULES
+  clang_llvm_core_module
 
   LINK_LIBS
   clangAST
   clangAnalysis
   clangBasic
+  
   )
 

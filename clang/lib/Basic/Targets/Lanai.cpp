@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Targets.Lanai.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.MacroBuilder;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.Targets.Lanai;
+
 //===--- Lanai.cpp - Implement Lanai target feature support ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,9 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Lanai.h"
-#include "clang/Basic/MacroBuilder.h"
-#include "llvm/ADT/StringSwitch.h"
 
 using namespace clang;
 using namespace clang::targets;

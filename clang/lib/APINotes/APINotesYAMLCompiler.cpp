@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.APINotes.APINotesYAMLCompiler.tu;
+
+import std.compat;
+import llvm.core;
+import :APINotes.APINotesWriter;
+import :APINotes.APINotesYAMLCompiler;
+import :APINotes.Types;
+import :Basic.LLVM;
+import :Basic.Specifiers;
+
 //===-- APINotesYAMLCompiler.cpp - API Notes YAML Format Reader -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -13,27 +26,11 @@
 // data, they are distinct.
 //
 
-#include "clang/APINotes/APINotesYAMLCompiler.h"
-#include "clang/APINotes/APINotesWriter.h"
-#include "clang/APINotes/Types.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/Specifiers.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringSet.h"
-#include "llvm/Support/SourceMgr.h"
-#include "llvm/Support/VersionTuple.h"
-#include "llvm/Support/YAMLTraits.h"
-#include "llvm/Support/raw_ostream.h"
-#include <optional>
-#include <string>
-#include <type_traits>
-#include <vector>
 
 using namespace clang;
 using namespace api_notes;
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct ScalarEnumerationTraits<SwiftSafetyKind> {
   static void enumeration(IO &IO, SwiftSafetyKind &SK) {
@@ -61,7 +58,7 @@ struct BoundsSafetyNotes {
 };
 } // namespace
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct ScalarEnumerationTraits<BoundsSafetyInfo::BoundsSafetyKind> {
   static void enumeration(IO &IO, BoundsSafetyInfo::BoundsSafetyKind &AA) {
@@ -78,7 +75,7 @@ template <> struct ScalarEnumerationTraits<BoundsSafetyInfo::BoundsSafetyKind> {
 } // namespace yaml
 } // namespace llvm
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct ScalarEnumerationTraits<APIAvailability> {
   static void enumeration(IO &IO, APIAvailability &AA) {
@@ -97,7 +94,7 @@ enum class MethodKind {
 };
 } // namespace
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct ScalarEnumerationTraits<MethodKind> {
   static void enumeration(IO &IO, MethodKind &MK) {
@@ -125,7 +122,7 @@ typedef std::vector<Param> ParamsSeq;
 LLVM_YAML_IS_SEQUENCE_VECTOR(Param)
 LLVM_YAML_IS_FLOW_SEQUENCE_VECTOR(NullabilityKind)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct ScalarEnumerationTraits<NullabilityKind> {
   static void enumeration(IO &IO, NullabilityKind &NK) {
@@ -222,7 +219,7 @@ typedef std::vector<Method> MethodsSeq;
 
 LLVM_YAML_IS_SEQUENCE_VECTOR(Method)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct ScalarEnumerationTraits<FactoryAsInitKind> {
   static void enumeration(IO &IO, FactoryAsInitKind &FIK) {
@@ -275,7 +272,7 @@ typedef std::vector<Property> PropertiesSeq;
 
 LLVM_YAML_IS_SEQUENCE_VECTOR(Property)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct MappingTraits<Property> {
   static void mapping(IO &IO, Property &P) {
@@ -317,7 +314,7 @@ typedef std::vector<Class> ClassesSeq;
 
 LLVM_YAML_IS_SEQUENCE_VECTOR(Class)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct MappingTraits<Class> {
   static void mapping(IO &IO, Class &C) {
@@ -370,7 +367,7 @@ typedef std::vector<Function> FunctionsSeq;
 
 LLVM_YAML_IS_SEQUENCE_VECTOR(Function)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct MappingTraits<FunctionWhere> {
   static void mapping(IO &IO, FunctionWhere &W) {
@@ -417,7 +414,7 @@ typedef std::vector<GlobalVariable> GlobalVariablesSeq;
 
 LLVM_YAML_IS_SEQUENCE_VECTOR(GlobalVariable)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct MappingTraits<GlobalVariable> {
   static void mapping(IO &IO, GlobalVariable &GV) {
@@ -449,7 +446,7 @@ typedef std::vector<EnumConstant> EnumConstantsSeq;
 
 LLVM_YAML_IS_SEQUENCE_VECTOR(EnumConstant)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct MappingTraits<EnumConstant> {
   static void mapping(IO &IO, EnumConstant &EC) {
@@ -479,7 +476,7 @@ enum class EnumConvenienceAliasKind {
 };
 } // namespace
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct ScalarEnumerationTraits<EnumConvenienceAliasKind> {
   static void enumeration(IO &IO, EnumConvenienceAliasKind &ECAK) {
@@ -511,7 +508,7 @@ typedef std::vector<Field> FieldsSeq;
 
 LLVM_YAML_IS_SEQUENCE_VECTOR(Field)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct MappingTraits<Field> {
   static void mapping(IO &IO, Field &F) {
@@ -563,7 +560,7 @@ struct Tag {
 
 LLVM_YAML_IS_SEQUENCE_VECTOR(Tag)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct ScalarEnumerationTraits<EnumExtensibilityKind> {
   static void enumeration(IO &IO, EnumExtensibilityKind &EEK) {
@@ -621,7 +618,7 @@ typedef std::vector<Typedef> TypedefsSeq;
 
 LLVM_YAML_IS_SEQUENCE_VECTOR(Typedef)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct ScalarEnumerationTraits<SwiftNewTypeKind> {
   static void enumeration(IO &IO, SwiftNewTypeKind &SWK) {
@@ -664,7 +661,7 @@ struct TopLevelItems {
 };
 } // namespace
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 static void mapTopLevelItems(IO &IO, TopLevelItems &TLI) {
   IO.mapOptional("Classes", TLI.Classes);
@@ -692,7 +689,7 @@ struct Namespace {
 
 LLVM_YAML_IS_SEQUENCE_VECTOR(Namespace)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct MappingTraits<Namespace> {
   static void mapping(IO &IO, Namespace &T) {
@@ -719,7 +716,7 @@ typedef std::vector<Versioned> VersionedSeq;
 
 LLVM_YAML_IS_SEQUENCE_VECTOR(Versioned)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct MappingTraits<Versioned> {
   static void mapping(IO &IO, Versioned &V) {
@@ -745,10 +742,10 @@ struct Module {
 };
 } // namespace
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
-template <> struct MappingTraits<Module> {
-  static void mapping(IO &IO, Module &M) {
+template <> struct MappingTraits<::Module> {
+  static void mapping(IO &IO, ::Module &M) {
     IO.mapRequired("Name", M.Name);
     IO.mapOptional("Availability", M.Availability.Mode,
                    APIAvailability::Available);

@@ -1,3 +1,31 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.HTMLDiagnostics.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.Stmt;
+import :Analysis.IssueHash;
+import :Analysis.MacroExpansionContext;
+import :Analysis.PathDiagnostic;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :CrossTU.CrossTranslationUnit;
+import :Frontend.DiagnosticRenderer;
+import :Lex.Lexer;
+import :Lex.Preprocessor;
+import :Lex.Token;
+import :Rewrite.Core.HTMLRewrite;
+import :Rewrite.Core.Rewriter;
+import :StaticAnalyzer.Core.PathDiagnosticConsumers;
+import :impl.StaticAnalyzer.Core.HTMLDiagnostics;
+import :impl.StaticAnalyzer.Core.PlistDiagnostics;
+import :impl.StaticAnalyzer.Core.SarifDiagnostics;
+
 //===- HTMLDiagnostics.cpp - HTML Diagnostics for Paths -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,45 +38,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "HTMLDiagnostics.h"
-#include "PlistDiagnostics.h"
-#include "SarifDiagnostics.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/Stmt.h"
-#include "clang/Analysis/IssueHash.h"
-#include "clang/Analysis/MacroExpansionContext.h"
-#include "clang/Analysis/PathDiagnostic.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Frontend/DiagnosticRenderer.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/Token.h"
-#include "clang/Rewrite/Core/HTMLRewrite.h"
-#include "clang/Rewrite/Core/Rewriter.h"
-#include "clang/StaticAnalyzer/Core/PathDiagnosticConsumers.h"
-#include "llvm/ADT/RewriteBuffer.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/Sequence.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/iterator_range.h"
-#include "llvm/Support/Errc.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/IOSandbox.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <map>
-#include <memory>
-#include <set>
-#include <string>
-#include <system_error>
-#include <utility>
-#include <vector>
 
 using namespace clang;
 using namespace ento;

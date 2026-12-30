@@ -1,3 +1,16 @@
+module clang:impl.StaticAnalyzer.Checkers.MismatchedIteratorChecker.tu;
+
+import std.compat;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Core.PathSensitive.DynamicType;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState;
+import :StaticAnalyzer.Core.PathSensitive.SymExpr;
+import :impl.StaticAnalyzer.Checkers.Iterator;
+
 //===-- MismatchedIteratorChecker.cpp -----------------------------*- C++ -*--//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,14 +25,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Checkers/BuiltinCheckerRegistration.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugType.h"
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallEvent.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
 
 
-#include "Iterator.h"
 
 using namespace clang;
 using namespace ento;

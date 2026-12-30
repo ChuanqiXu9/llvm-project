@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaOpenACCClause.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclCXX;
+import :AST.ExprCXX;
+import :AST.OpenACCClause;
+import :Basic.DiagnosticSema;
+import :Basic.OpenACCKinds;
+import :Sema.SemaOpenACC;
+
 //===--- SemaOpenACCClause.cpp - Semantic Analysis for OpenACC clause -----===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +24,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/OpenACCClause.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/OpenACCKinds.h"
-#include "clang/Sema/SemaOpenACC.h"
 
 using namespace clang;
 

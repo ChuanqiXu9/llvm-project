@@ -1,3 +1,25 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.WebKit.RawPtrRefSafetyModel.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.Type;
+import :Analysis.DomainSpecific.CocoaConventions;
+import :Basic.SourceManager;
+import :impl.StaticAnalyzer.Checkers.WebKit.ASTUtils;
+import :impl.StaticAnalyzer.Checkers.WebKit.DiagOutputUtils;
+import :impl.StaticAnalyzer.Checkers.WebKit.PtrTypesSemantics;
+import :impl.StaticAnalyzer.Checkers.WebKit.RawPtrRefSafetyModel;
+
 //=======- RawPtrRefSafetyModel.cpp -----------------------------*- C++ -*-==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,17 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "RawPtrRefSafetyModel.h"
-#include "ASTUtils.h"
-#include "DiagOutputUtils.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/DomainSpecific/CocoaConventions.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/ADT/STLExtras.h"
 
 using namespace clang;
 

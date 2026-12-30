@@ -1,3 +1,65 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaOpenMP.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.ASTMutationListener;
+import :AST.Attr;
+import :AST.CXXInheritance;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclOpenMP;
+import :AST.DeclTemplate;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprConcepts;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.OpenMPClause;
+import :AST.Stmt;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtOpenACC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.StmtVisitor;
+import :AST.TypeLoc;
+import :Basic.DiagnosticParse;
+import :Basic.DiagnosticSema;
+import :Basic.OpenMPKinds;
+import :Basic.PartialDiagnostic;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Sema.Designator;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.Ownership;
+import :Sema.ParsedAttr;
+import :Sema.ParsedTemplate;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaDiagnostic;
+import :Sema.SemaHLSL;
+import :Sema.SemaInternal;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenACC;
+import :Sema.SemaOpenMP;
+import :Sema.SemaPseudoObject;
+import :Sema.SemaSYCL;
+import :Sema.Template;
+import :impl.Sema.CoroutineStmtBuilder;
+import :impl.Sema.TreeTransform;
+import :impl.Sema.TypeLocBuilder;
+
 //===--- SemaOpenMP.cpp - Semantic Analysis for OpenMP constructs ---------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,47 +73,7 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaOpenMP.h"
-#include "clang/AST/ASTConsumer.h"
 
-#include "TreeTransform.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclOpenMP.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/OpenMPClause.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/StmtOpenMP.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/OpenMPKinds.h"
-#include "clang/Basic/PartialDiagnostic.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/Sema.h"
-#include "llvm/ADT/IndexedMap.h"
-#include "llvm/ADT/PointerEmbeddedInt.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/Sequence.h"
-#include "llvm/ADT/SetVector.h"
-#include "llvm/ADT/SmallSet.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Frontend/OpenMP/OMPAssume.h"
-#include "llvm/Frontend/OpenMP/OMPConstants.h"
-#include "llvm/Frontend/OpenMP/OMPVersion.h"
-#include "llvm/IR/Assumptions.h"
-#include <limits>
-#include <optional>
 
 using namespace clang;
 using namespace llvm::omp;

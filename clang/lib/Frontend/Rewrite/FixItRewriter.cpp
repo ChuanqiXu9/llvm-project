@@ -1,3 +1,17 @@
+module clang:impl.Frontend.Rewrite.FixItRewriter.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticFrontend;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Edit.Commit;
+import :Edit.EditsReceiver;
+import :Rewrite.Core.Rewriter;
+import :Rewrite.Frontend.FixItRewriter;
+
 //===- FixItRewriter.cpp - Fix-It Rewriter Diagnostic Client --------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,23 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Rewrite/Frontend/FixItRewriter.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Edit/Commit.h"
-#include "clang/Edit/EditsReceiver.h"
-#include "clang/Rewrite/Core/Rewriter.h"
-#include "llvm/ADT/RewriteBuffer.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/raw_ostream.h"
-#include <memory>
-#include <string>
-#include <system_error>
-#include <utility>
 
 using namespace clang;
 using llvm::RewriteBuffer;

@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.NoOwnershipChangeVisitor.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Core.BugReporter.BugReporterVisitors;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.PathSensitive.AnalysisManager;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :StaticAnalyzer.Core.PathSensitive.ExplodedGraph;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState_Fwd;
+import :impl.StaticAnalyzer.Checkers.NoOwnershipChangeVisitor;
+
 //===--------------------------------------------------------------*- C++ -*--//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "NoOwnershipChangeVisitor.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugReporterVisitors.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/AnalysisManager.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallEvent.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ExplodedGraph.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramState_Fwd.h"
-#include "llvm/ADT/SetOperations.h"
 
 using namespace clang;
 using namespace ento;

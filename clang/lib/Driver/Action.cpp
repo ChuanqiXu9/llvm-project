@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.Action.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.Action;
+
 //===- Action.cpp - Abstract compilation steps ----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Driver/Action.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
-#include <string>
 
 using namespace clang;
 using namespace driver;

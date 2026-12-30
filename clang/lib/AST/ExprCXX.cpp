@@ -1,3 +1,34 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ExprCXX.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.ComparisonCategories;
+import :AST.ComputeDependence;
+import :AST.Decl;
+import :AST.DeclAccessPair;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.DeclarationName;
+import :AST.DependenceFlags;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.LambdaCapture;
+import :AST.NestedNameSpecifier;
+import :AST.Reflection;
+import :AST.TemplateBase;
+import :AST.Type;
+import :AST.TypeLoc;
+import :Basic.LLVM;
+import :Basic.OperatorKinds;
+import :Basic.SourceLocation;
+import :Basic.Specifiers;
+
 //===- ExprCXX.cpp - (C++) Expression AST Node Implementation -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,41 +41,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/ComparisonCategories.h"
-#include "clang/AST/ComputeDependence.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclAccessPair.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/DependenceFlags.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/LambdaCapture.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/Reflection.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Specifiers.h"
-#include "llvm/ADT/APInt.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/STLForwardCompat.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
-#include <cstddef>
-#include <cstring>
-#include <memory>
-#include <optional>
-#include <variant>
 
 using namespace clang;
 

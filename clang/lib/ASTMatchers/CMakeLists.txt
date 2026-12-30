@@ -1,14 +1,27 @@
-add_subdirectory(Dynamic)
+if(NOT CLANG_NATIVE_MODULES_CORE_ONLY)
+  add_subdirectory(Dynamic)
+endif()
 
 set(LLVM_LINK_COMPONENTS
   FrontendOpenMP
   Support
 )
 
+file(GLOB_RECURSE CLANGASTMATCHERS_PUB_MODULES_0 CONFIGURE_DEPENDS "${CLANG_SOURCE_DIR}/include/clang/ASTMatchers/*.cppm")
+list(FILTER CLANGASTMATCHERS_PUB_MODULES_0 EXCLUDE REGEX "/Dynamic/")
+file(GLOB CLANGASTMATCHERS_PRIV_MODULES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cppm")
+
 add_clang_library(clangASTMatchers
-  ASTMatchFinder.cpp
-  ASTMatchersInternal.cpp
-  LowLevelHelpers.cpp
+
+  MODULE_SOURCES
+  ${CLANGASTMATCHERS_PUB_MODULES_0}
+  ${CLANGASTMATCHERS_PRIV_MODULES}
+  ${CMAKE_CURRENT_SOURCE_DIR}/ASTMatchFinder.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/ASTMatchersInternal.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/LowLevelHelpers.cpp
+
+  LLVM_MODULES
+  clang_llvm_core_module
 
   LINK_LIBS
   clangAST
@@ -18,4 +31,5 @@ add_clang_library(clangASTMatchers
   DEPENDS
   omp_gen
   ClangDriverOptions
+  
   )

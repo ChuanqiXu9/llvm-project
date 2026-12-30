@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.RecordOps.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.Type;
+import :Analysis.FlowSensitive.ASTOps;
+import :Analysis.FlowSensitive.RecordOps;
+import :Basic.LLVM;
+
 //===-- RecordOps.cpp -------------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,13 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/RecordOps.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/FlowSensitive/ASTOps.h"
-#include "clang/Basic/LLVM.h"
-#include "llvm/ADT/StringMap.h"
 
 #define DEBUG_TYPE "dataflow"
 

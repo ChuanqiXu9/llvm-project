@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Targets.LoongArch.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Diagnostic;
+import :Basic.MacroBuilder;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.Targets.LoongArch;
+
 //===--- LoongArch.cpp - Implement LoongArch target feature support -------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,11 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "LoongArch.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/MacroBuilder.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "llvm/TargetParser/LoongArchTargetParser.h"
 
 using namespace clang;
 using namespace clang::targets;

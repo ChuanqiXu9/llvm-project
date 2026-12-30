@@ -2944,7 +2944,7 @@ static void emitAttributes(const RecordKeeper &Records, raw_ostream &OS,
   // Helper to print the starting character of an attribute argument. If there
   // hasn't been an argument yet, it prints an opening parenthese; otherwise it
   // prints a comma.
-  OS << "static inline void DelimitAttributeArgument("
+  OS << "inline void DelimitAttributeArgument("
      << "raw_ostream& OS, bool& IsFirst) {\n"
      << "  if (IsFirst) {\n"
      << "    IsFirst = false;\n"

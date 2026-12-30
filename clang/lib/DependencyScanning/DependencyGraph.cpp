@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.DependencyScanning.DependencyGraph.tu;
+
+import std.compat;
+import llvm.core;
+import :DependencyScanning.DependencyGraph;
+import :Serialization.ASTReader;
+
 //===----------------------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +16,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/DependencyScanning/DependencyGraph.h"
 
-#include "clang/Serialization/ASTReader.h"
-#include "llvm/ADT/SmallString.h"
 
 using namespace clang;
 using namespace clang::dependencies;

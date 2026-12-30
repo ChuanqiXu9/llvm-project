@@ -1,3 +1,31 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.MicrosoftMangle.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.CXXInheritance;
+import :AST.CharUnits;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclOpenMP;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.GlobalDecl;
+import :AST.Mangle;
+import :AST.VTableBuilder;
+import :Basic.ABI;
+import :Basic.DiagnosticAST;
+import :Basic.DiagnosticOptions;
+import :Basic.SourceManager;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+
 //===--- MicrosoftMangle.cpp - Microsoft Visual C++ Name Mangling ---------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,33 +38,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/CharUnits.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclOpenMP.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/GlobalDecl.h"
-#include "clang/AST/Mangle.h"
-#include "clang/AST/VTableBuilder.h"
-#include "clang/Basic/ABI.h"
-#include "clang/Basic/DiagnosticAST.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Support/CRC.h"
-#include "llvm/Support/MD5.h"
-#include "llvm/Support/StringSaver.h"
-#include <functional>
-#include <optional>
 
 using namespace clang;
 

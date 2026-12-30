@@ -1,3 +1,27 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.ThreadSafetyCommon.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclGroup;
+import :AST.DeclObjC;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.OperationKinds;
+import :AST.Stmt;
+import :AST.Type;
+import :Analysis.Analyses.ThreadSafetyCommon;
+import :Analysis.Analyses.ThreadSafetyTIL;
+import :Analysis.CFG;
+import :Basic.LLVM;
+import :Basic.OperatorKinds;
+import :Basic.Specifiers;
+
 //===- ThreadSafetyCommon.cpp ---------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,29 +34,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/ThreadSafetyCommon.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclGroup.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/Analyses/ThreadSafetyTIL.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "clang/Basic/Specifiers.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include <algorithm>
-#include <cassert>
-#include <string>
-#include <utility>
 
 using namespace clang;
 using namespace threadSafety;

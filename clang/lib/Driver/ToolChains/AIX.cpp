@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.AIX.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.SanitizerArgs;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.AIX;
+
 //===--- AIX.cpp - AIX ToolChain Implementations ----------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,17 +22,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "AIX.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/SanitizerArgs.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/ProfileData/InstrProf.h"
-#include "llvm/Support/Path.h"
 
-#include <set>
 
 using AIX = clang::driver::toolchains::AIX;
 using namespace clang;

@@ -1,3 +1,27 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.TypeErasedDataflowAnalysis.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTDumper;
+import :AST.DeclCXX;
+import :AST.OperationKinds;
+import :AST.Stmt;
+import :AST.StmtCXX;
+import :AST.StmtVisitor;
+import :Analysis.Analyses.PostOrderCFGView;
+import :Analysis.CFG;
+import :Analysis.CFGBackEdges;
+import :Analysis.FlowSensitive.DataflowEnvironment;
+import :Analysis.FlowSensitive.DataflowLattice;
+import :Analysis.FlowSensitive.DataflowWorklist;
+import :Analysis.FlowSensitive.Transfer;
+import :Analysis.FlowSensitive.TypeErasedDataflowAnalysis;
+import :Analysis.FlowSensitive.Value;
+import :Basic.LLVM;
+
 //===- TypeErasedDataflowAnalysis.cpp -------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,35 +35,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include <cstddef>
-#include <optional>
-#include <system_error>
-#include <utility>
-#include <vector>
 
-#include "clang/AST/ASTDumper.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/Analysis/Analyses/PostOrderCFGView.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Analysis/CFGBackEdges.h"
-#include "clang/Analysis/FlowSensitive/DataflowEnvironment.h"
-#include "clang/Analysis/FlowSensitive/DataflowLattice.h"
-#include "clang/Analysis/FlowSensitive/DataflowWorklist.h"
-#include "clang/Analysis/FlowSensitive/Transfer.h"
-#include "clang/Analysis/FlowSensitive/TypeErasedDataflowAnalysis.h"
-#include "clang/Analysis/FlowSensitive/Value.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Support/Compiler.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/BitVector.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/Debug.h"
-#include "llvm/Support/Error.h"
 
 #define DEBUG_TYPE "clang-dataflow"
 
@@ -49,7 +45,7 @@ class NoopLattice;
 }
 } // namespace clang
 
-namespace llvm {
+extern "C++" namespace llvm {
 // This needs to be exported for ClangAnalysisFlowSensitiveTests so any_cast
 // uses the correct address of Any::TypeId from the clang shared library instead
 // of creating one in the test executable. when building with

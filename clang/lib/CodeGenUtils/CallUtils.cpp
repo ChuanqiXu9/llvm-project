@@ -1,3 +1,11 @@
+module clang:impl.CodeGenUtils.CallUtils.tu;
+
+import std.compat;
+import :AST.Attr;
+import :AST.ExprCXX;
+import :Basic.TargetCXXABI;
+import :CodeGenUtils.CallUtils;
+
 //===--- CallUtils.cpp - Shared call emission queries ---------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGenUtils/CallUtils.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/Basic/TargetCXXABI.h"
 
 namespace clang::CodeGenUtils {
 

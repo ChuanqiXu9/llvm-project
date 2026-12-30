@@ -1,3 +1,26 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.CStringChecker.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.OperationKinds;
+import :Basic.CharInfo;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Core.BugReporter.BugReporterVisitors;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.CheckerManager;
+import :StaticAnalyzer.Core.PathSensitive.CallDescription;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Core.PathSensitive.DynamicExtent;
+import :StaticAnalyzer.Core.PathSensitive.MemRegion;
+import :StaticAnalyzer.Core.PathSensitive.ProgramStateTrait;
+import :StaticAnalyzer.Core.PathSensitive.SVals;
+import :impl.StaticAnalyzer.Checkers.InterCheckerAPI;
+
 //= CStringChecker.cpp - Checks calls to C string functions --------*- C++ -*-//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,28 +34,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "InterCheckerAPI.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/StaticAnalyzer/Checkers/BuiltinCheckerRegistration.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugReporterVisitors.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugType.h"
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "clang/StaticAnalyzer/Core/CheckerManager.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallDescription.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallEvent.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/DynamicExtent.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/MemRegion.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramStateTrait.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/SVals.h"
-#include "llvm/ADT/APSInt.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/STLForwardCompat.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Support/raw_ostream.h"
-#include <functional>
-#include <optional>
 
 using namespace clang;
 using namespace ento;

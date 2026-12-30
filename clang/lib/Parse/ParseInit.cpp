@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseInit.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticParse;
+import :Basic.TokenKinds;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.Designator;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Ownership;
+import :Sema.Scope;
+import :Sema.SemaCodeCompletion;
+import :Sema.SemaObjC;
+
 //===--- ParseInit.cpp - Initializer Parsing ------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,16 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/DiagnosticParse.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/Designator.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Ownership.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/SemaCodeCompletion.h"
-#include "clang/Sema/SemaObjC.h"
 using namespace clang;
 
 bool Parser::MayBeDesignationStart() {

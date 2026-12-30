@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.WorkList.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Core.PathSensitive.EntryPointStats;
+import :StaticAnalyzer.Core.PathSensitive.WorkList;
+
 //===- WorkList.cpp - Analyzer work-list implementation--------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,14 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/WorkList.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/EntryPointStats.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/PriorityQueue.h"
-#include "llvm/ADT/STLExtras.h"
-#include <deque>
-#include <vector>
 
 using namespace clang;
 using namespace ento;

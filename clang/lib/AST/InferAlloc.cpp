@@ -1,3 +1,15 @@
+module clang:impl.AST.InferAlloc.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.InferAlloc;
+import :AST.Type;
+import :Basic.IdentifierTable;
+
 //===--- InferAlloc.cpp - Allocation type inference -----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,14 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/InferAlloc.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "llvm/ADT/SmallPtrSet.h"
 
 using namespace clang;
 using namespace infer_alloc;

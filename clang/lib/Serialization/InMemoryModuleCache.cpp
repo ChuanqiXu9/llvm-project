@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Serialization.InMemoryModuleCache.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.AtomicLineLogger;
+import :Serialization.InMemoryModuleCache;
+
 //===- InMemoryModuleCache.cpp - Cache for loaded memory buffers ----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Serialization/InMemoryModuleCache.h"
-#include "clang/Basic/AtomicLineLogger.h"
-#include "llvm/Support/MemoryBuffer.h"
 
 using namespace clang;
 

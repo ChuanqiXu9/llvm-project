@@ -1,3 +1,11 @@
+module clang:impl.ScalableStaticAnalysis.Core.Model.BuildNamespace.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.Core.Model.BuildNamespace;
+import :ScalableStaticAnalysis.Core.Model.EntityLinkage;
+import :impl.ScalableStaticAnalysis.Core.ModelStringConversions;
+
 //===- BuildNamespace.cpp -------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/Model/BuildNamespace.h"
-#include "../ModelStringConversions.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <tuple>
 
 namespace clang::ssaf {
 

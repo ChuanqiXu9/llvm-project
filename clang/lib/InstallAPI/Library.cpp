@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.InstallAPI.Library.tu;
+
+import std.compat;
+import llvm.core;
+import :InstallAPI.Library;
+
 //===- Library.cpp --------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/InstallAPI/Library.h"
 
 using namespace llvm;
 namespace clang::installapi {

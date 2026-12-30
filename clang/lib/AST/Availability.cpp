@@ -1,3 +1,13 @@
+module clang:impl.AST.Availability.tu;
+
+import std.compat;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Availability;
+import :AST.Decl;
+import :AST.DeclObjC;
+import :Basic.TargetInfo;
+
 //===- Availability.cpp --------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/Availability.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/Basic/TargetInfo.h"
 
 namespace {
 

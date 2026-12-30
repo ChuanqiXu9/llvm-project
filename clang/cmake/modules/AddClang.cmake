@@ -60,7 +60,7 @@ macro(add_clang_library name)
   cmake_parse_arguments(ARG
     "SHARED;STATIC;INSTALL_WITH_TOOLCHAIN"
     "FILE_DESCRIPTION"
-    "ADDITIONAL_HEADERS"
+    "ADDITIONAL_HEADERS;MODULE_SOURCES;LLVM_MODULES;DEPENDS;LINK_LIBS"
     ${ARGN})
   set(srcs)
   if(MSVC_IDE OR XCODE)
@@ -107,17 +107,50 @@ macro(add_clang_library name)
     else()
       set(LIBTYPE STATIC)
     endif()
-    if(NOT XCODE AND NOT MSVC_IDE)
+    if(NOT XCODE AND NOT MSVC_IDE AND NOT ARG_MODULE_SOURCES)
       # The Xcode generator doesn't handle object libraries correctly.
-      # The Visual Studio CMake generator does handle object libraries
-      # correctly, but it is preferable to list the libraries with their
-      # source files (instead of the object files and the source files in
-      # a separate target in the "Object Libraries" folder)
+      # Native C++23 module libraries build directly as STATIC targets so
+      # FILE_SET CXX_MODULES propagates cleanly across target dependencies.
       list(APPEND LIBTYPE OBJECT)
     endif()
     set_property(GLOBAL APPEND PROPERTY CLANG_STATIC_LIBS ${name})
   endif()
-  llvm_add_library(${name} ${LIBTYPE} ${ARG_UNPARSED_ARGUMENTS} ${srcs})
+  set(_clang_extra_args)
+  if(ARG_DEPENDS)
+    list(APPEND _clang_extra_args DEPENDS ${ARG_DEPENDS})
+  endif()
+  if(ARG_LINK_LIBS)
+    list(APPEND _clang_extra_args LINK_LIBS ${ARG_LINK_LIBS})
+  endif()
+  if(ARG_MODULE_SOURCES)
+    llvm_add_library(${name} ${LIBTYPE} PARTIAL_SOURCES_INTENDED ${ARG_UNPARSED_ARGUMENTS} ${_clang_extra_args} ${srcs})
+  else()
+    llvm_add_library(${name} ${LIBTYPE} ${ARG_UNPARSED_ARGUMENTS} ${_clang_extra_args} ${srcs})
+  endif()
+
+  if(ARG_MODULE_SOURCES)
+    target_sources(${name}
+      PUBLIC
+        FILE_SET CXX_MODULES
+        BASE_DIRS "${CLANG_SOURCE_DIR}"
+        FILES ${ARG_MODULE_SOURCES}
+    )
+    set_target_properties(${name} PROPERTIES
+      CXX_STANDARD 23
+      CXX_STANDARD_REQUIRED ON
+      CXX_SCAN_FOR_MODULES ON
+      CXX_MODULE_STD ON
+    )
+    target_compile_options(${name} PRIVATE
+      -Werror=import-implementation-partition-unit-in-interface-unit
+      -Wno-unused-command-line-argument
+    )
+    if(ARG_LLVM_MODULES)
+      target_link_libraries(${name} PUBLIC ${ARG_LLVM_MODULES})
+    else()
+      target_link_libraries(${name} PUBLIC clang_llvm_core_module)
+    endif()
+  endif()
 
   if(NOT ARG_SHARED AND NOT ARG_STATIC)
     # Add the CLANG_COMPONENT_LIB_DEFINITIONS to the compile definitions for
@@ -140,9 +173,16 @@ macro(add_clang_library name)
 
       if (NOT LLVM_INSTALL_TOOLCHAIN_ONLY OR ARG_INSTALL_WITH_TOOLCHAIN)
         get_target_export_arg(${name} Clang export_to_clangtargets UMBRELLA clang-libraries)
+        if(ARG_MODULE_SOURCES)
+          set(_cxx_modules_install_args FILE_SET CXX_MODULES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/clang-modules")
+          set(export_to_clangtargets "")
+        else()
+          set(_cxx_modules_install_args "")
+        endif()
         install(TARGETS ${lib}
           COMPONENT ${lib}
           ${export_to_clangtargets}
+          ${_cxx_modules_install_args}
           LIBRARY DESTINATION lib${LLVM_LIBDIR_SUFFIX}
           ARCHIVE DESTINATION lib${LLVM_LIBDIR_SUFFIX}
           RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")

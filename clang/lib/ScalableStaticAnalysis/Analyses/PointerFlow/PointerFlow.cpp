@@ -1,3 +1,8 @@
+module clang:impl.ScalableStaticAnalysis.Analyses.PointerFlow.PointerFlow.tu;
+
+import std.compat;
+import :ScalableStaticAnalysis.Analyses.PointerFlow.PointerFlow;
+
 //===- PointerFlow.cpp ----------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Analyses/PointerFlow/PointerFlow.h"
 
 using namespace clang;
 using namespace ssaf;

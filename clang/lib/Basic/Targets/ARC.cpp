@@ -1,3 +1,13 @@
+module clang:impl.Basic.Targets.ARC.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Builtins;
+import :Basic.MacroBuilder;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.Targets.ARC;
+
 //===--- ARC.cpp - Implement ARC target feature support -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,9 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ARC.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/MacroBuilder.h"
 
 using namespace clang;
 using namespace clang::targets;

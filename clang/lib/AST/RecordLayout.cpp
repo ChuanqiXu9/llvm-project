@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.RecordLayout.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.RecordLayout;
+import :Basic.TargetCXXABI;
+import :Basic.TargetInfo;
+
 //===- RecordLayout.cpp - Layout information for a struct/union -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/Basic/TargetCXXABI.h"
-#include "clang/Basic/TargetInfo.h"
-#include <cassert>
-#include <utility>
 
 using namespace clang;
 

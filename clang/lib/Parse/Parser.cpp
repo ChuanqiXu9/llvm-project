@@ -1,3 +1,27 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.Parser.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.ASTLambda;
+import :AST.DeclTemplate;
+import :Basic.DiagnosticParse;
+import :Basic.StackExhaustionHandler;
+import :Basic.TokenKinds;
+import :Lex.ModuleLoader;
+import :Lex.Preprocessor;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.DeclSpec;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.ParsedTemplate;
+import :Sema.Scope;
+import :Sema.SemaCodeCompletion;
+
 //===--- Parser.cpp - C Language Family Parser ----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,25 +34,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Parse/Parser.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/Basic/DiagnosticParse.h"
-#include "clang/Basic/StackExhaustionHandler.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Lex/ModuleLoader.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/ParsedTemplate.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/SemaCodeCompletion.h"
-#include "llvm/ADT/STLForwardCompat.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/TimeProfiler.h"
 using namespace clang;
 
 

@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.LifetimeSafety.FactsGenerator.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.OperationKinds;
+import :Analysis.Analyses.LifetimeSafety.Facts;
+import :Analysis.Analyses.LifetimeSafety.FactsGenerator;
+import :Analysis.Analyses.LifetimeSafety.LifetimeAnnotations;
+import :Analysis.Analyses.LifetimeSafety.Origins;
+import :Analysis.Analyses.PostOrderCFGView;
+import :Analysis.CFG;
+import :Basic.OperatorKinds;
+
 //===- FactsGenerator.cpp - Lifetime Facts Generation -----------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,26 +26,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include <cassert>
-#include <string>
 
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/Facts.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/FactsGenerator.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeAnnotations.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/Origins.h"
-#include "clang/Analysis/Analyses/PostOrderCFGView.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/Signals.h"
-#include "llvm/Support/TimeProfiler.h"
 
 namespace clang::lifetimes::internal {
 using llvm::isa_and_present;

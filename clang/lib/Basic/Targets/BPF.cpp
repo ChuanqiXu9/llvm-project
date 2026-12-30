@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Targets.BPF.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.MacroBuilder;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.Targets.BPF;
+
 //===--- BPF.cpp - Implement BPF target feature support -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "BPF.h"
-#include "clang/Basic/MacroBuilder.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "llvm/ADT/StringRef.h"
 
 using namespace clang;
 using namespace clang::targets;

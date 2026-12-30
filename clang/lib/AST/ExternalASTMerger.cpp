@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ExternalASTMerger.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.ExternalASTMerger;
+
 //===- ExternalASTMerger.cpp - Merging External AST Interface ---*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,12 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/ExternalASTMerger.h"
 
 using namespace clang;
 

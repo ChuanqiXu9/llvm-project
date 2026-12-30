@@ -1,3 +1,13 @@
+module clang:impl.Driver.ToolChains.Arch.AMDGPU.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.TargetID;
+import :Driver.Driver;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.AMDGPU;
+
 //===--- AMDGPU.cpp - AMDGPU Helpers for Tools ----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "AMDGPU.h"
-#include "clang/Basic/TargetID.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Options/Options.h"
-#include "llvm/TargetParser/AMDGPUTargetParser.h"
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

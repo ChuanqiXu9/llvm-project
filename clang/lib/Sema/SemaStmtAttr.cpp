@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaStmtAttr.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.EvaluatedExprVisitor;
+import :Basic.TargetInfo;
+import :Sema.DelayedDiagnostic;
+import :Sema.ParsedAttr;
+import :Sema.ScopeInfo;
+
 //===--- SemaStmtAttr.cpp - Statement Attribute Handling ------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,13 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/EvaluatedExprVisitor.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/DelayedDiagnostic.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/ScopeInfo.h"
-#include <optional>
 
 using namespace clang;
 using namespace sema;

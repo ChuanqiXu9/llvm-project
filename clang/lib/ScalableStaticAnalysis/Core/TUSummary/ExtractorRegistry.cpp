@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Core.TUSummary.ExtractorRegistry.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.Core.TUSummary.ExtractorRegistry;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor;
+
 //===- ExtractorRegistry.cpp ----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/ExtractorRegistry.h"
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/TUSummaryExtractor.h"
-#include <memory>
 
 using namespace clang;
 using namespace ssaf;

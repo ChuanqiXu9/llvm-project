@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.ASTOps.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTLambda;
+import :AST.ComputeDependence;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.Stmt;
+import :AST.Type;
+import :Analysis.FlowSensitive.ASTOps;
+import :Analysis.FlowSensitive.StorageLocation;
+import :Basic.LLVM;
+
 //===-- ASTOps.cc -------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,23 +30,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/ASTOps.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/ComputeDependence.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/FlowSensitive/StorageLocation.h"
-#include "clang/Basic/LLVM.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SetVector.h"
-#include <cassert>
-#include <iterator>
-#include <vector>
 
 #define DEBUG_TYPE "dataflow"
 

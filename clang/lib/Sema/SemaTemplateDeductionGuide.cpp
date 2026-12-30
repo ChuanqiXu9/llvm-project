@@ -1,3 +1,67 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaTemplateDeductionGuide.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclFriend;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.DeclarationName;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprConcepts;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.OpenMPClause;
+import :AST.OperationKinds;
+import :AST.Stmt;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtOpenACC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.TemplateBase;
+import :AST.TemplateName;
+import :AST.Type;
+import :AST.TypeLoc;
+import :Basic.BuiltinTraits;
+import :Basic.DiagnosticParse;
+import :Basic.LLVM;
+import :Basic.OpenMPKinds;
+import :Basic.SourceLocation;
+import :Basic.Specifiers;
+import :Lex.Preprocessor;
+import :Sema.DeclSpec;
+import :Sema.Designator;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.Overload;
+import :Sema.Ownership;
+import :Sema.ParsedTemplate;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.SemaDiagnostic;
+import :Sema.SemaHLSL;
+import :Sema.SemaInternal;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenACC;
+import :Sema.SemaOpenMP;
+import :Sema.SemaPseudoObject;
+import :Sema.SemaSYCL;
+import :Sema.Template;
+import :Sema.TemplateDeduction;
+import :impl.Sema.CoroutineStmtBuilder;
+import :impl.Sema.TreeTransform;
+import :impl.Sema.TypeLocBuilder;
+
 //===- SemaTemplateDeductionGude.cpp - Template Argument Deduction---------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,44 +75,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "TreeTransform.h"
-#include "TypeLocBuilder.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclFriend.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Basic/BuiltinTraits.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Overload.h"
-#include "clang/Sema/Ownership.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/SemaInternal.h"
-#include "clang/Sema/Template.h"
-#include "clang/Sema/TemplateDeduction.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
-#include <optional>
-#include <utility>
 
 using namespace clang;
 using namespace sema;

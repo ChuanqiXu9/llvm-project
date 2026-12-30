@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.DeclGroup.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.DeclGroup;
+
 //===- DeclGroup.cpp - Classes for representing groups of Decls -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DeclGroup.h"
-#include "clang/AST/ASTContext.h"
-#include <cassert>
-#include <memory>
 
 using namespace clang;
 

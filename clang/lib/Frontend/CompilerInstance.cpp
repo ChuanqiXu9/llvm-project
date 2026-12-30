@@ -1,3 +1,52 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+#include <time.h>
+
+module clang:impl.Frontend.CompilerInstance.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.Decl;
+import :Basic.AtomicLineLogger;
+import :Basic.Builtins;
+import :Basic.CharInfo;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticFrontend;
+import :Basic.DiagnosticOptions;
+import :Basic.FileManager;
+import :Basic.LangStandard;
+import :Basic.SourceManager;
+import :Basic.Stack;
+import :Basic.TargetInfo;
+import :Basic.Version;
+import :Frontend.ChainedDiagnosticConsumer;
+import :Frontend.CompilerInstance;
+import :Frontend.FrontendAction;
+import :Frontend.FrontendActions;
+import :Frontend.FrontendPluginRegistry;
+import :Frontend.LogDiagnosticPrinter;
+import :Frontend.SARIFDiagnosticPrinter;
+import :Frontend.SerializedDiagnosticPrinter;
+import :Frontend.TextDiagnosticPrinter;
+import :Frontend.Utils;
+import :Frontend.VerifyDiagnosticConsumer;
+import :Lex.HeaderSearch;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorOptions;
+import :Lex.TextEncoding;
+import :Sema.CodeCompleteConsumer;
+import :Sema.ParsedAttr;
+import :Sema.Sema;
+import :Serialization.ASTReader;
+import :Serialization.GlobalModuleIndex;
+import :Serialization.InMemoryModuleCache;
+import :Serialization.ModuleCache;
+import :Serialization.ModuleManager;
+import :Serialization.SerializationDiagnostic;
+
 //===--- CompilerInstance.cpp ---------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,70 +55,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/Basic/AtomicLineLogger.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/LangStandard.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/Stack.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Basic/Version.h"
-#include "clang/Config/config.h"
-#include "clang/Frontend/ChainedDiagnosticConsumer.h"
-#include "clang/Frontend/FrontendAction.h"
-#include "clang/Frontend/FrontendActions.h"
-#include "clang/Frontend/FrontendPluginRegistry.h"
-#include "clang/Frontend/LogDiagnosticPrinter.h"
-#include "clang/Frontend/SARIFDiagnosticPrinter.h"
-#include "clang/Frontend/SerializedDiagnosticPrinter.h"
-#include "clang/Frontend/TextDiagnosticPrinter.h"
-#include "clang/Frontend/Utils.h"
-#include "clang/Frontend/VerifyDiagnosticConsumer.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/Lex/TextEncoding.h"
-#include "clang/Sema/CodeCompleteConsumer.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Serialization/ASTReader.h"
-#include "clang/Serialization/GlobalModuleIndex.h"
-#include "clang/Serialization/InMemoryModuleCache.h"
-#include "clang/Serialization/ModuleCache.h"
-#include "clang/Serialization/ModuleManager.h"
-#include "clang/Serialization/SerializationDiagnostic.h"
-#include "llvm/ADT/IntrusiveRefCntPtr.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/Statistic.h"
-#include "llvm/Config/llvm-config.h"
-#include "llvm/Plugins/PassPlugin.h"
-#include "llvm/Support/AdvisoryLock.h"
-#include "llvm/Support/BuryPointer.h"
-#include "llvm/Support/CrashRecoveryContext.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/Signals.h"
-#include "llvm/Support/SmallVectorMemoryBuffer.h"
-#include "llvm/Support/Threading.h"
-#include "llvm/Support/TimeProfiler.h"
-#include "llvm/Support/Timer.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/Support/VirtualOutputBackends.h"
-#include "llvm/Support/VirtualOutputError.h"
-#include "llvm/Support/raw_ostream.h"
-#include "llvm/TargetParser/Host.h"
-#include <optional>
-#include <time.h>
-#include <utility>
 
 using namespace clang;
 

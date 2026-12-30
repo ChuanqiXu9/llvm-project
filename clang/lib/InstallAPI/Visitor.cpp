@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.InstallAPI.Visitor.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.Availability;
+import :AST.ParentMapContext;
+import :AST.VTableBuilder;
+import :Basic.Linkage;
+import :InstallAPI.DylibVerifier;
+import :InstallAPI.FrontendRecords;
+import :InstallAPI.Visitor;
+
 //===- Visitor.cpp ---------------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,16 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/InstallAPI/Visitor.h"
-#include "clang/AST/Availability.h"
-#include "clang/AST/ParentMapContext.h"
-#include "clang/AST/VTableBuilder.h"
-#include "clang/Basic/Linkage.h"
-#include "clang/InstallAPI/DylibVerifier.h"
-#include "clang/InstallAPI/FrontendRecords.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/IR/DataLayout.h"
-#include "llvm/IR/Mangler.h"
 
 using namespace llvm;
 using namespace llvm::MachO;

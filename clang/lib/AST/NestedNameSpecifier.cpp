@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.NestedNameSpecifier.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DependenceFlags;
+import :AST.NestedNameSpecifier;
+import :AST.PrettyPrinter;
+import :AST.TemplateName;
+import :AST.Type;
+import :AST.TypeLoc;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.SourceLocation;
+
 //===- NestedNameSpecifier.cpp - C++ nested name specifiers ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,26 +31,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DependenceFlags.h"
-#include "clang/AST/PrettyPrinter.h"
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/SourceLocation.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cassert>
-#include <cstdlib>
-#include <cstring>
 
 using namespace clang;
 

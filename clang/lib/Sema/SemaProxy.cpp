@@ -1,3 +1,10 @@
+module clang:impl.Sema.SemaProxy.tu;
+
+import std.compat;
+import :AST.Decl;
+import :Sema.Sema;
+import :Sema.SemaProxy;
+
 //=== SemaProxy.cpp - Sema proxy for effectual constant evaluation --------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,9 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaProxy.h"
-#include "clang/AST/Decl.h"
-#include "clang/Sema/Sema.h"
 
 namespace clang {
 namespace sema {

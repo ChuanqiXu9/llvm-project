@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.SimpleSValBuilder.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Core.PathSensitive.APSIntPtr;
+import :StaticAnalyzer.Core.PathSensitive.APSIntType;
+import :StaticAnalyzer.Core.PathSensitive.ExprEngine;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState;
+import :StaticAnalyzer.Core.PathSensitive.SValBuilder;
+import :StaticAnalyzer.Core.PathSensitive.SValVisitor;
+
 // SimpleSValBuilder.cpp - A basic SValBuilder -----------------------*- C++ -*-
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,13 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/APSIntPtr.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/APSIntType.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ExprEngine.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramState.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/SValBuilder.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/SValVisitor.h"
-#include <optional>
 
 using namespace clang;
 using namespace ento;

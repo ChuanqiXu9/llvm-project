@@ -1,3 +1,31 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.TypePrinter.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.NestedNameSpecifier;
+import :AST.PrettyPrinter;
+import :AST.TemplateBase;
+import :AST.TemplateName;
+import :AST.Type;
+import :Basic.AddressSpaces;
+import :Basic.AttrKinds;
+import :Basic.ExceptionSpecificationType;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.Specifiers;
+
 //===- TypePrinter.cpp - Pretty-Print Clang Types -------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,37 +38,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/PrettyPrinter.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/AddressSpaces.h"
-#include "clang/Basic/AttrKinds.h"
-#include "clang/Basic/ExceptionSpecificationType.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/Specifiers.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/Twine.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <string>
 
 using namespace clang;
 

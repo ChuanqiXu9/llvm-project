@@ -1,3 +1,32 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseDecl.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.DeclTemplate;
+import :AST.PrettyDeclStackTrace;
+import :Basic.AddressSpaces;
+import :Basic.AttributeCommonInfo;
+import :Basic.Attributes;
+import :Basic.CharInfo;
+import :Basic.DiagnosticParse;
+import :Basic.TargetInfo;
+import :Basic.TokenKinds;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Lookup;
+import :Sema.ParsedAttr;
+import :Sema.ParsedTemplate;
+import :Sema.Scope;
+import :Sema.SemaCUDA;
+import :Sema.SemaCodeCompletion;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenMP;
+
 //===--- ParseDecl.cpp - Declaration Parsing --------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,31 +39,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/PrettyDeclStackTrace.h"
-#include "clang/Basic/AddressSpaces.h"
-#include "clang/Basic/AttributeCommonInfo.h"
-#include "clang/Basic/Attributes.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/DiagnosticParse.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/ParsedTemplate.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/Sema/SemaCodeCompletion.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaOpenMP.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/ADT/SmallSet.h"
-#include "llvm/ADT/StringSwitch.h"
-#include <optional>
 
 using namespace clang;
 

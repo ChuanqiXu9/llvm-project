@@ -1,3 +1,10 @@
+module clang:impl.Driver.ClangCLArgs.tu;
+
+import std.compat;
+import llvm.core;
+import :Options.Options;
+import :impl.Driver.ClangCLArgs;
+
 //===--- ClangCLArgs.cpp - clang-cl arguments -----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,17 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ClangCLArgs.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Option/Arg.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Option/OptTable.h"
-#include "llvm/Option/Option.h"
-#include "llvm/TargetParser/Triple.h"
-#include <cstddef>
-#include <string>
 
 using namespace clang;
 using namespace clang::driver;

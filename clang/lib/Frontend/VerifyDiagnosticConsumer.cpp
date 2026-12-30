@@ -1,3 +1,26 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.VerifyDiagnosticConsumer.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CharInfo;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticFrontend;
+import :Basic.DiagnosticOptions;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.TokenKinds;
+import :Frontend.TextDiagnosticBuffer;
+import :Frontend.VerifyDiagnosticConsumer;
+import :Lex.HeaderSearch;
+import :Lex.Lexer;
+import :Lex.PPCallbacks;
+import :Lex.Preprocessor;
+import :Lex.Token;
+
 //===- VerifyDiagnosticConsumer.cpp - Verifying Diagnostic Client ---------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,38 +33,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/VerifyDiagnosticConsumer.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Frontend/TextDiagnosticBuffer.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Lex/PPCallbacks.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/Token.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/Twine.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Regex.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <cstring>
-#include <iterator>
-#include <memory>
-#include <string>
-#include <utility>
-#include <vector>
 
 using namespace clang;
 

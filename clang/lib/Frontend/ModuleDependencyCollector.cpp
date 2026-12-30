@@ -1,3 +1,12 @@
+module clang:impl.Frontend.ModuleDependencyCollector.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CharInfo;
+import :Frontend.Utils;
+import :Lex.Preprocessor;
+import :Serialization.ASTReader;
+
 //===--- ModuleDependencyCollector.cpp - Collect module dependencies ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,15 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/CharInfo.h"
-#include "clang/Frontend/Utils.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Serialization/ASTReader.h"
-#include "llvm/Config/llvm-config.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/IOSandbox.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/raw_ostream.h"
 
 using namespace clang;
 

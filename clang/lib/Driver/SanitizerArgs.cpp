@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.SanitizerArgs.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :Basic.Sanitizers;
+import :Driver.Driver;
+import :Driver.SanitizerArgs;
+import :Driver.ToolChain;
+import :Options.Options;
+
 //===--- SanitizerArgs.cpp - Arguments for sanitizer tools  ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,20 +19,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Driver/SanitizerArgs.h"
-#include "clang/Basic/Sanitizers.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/ToolChain.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/SpecialCaseList.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/TargetParser/AArch64TargetParser.h"
-#include "llvm/Transforms/Instrumentation/AddressSanitizerOptions.h"
-#include <memory>
 
 using namespace clang;
 using namespace clang::driver;

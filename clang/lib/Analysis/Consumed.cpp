@@ -1,3 +1,26 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.Consumed.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.Stmt;
+import :AST.StmtVisitor;
+import :AST.Type;
+import :Analysis.Analyses.Consumed;
+import :Analysis.Analyses.PostOrderCFGView;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.CFG;
+import :Basic.LLVM;
+import :Basic.OperatorKinds;
+import :Basic.SourceLocation;
+
 //===- Consumed.cpp -------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,27 +34,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/Consumed.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/Analyses/PostOrderCFGView.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "clang/Basic/SourceLocation.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
-#include <memory>
-#include <optional>
-#include <utility>
 
 // TODO: Adjust states of args to constructors in the same way that arguments to
 //       function calls are handled.

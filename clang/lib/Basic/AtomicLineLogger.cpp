@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+#ifndef _WIN32
+#include <unistd.h>
+#endif
+#ifdef __APPLE__
+#include <sys/time.h>
+#endif
+
+module clang:impl.Basic.AtomicLineLogger.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.AtomicLineLogger;
+
 //===- AtomicLineLogger.cpp -----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,20 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/AtomicLineLogger.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Errno.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Format.h"
-#include "llvm/Support/Process.h"
-#include "llvm/Support/Threading.h"
-#ifndef _WIN32
-#include <unistd.h>
-#endif
-#ifdef __APPLE__
-#include <sys/time.h>
-#endif
 
 using namespace clang;
 

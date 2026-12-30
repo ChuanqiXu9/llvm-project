@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ExtractAPI.API.tu;
+
+import std.compat;
+import llvm.core;
+import :ExtractAPI.API;
+
 //===- ExtractAPI/API.cpp ---------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,10 +21,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/ExtractAPI/API.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <memory>
 
 using namespace clang::extractapi;
 using namespace llvm;

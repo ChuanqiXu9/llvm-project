@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.StmtViz.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.StmtGraphTraits;
+
 //===--- StmtViz.cpp - Graphviz visualization for Stmt ASTs -----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,9 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/StmtGraphTraits.h"
-#include "clang/AST/Decl.h"
-#include "llvm/Support/GraphWriter.h"
 
 using namespace clang;
 
@@ -26,7 +33,7 @@ void Stmt::viewAST() const {
 #endif
 }
 
-namespace llvm {
+extern "C++" namespace llvm {
 template<>
 struct DOTGraphTraits<const Stmt*> : public DefaultDOTGraphTraits {
   DOTGraphTraits (bool isSimple=false) : DefaultDOTGraphTraits(isSimple) {}

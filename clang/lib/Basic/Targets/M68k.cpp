@@ -1,3 +1,18 @@
+module clang:impl.Basic.Targets.M68k.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Builtins;
+import :Basic.Diagnostic;
+import :Basic.LangOptions;
+import :Basic.MacroBuilder;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.TargetDefines;
+import :impl.Basic.Targets;
+import :impl.Basic.Targets.M68k;
+import :impl.Basic.Targets.OSTargets;
+
 //===--- M68k.cpp - Implement M68k targets feature support-------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,14 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "M68k.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/Diagnostic.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSwitch.h"
-#include <cstdint>
-#include <limits>
-#include <optional>
 
 namespace clang {
 namespace targets {

@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.BasicValueFactory.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Core.PathSensitive.APSIntType;
+import :StaticAnalyzer.Core.PathSensitive.BasicValueFactory;
+import :StaticAnalyzer.Core.PathSensitive.SVals;
+import :StaticAnalyzer.Core.PathSensitive.Store;
+import :StaticAnalyzer.Core.PathSensitive.StoreRef;
+
 //===- BasicValueFactory.cpp - Basic values for Path Sens analysis --------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,19 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/BasicValueFactory.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/APSIntType.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/SVals.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/Store.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/StoreRef.h"
-#include "llvm/ADT/APSInt.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/ADT/ImmutableList.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include <cassert>
-#include <cstdint>
-#include <utility>
 
 using namespace clang;
 using namespace ento;
@@ -52,7 +52,7 @@ void PointerToMemberData::Profile(
 using SValData = std::pair<SVal, uintptr_t>;
 using SValPair = std::pair<SVal, SVal>;
 
-namespace llvm {
+extern "C++" namespace llvm {
 
 template<> struct FoldingSetTrait<SValData> {
   static inline void Profile(const SValData& X, llvm::FoldingSetNodeID& ID) {

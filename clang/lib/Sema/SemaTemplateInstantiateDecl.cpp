@@ -1,3 +1,59 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaTemplateInstantiateDecl.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.ASTMutationListener;
+import :AST.Decl;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.DependentDiagnostic;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprConcepts;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.OpenMPClause;
+import :AST.PrettyDeclStackTrace;
+import :AST.Stmt;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtOpenACC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.TypeLoc;
+import :Basic.DiagnosticParse;
+import :Basic.OpenMPKinds;
+import :Basic.SourceManager;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Sema.Designator;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.Ownership;
+import :Sema.ParsedTemplate;
+import :Sema.ScopeInfo;
+import :Sema.SemaAMDGPU;
+import :Sema.SemaCUDA;
+import :Sema.SemaDiagnostic;
+import :Sema.SemaHLSL;
+import :Sema.SemaInternal;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenACC;
+import :Sema.SemaOpenMP;
+import :Sema.SemaPseudoObject;
+import :Sema.SemaSYCL;
+import :Sema.SemaSwift;
+import :Sema.Template;
+import :impl.Sema.CoroutineStmtBuilder;
+import :impl.Sema.TreeTransform;
+import :impl.Sema.TypeLocBuilder;
+
 //===--- SemaTemplateInstantiateDecl.cpp - C++ Template Decl Instantiation ===/
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -9,33 +65,6 @@
 //
 //===----------------------------------------------------------------------===/
 
-#include "TreeTransform.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DependentDiagnostic.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/PrettyDeclStackTrace.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/SemaAMDGPU.h"
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/Sema/SemaHLSL.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaOpenMP.h"
-#include "clang/Sema/SemaSYCL.h"
-#include "clang/Sema/SemaSwift.h"
-#include "clang/Sema/Template.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include "llvm/Support/TimeProfiler.h"
-#include <optional>
 
 using namespace clang;
 

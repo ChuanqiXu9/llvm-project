@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.DependencyScanning.DependencyScanningWorker.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticFrontend;
+import :Basic.DiagnosticSerialization;
+import :DependencyScanning.DependencyActionController;
+import :DependencyScanning.DependencyConsumer;
+import :DependencyScanning.DependencyScanningFilesystem;
+import :DependencyScanning.DependencyScanningWorker;
+import :Frontend.FrontendActions;
+import :Lex.HeaderSearch;
+import :Lex.Preprocessor;
+import :Sema.SemaOpenACC;
+import :Serialization.ObjectFilePCHContainerReader;
+
 //===- DependencyScanningWorker.cpp - Thread-Safe Scanning Worker ---------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,28 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/DependencyScanning/DependencyScanningWorker.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/DiagnosticSerialization.h"
-#include "clang/DependencyScanning/DependencyActionController.h"
-#include "clang/DependencyScanning/DependencyConsumer.h"
-#include "clang/DependencyScanning/DependencyScanningFilesystem.h"
-#include "clang/Frontend/FrontendActions.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/SemaOpenACC.h"
-#include "clang/Serialization/ObjectFilePCHContainerReader.h"
-#include "llvm/ADT/IntrusiveRefCntPtr.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/Config/llvm-config.h"
-#include "llvm/Option/Option.h"
-#include "llvm/Support/AdvisoryLock.h"
-#include "llvm/Support/CrashRecoveryContext.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/TargetParser/Host.h"
-#include <mutex>
-#include <thread>
 
 using namespace clang;
 using namespace dependencies;

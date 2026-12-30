@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Stack.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Stack;
+
 //===--- Stack.cpp - Utilities for dealing with stack space ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,9 +20,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/Stack.h"
-#include "llvm/Support/CrashRecoveryContext.h"
-#include "llvm/Support/ProgramStack.h"
 
 static LLVM_THREAD_LOCAL uintptr_t BottomOfStack = 0;
 

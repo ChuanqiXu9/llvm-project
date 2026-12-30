@@ -1,3 +1,66 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaDeclAttr.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import llvm.ir;
+import :AST.APValue;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.ASTMutationListener;
+import :AST.Availability;
+import :AST.CXXInheritance;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.Mangle;
+import :AST.Type;
+import :Basic.CharInfo;
+import :Basic.Cuda;
+import :Basic.DarwinSDKInfo;
+import :Basic.IdentifierTable;
+import :Basic.LangOptions;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Sema.Attr;
+import :Sema.DeclSpec;
+import :Sema.DelayedDiagnostic;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.ParsedAttr;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaAMDGPU;
+import :Sema.SemaARM;
+import :Sema.SemaAVR;
+import :Sema.SemaBPF;
+import :Sema.SemaCUDA;
+import :Sema.SemaHLSL;
+import :Sema.SemaHexagon;
+import :Sema.SemaInternal;
+import :Sema.SemaM68k;
+import :Sema.SemaMIPS;
+import :Sema.SemaMSP430;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenCL;
+import :Sema.SemaOpenMP;
+import :Sema.SemaPPC;
+import :Sema.SemaRISCV;
+import :Sema.SemaSYCL;
+import :Sema.SemaSwift;
+import :Sema.SemaWasm;
+import :Sema.SemaX86;
+
 //===--- SemaDeclAttr.cpp - Declaration Attribute Handling ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,72 +73,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/APValue.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/Availability.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/Mangle.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/Cuda.h"
-#include "clang/Basic/DarwinSDKInfo.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Attr.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/DelayedDiagnostic.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaAMDGPU.h"
-#include "clang/Sema/SemaARM.h"
-#include "clang/Sema/SemaAVR.h"
-#include "clang/Sema/SemaBPF.h"
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/Sema/SemaHLSL.h"
-#include "clang/Sema/SemaHexagon.h"
-#include "clang/Sema/SemaInternal.h"
-#include "clang/Sema/SemaM68k.h"
-#include "clang/Sema/SemaMIPS.h"
-#include "clang/Sema/SemaMSP430.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaOpenCL.h"
-#include "clang/Sema/SemaOpenMP.h"
-#include "clang/Sema/SemaPPC.h"
-#include "clang/Sema/SemaRISCV.h"
-#include "clang/Sema/SemaSYCL.h"
-#include "clang/Sema/SemaSwift.h"
-#include "clang/Sema/SemaWasm.h"
-#include "clang/Sema/SemaX86.h"
-#include "llvm/ADT/APSInt.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Demangle/Demangle.h"
-#include "llvm/IR/DerivedTypes.h"
-#include "llvm/MC/MCSectionMachO.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/MathExtras.h"
-#include "llvm/Support/raw_ostream.h"
-#include "llvm/TargetParser/NVPTXTargetParser.h"
-#include "llvm/TargetParser/Triple.h"
-#include <optional>
 
 using namespace clang;
 using namespace sema;

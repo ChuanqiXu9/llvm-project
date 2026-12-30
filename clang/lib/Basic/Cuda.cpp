@@ -1,10 +1,13 @@
-#include "clang/Basic/Cuda.h"
+module;
+#include "LLVMMacros.h"
 
-#include "llvm/ADT/Twine.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/VersionTuple.h"
-#include "llvm/TargetParser/NVPTXTargetParser.h"
-#include <cassert>
+module clang:impl.Basic.Cuda.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Cuda;
+
+
 
 namespace clang {
 

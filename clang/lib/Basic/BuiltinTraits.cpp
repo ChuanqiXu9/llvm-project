@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.BuiltinTraits.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.BuiltinTraits;
+
 //===--- BuiltinTraits.cpp - Builtin Traits Support -----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,9 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/BuiltinTraits.h"
-#include <cassert>
-#include <cstring>
 using namespace clang;
 
 // static constexpr const char *TypeTraitNames[] = {...};

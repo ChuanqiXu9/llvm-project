@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.DeclOpenMP.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclOpenMP;
+import :AST.Expr;
+
 //===--- DeclOpenMP.cpp - Declaration OpenMP AST Node Implementation ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,11 +24,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclOpenMP.h"
-#include "clang/AST/Expr.h"
 
 using namespace clang;
 

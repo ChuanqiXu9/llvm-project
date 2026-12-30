@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CrossTU.CrossTranslationUnit.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTImporter;
+import :AST.Decl;
+import :AST.ParentMapContext;
+import :Basic.DiagnosticDriver;
+import :Basic.TargetInfo;
+import :CrossTU.CrossTUDiagnostic;
+import :CrossTU.CrossTranslationUnit;
+import :Driver.CreateASTUnitFromArgs;
+import :Frontend.ASTUnit;
+import :Frontend.CompilerInstance;
+import :Frontend.TextDiagnosticPrinter;
+import :StaticAnalyzer.Core.AnalyzerOptions;
+import :UnifiedSymbolResolution.USRGeneration;
+
 //===--- CrossTranslationUnit.cpp - -----------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -9,33 +30,6 @@
 //  This file implements the CrossTranslationUnit interface.
 //
 //===----------------------------------------------------------------------===//
-#include "clang/CrossTU/CrossTranslationUnit.h"
-#include "clang/AST/ASTImporter.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/ParentMapContext.h"
-#include "clang/Basic/DiagnosticDriver.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/CrossTU/CrossTUDiagnostic.h"
-#include "clang/Driver/CreateASTUnitFromArgs.h"
-#include "clang/Frontend/ASTUnit.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/TextDiagnosticPrinter.h"
-#include "clang/StaticAnalyzer/Core/AnalyzerOptions.h"
-#include "clang/UnifiedSymbolResolution/USRGeneration.h"
-#include "llvm/ADT/Statistic.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/IOSandbox.h"
-#include "llvm/Support/ManagedStatic.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/YAMLParser.h"
-#include "llvm/Support/raw_ostream.h"
-#include "llvm/TargetParser/Triple.h"
-#include <algorithm>
-#include <fstream>
-#include <optional>
-#include <sstream>
-#include <tuple>
 
 namespace clang {
 namespace cross_tu {

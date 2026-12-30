@@ -1,3 +1,10 @@
+module clang:impl.InstallAPI.HeaderFile.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import :InstallAPI.HeaderFile;
+
 //===- HeaderFile.cpp ------------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/InstallAPI/HeaderFile.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/TextAPI/Utils.h"
 
 using namespace llvm;
 namespace clang::installapi {

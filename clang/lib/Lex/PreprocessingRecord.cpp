@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.PreprocessingRecord.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.TokenKinds;
+import :Lex.MacroInfo;
+import :Lex.PreprocessingRecord;
+import :Lex.Token;
+
 //===- PreprocessingRecord.cpp - Record of Preprocessing ------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,25 +27,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/PreprocessingRecord.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Lex/MacroInfo.h"
-#include "clang/Lex/Token.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/iterator_range.h"
-#include "llvm/Support/Capacity.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
-#include <cstddef>
-#include <cstring>
-#include <iterator>
-#include <optional>
-#include <utility>
-#include <vector>
 
 using namespace clang;
 

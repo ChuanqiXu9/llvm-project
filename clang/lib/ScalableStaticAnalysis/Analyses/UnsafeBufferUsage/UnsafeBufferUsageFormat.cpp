@@ -1,3 +1,20 @@
+module clang:impl.ScalableStaticAnalysis.Analyses.UnsafeBufferUsage.UnsafeBufferUsageFormat.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTTypeTraits;
+import :AST.Decl;
+import :Frontend.SSAFOptions;
+import :ScalableStaticAnalysis.Analyses.EntityPointerLevel.EntityPointerLevel;
+import :ScalableStaticAnalysis.Analyses.EntityPointerLevel.EntityPointerLevelFormat;
+import :ScalableStaticAnalysis.Analyses.UnsafeBufferUsage.UnsafeBufferUsage;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.Serialization.JSONFormat;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor;
+import :impl.ScalableStaticAnalysis.Analyses.SSAFAnalysesCommon;
+
 //===- UnsafeBufferUsageFormat.cpp ----------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "SSAFAnalysesCommon.h"
-#include "clang/ScalableStaticAnalysis/Analyses/EntityPointerLevel/EntityPointerLevel.h"
-#include "clang/ScalableStaticAnalysis/Analyses/EntityPointerLevel/EntityPointerLevelFormat.h"
-#include "clang/ScalableStaticAnalysis/Analyses/UnsafeBufferUsage/UnsafeBufferUsage.h"
-#include "clang/ScalableStaticAnalysis/Core/Serialization/JSONFormat.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/JSON.h"
 
 using namespace clang;
 using namespace ssaf;

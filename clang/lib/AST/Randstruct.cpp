@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.Randstruct.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.Randstruct;
+import :Basic.Diagnostic;
+
 //===--- Randstruct.cpp ---------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,18 +25,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/Randstruct.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h" // For StaticAssertDecl
-#include "clang/Basic/Diagnostic.h"
-#include "llvm/ADT/SmallVector.h"
 
-#include <algorithm>
-#include <random>
-#include <set>
-#include <string>
 
 using clang::ASTContext;
 using clang::FieldDecl;

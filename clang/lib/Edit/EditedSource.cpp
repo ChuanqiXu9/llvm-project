@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Edit.EditedSource.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CharInfo;
+import :Basic.Diagnostic;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Edit.Commit;
+import :Edit.EditedSource;
+import :Edit.EditsReceiver;
+import :Edit.FileOffset;
+import :Lex.Lexer;
+
 //===- EditedSource.cpp - Collection of source edits ----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,22 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Edit/EditedSource.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Edit/Commit.h"
-#include "clang/Edit/EditsReceiver.h"
-#include "clang/Edit/FileOffset.h"
-#include "clang/Lex/Lexer.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/Twine.h"
-#include <cassert>
-#include <tuple>
-#include <utility>
 
 using namespace clang;
 using namespace edit;

@@ -1,3 +1,10 @@
+module clang:impl.Serialization.ObjectFilePCHContainerReader.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import :Serialization.ObjectFilePCHContainerReader;
+
 //===--- ObjectFilePCHContainerReader.cpp ---------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Serialization/ObjectFilePCHContainerReader.h"
-#include "llvm/Object/COFF.h"
-#include "llvm/Object/ObjectFile.h"
-#include "llvm/Support/Alignment.h"
-#include "llvm/Support/MemoryBuffer.h"
 
 using namespace clang;
 

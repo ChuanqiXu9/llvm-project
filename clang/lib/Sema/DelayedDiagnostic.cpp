@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.DelayedDiagnostic.tu;
+
+import std.compat;
+import llvm.core;
+import :Sema.DelayedDiagnostic;
+
 //===- DelayedDiagnostic.cpp - Delayed declarator diagnostics -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -14,8 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/DelayedDiagnostic.h"
-#include <cstring>
 
 using namespace clang;
 using namespace sema;

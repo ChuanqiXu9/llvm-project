@@ -2,12 +2,23 @@ set(LLVM_LINK_COMPONENTS
   Support
   )
 
+file(GLOB_RECURSE CLANGREWRITE_PUB_MODULES_0 CONFIGURE_DEPENDS "${CLANG_SOURCE_DIR}/include/clang/Rewrite/Core/*.cppm")
+file(GLOB_RECURSE CLANGREWRITE_PRIV_MODULES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cppm")
+
 add_clang_library(clangRewrite
-  HTMLRewrite.cpp
-  Rewriter.cpp
-  TokenRewriter.cpp
+
+  MODULE_SOURCES
+  ${CLANGREWRITE_PUB_MODULES_0}
+  ${CLANGREWRITE_PRIV_MODULES}
+  ${CMAKE_CURRENT_SOURCE_DIR}/HTMLRewrite.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/Rewriter.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/TokenRewriter.cpp
+
+  LLVM_MODULES
+  clang_llvm_core_module
 
   LINK_LIBS
   clangBasic
   clangLex
+  
   )

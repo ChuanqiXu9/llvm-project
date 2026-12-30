@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.Rewrite.RewriteMacros.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.SourceManager;
+import :Lex.Preprocessor;
+import :Rewrite.Core.Rewriter;
+import :Rewrite.Frontend.Rewriters;
+
 //===--- RewriteMacros.cpp - Rewrite macros into their expansions ---------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,12 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Rewrite/Core/Rewriter.h"
-#include "clang/Rewrite/Frontend/Rewriters.h"
-#include "llvm/ADT/RewriteBuffer.h"
-#include <cstdio>
 
 using namespace clang;
 using llvm::RewriteBuffer;

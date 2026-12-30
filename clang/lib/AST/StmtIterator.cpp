@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.StmtIterator.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.StmtIterator;
+import :AST.Type;
+import :Basic.LLVM;
+
 //===- StmtIterator.cpp - Iterators for Statements ------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/StmtIterator.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/LLVM.h"
-#include <cassert>
-#include <cstdint>
 
 using namespace clang;
 

@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.WatchedLiteralsSolver.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.FlowSensitive.CNFFormula;
+import :Analysis.FlowSensitive.Formula;
+import :Analysis.FlowSensitive.Solver;
+import :Analysis.FlowSensitive.WatchedLiteralsSolver;
+
 //===- WatchedLiteralsSolver.cpp --------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,17 +23,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include <cassert>
-#include <vector>
 
-#include "clang/Analysis/FlowSensitive/CNFFormula.h"
-#include "clang/Analysis/FlowSensitive/Formula.h"
-#include "clang/Analysis/FlowSensitive/Solver.h"
-#include "clang/Analysis/FlowSensitive/WatchedLiteralsSolver.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/STLExtras.h"
 
 
 namespace clang {

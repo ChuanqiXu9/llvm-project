@@ -1,3 +1,26 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaExprMember.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.TypeBase;
+import :Lex.Preprocessor;
+import :Sema.Lookup;
+import :Sema.Overload;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.SemaHLSL;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenMP;
+
 //===--- SemaExprMember.cpp - Semantic Analysis for Expressions -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -9,21 +32,6 @@
 //  This file implements semantic analysis member access expressions.
 //
 //===----------------------------------------------------------------------===//
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/TypeBase.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Overload.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/SemaHLSL.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaOpenMP.h"
 
 using namespace clang;
 using namespace sema;

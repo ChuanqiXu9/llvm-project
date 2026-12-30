@@ -1,3 +1,29 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaTypeTraits.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.APValue;
+import :AST.ComparisonCategories;
+import :AST.DeclCXX;
+import :AST.ExprCXX;
+import :AST.Mangle;
+import :AST.TemplateBase;
+import :AST.Type;
+import :Basic.BuiltinTraits;
+import :Basic.DiagnosticIDs;
+import :Basic.DiagnosticParse;
+import :Basic.DiagnosticSema;
+import :Basic.Specifiers;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.Overload;
+import :Sema.Sema;
+import :Sema.SemaHLSL;
+
 //===----- SemaTypeTraits.cpp - Semantic Analysis for C++ Type Traits -----===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,25 +36,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/APValue.h"
-#include "clang/AST/ComparisonCategories.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/Mangle.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/BuiltinTraits.h"
-#include "clang/Basic/DiagnosticIDs.h"
-#include "clang/Basic/DiagnosticParse.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Overload.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaHLSL.h"
-#include "llvm/ADT/STLExtras.h"
 
 using namespace clang;
 

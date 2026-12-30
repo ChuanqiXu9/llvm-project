@@ -1,3 +1,53 @@
+module;
+#include "LLVMMacros.h"
+#include "ByteCodeMacros.h"
+
+module clang:impl.AST.ByteCode.InterpBuiltinObjectSize.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.APValue;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.Attr;
+import :AST.ComparisonCategories;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.OptionalDiagnostic;
+import :AST.RecordLayout;
+import :AST.Reflection;
+import :AST.Stmt;
+import :AST.TypeBase;
+import :Basic.BuiltinTraits;
+import :Basic.SourceLocation;
+import :impl.AST.ByteCode.Block;
+import :impl.AST.ByteCode.Context;
+import :impl.AST.ByteCode.DeclOrExpr;
+import :impl.AST.ByteCode.Descriptor;
+import :impl.AST.ByteCode.DynamicAllocator;
+import :impl.AST.ByteCode.FixedPoint;
+import :impl.AST.ByteCode.Floating;
+import :impl.AST.ByteCode.Frame;
+import :impl.AST.ByteCode.FrameAllocator;
+import :impl.AST.ByteCode.Function;
+import :impl.AST.ByteCode.InitMap;
+import :impl.AST.ByteCode.IntegralAP;
+import :impl.AST.ByteCode.InterpFrame;
+import :impl.AST.ByteCode.InterpHelpers;
+import :impl.AST.ByteCode.InterpStack;
+import :impl.AST.ByteCode.InterpState;
+import :impl.AST.ByteCode.MemberPointer;
+import :impl.AST.ByteCode.Pointer;
+import :impl.AST.ByteCode.PrimType;
+import :impl.AST.ByteCode.Primitives;
+import :impl.AST.ByteCode.Record;
+import :impl.AST.ByteCode.Reflect;
+import :impl.AST.ByteCode.Source;
+import :impl.AST.ByteCode.State;
+import :impl.AST.ExprConstShared;
+
 //===------------- InterpBuiltinObjectSize.cpp ------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -9,10 +59,6 @@
 // Implementation of the frontend part of the __builtin_object_size and
 // __builtin_dynamic_object_size builtins.
 
-#include "InterpHelpers.h"
-#include "Pointer.h"
-#include "Record.h"
-#include "clang/AST/RecordLayout.h"
 
 using namespace clang;
 using namespace clang::interp;

@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ASTImporterLookupTable.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTImporterLookupTable;
+import :AST.Decl;
+import :AST.RecursiveASTVisitor;
+
 //===- ASTImporterLookupTable.cpp - ASTImporter specific lookup -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,10 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTImporterLookupTable.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/RecursiveASTVisitor.h"
-#include "llvm/Support/FormatVariadic.h"
 
 namespace clang {
 

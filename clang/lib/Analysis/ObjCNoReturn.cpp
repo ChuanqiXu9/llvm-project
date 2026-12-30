@@ -1,3 +1,10 @@
+module clang:impl.Analysis.ObjCNoReturn.tu;
+
+import std.compat;
+import :AST.ASTContext;
+import :AST.ExprObjC;
+import :Analysis.DomainSpecific.ObjCNoReturn;
+
 //= ObjCNoReturn.cpp - Handling of Cocoa APIs known not to return --*- C++ -*---
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,9 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/Analysis/DomainSpecific/ObjCNoReturn.h"
 
 using namespace clang;
 

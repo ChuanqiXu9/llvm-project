@@ -1,3 +1,18 @@
+module clang:impl.StaticAnalyzer.Checkers.DebugCheckers.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.Analyses.Dominators;
+import :Analysis.Analyses.LiveVariables;
+import :Analysis.CallGraph;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.PathSensitive.AnalysisManager;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Core.PathSensitive.ExplodedGraph;
+import :StaticAnalyzer.Core.PathSensitive.ExprEngine;
+
 //==- DebugCheckers.cpp - Debugging Checkers ---------------------*- C++ -*-==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,17 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Checkers/BuiltinCheckerRegistration.h"
-#include "clang/Analysis/Analyses/Dominators.h"
-#include "clang/Analysis/Analyses/LiveVariables.h"
-#include "clang/Analysis/CallGraph.h"
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugType.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/AnalysisManager.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ExplodedGraph.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ExprEngine.h"
-#include "llvm/Support/Process.h"
 
 using namespace clang;
 using namespace ento;

@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.RawCommentList.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Comment;
+import :AST.CommentBriefParser;
+import :AST.CommentCommandTraits;
+import :AST.CommentLexer;
+import :AST.CommentParser;
+import :AST.CommentSema;
+import :AST.RawCommentList;
+import :Basic.CharInfo;
+
 //===--- RawCommentList.cpp - Processing raw comments -----------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,16 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/RawCommentList.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Comment.h"
-#include "clang/AST/CommentBriefParser.h"
-#include "clang/AST/CommentCommandTraits.h"
-#include "clang/AST/CommentLexer.h"
-#include "clang/AST/CommentParser.h"
-#include "clang/AST/CommentSema.h"
-#include "clang/Basic/CharInfo.h"
-#include "llvm/Support/Allocator.h"
 
 using namespace clang;
 

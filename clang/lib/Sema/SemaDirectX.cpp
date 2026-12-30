@@ -1,3 +1,9 @@
+module clang:impl.Sema.SemaDirectX.tu;
+
+import std.compat;
+import :Sema.Sema;
+import :Sema.SemaDirectX;
+
 //===- SemaDirectX.cpp - Semantic Analysis for DirectX constructs----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -8,8 +14,6 @@
 // This implements Semantic Analysis for DirectX constructs.
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaDirectX.h"
-#include "clang/Sema/Sema.h"
 
 namespace clang {
 

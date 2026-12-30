@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Analyses.SharedLexicalRepresentation.EntitySourceLocationExtractor.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DynamicRecursiveASTVisitor;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :ScalableStaticAnalysis.Analyses.SharedLexicalRepresentation.SharedLexicalRepresentation;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.TUSummary.ExtractorRegistry;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor;
+
 //===- EntitySourceLocationExtractor.cpp ----------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,28 +25,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/ScalableStaticAnalysis/Analyses/SharedLexicalRepresentation/SharedLexicalRepresentation.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityId.h"
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/ExtractorRegistry.h"
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/TUSummaryBuilder.h"
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/TUSummaryExtractor.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/IOSandbox.h"
-#include "llvm/Support/Path.h"
 
-#include <map>
-#include <memory>
-#include <optional>
-#include <utility>
-#include <vector>
 
 namespace clang::ssaf {
 extern EntitySourceLocationsSummary

@@ -1,3 +1,10 @@
+module clang:impl.AST.CommentBriefParser.tu;
+
+import std.compat;
+import :AST.CommentBriefParser;
+import :AST.CommentCommandTraits;
+import :Basic.CharInfo;
+
 //===--- CommentBriefParser.cpp - Dumb comment parser ---------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/CommentBriefParser.h"
-#include "clang/AST/CommentCommandTraits.h"
-#include "clang/Basic/CharInfo.h"
 
 namespace clang {
 namespace comments {

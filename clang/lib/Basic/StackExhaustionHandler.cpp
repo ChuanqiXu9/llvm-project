@@ -1,3 +1,9 @@
+module clang:impl.Basic.StackExhaustionHandler.tu;
+
+import std.compat;
+import :Basic.Stack;
+import :Basic.StackExhaustionHandler;
+
 //===--- StackExhaustionHandler.cpp -  - A utility for warning once when close
 // to out of stack space -------*- C++ -*-===//
 //
@@ -12,8 +18,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/StackExhaustionHandler.h"
-#include "clang/Basic/Stack.h"
 
 void clang::StackExhaustionHandler::runWithSufficientStackSpace(
     SourceLocation Loc, llvm::function_ref<void()> Fn) {

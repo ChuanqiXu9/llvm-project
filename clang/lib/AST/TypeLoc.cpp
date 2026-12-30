@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.TypeLoc.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConcept;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.NestedNameSpecifier;
+import :AST.TemplateBase;
+import :AST.TemplateName;
+import :AST.TypeLoc;
+import :AST.TypeLocVisitor;
+import :Basic.SourceLocation;
+import :Basic.Specifiers;
+
 //===- TypeLoc.cpp - Type Source Info Wrapper -----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,25 +30,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/TypeLoc.h"
-#include "clang/AST/ASTConcept.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/TypeLocVisitor.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Specifiers.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/MathExtras.h"
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <cstring>
 
 using namespace clang;
 

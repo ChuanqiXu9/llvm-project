@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Tooling.Core.Diagnostic.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Tooling.Core.Diagnostic;
+
 //===--- Diagnostic.cpp - Framework for clang diagnostics tools ----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Tooling/Core/Diagnostic.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/ADT/STLExtras.h"
 
 namespace clang {
 namespace tooling {

@@ -1,3 +1,9 @@
+module clang:impl.Basic.DarwinSDKInfo.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DarwinSDKInfo;
+
 //===--- DarwinSDKInfo.cpp - SDK Information parser for darwin - ----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,14 +12,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/DarwinSDKInfo.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/ErrorOr.h"
-#include "llvm/Support/JSON.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/Path.h"
-#include "llvm/TargetParser/ARMTargetParser.h"
-#include <optional>
 
 using namespace clang;
 

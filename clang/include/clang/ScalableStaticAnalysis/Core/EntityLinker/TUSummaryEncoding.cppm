@@ -1,0 +1,70 @@
+export module clang:ScalableStaticAnalysis.Core.EntityLinker.TUSummaryEncoding;
+
+export import std.compat;
+export import llvm.core;
+export import :ScalableStaticAnalysis.Core.EntityLinker.EntitySummaryEncoding;
+export import :ScalableStaticAnalysis.Core.Model.BuildNamespace;
+export import :ScalableStaticAnalysis.Core.Model.EntityId;
+export import :ScalableStaticAnalysis.Core.Model.EntityIdTable;
+export import :ScalableStaticAnalysis.Core.Model.EntityLinkage;
+export import :ScalableStaticAnalysis.Core.Model.SummaryName;
+
+//===- TUSummaryEncoding.h --------------------------------------*- C++ -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// This file defines the TUSummaryEncoding class, which represents a
+// translation unit summary in its serialized, format-specific encoding.
+//
+//===----------------------------------------------------------------------===//
+
+
+
+export namespace clang::ssaf {
+
+class StaticLibraryCreateCLI;
+
+/// Represents a translation unit summary in its serialized encoding.
+///
+/// TUSummaryEncoding holds entity summary data in a format-specific encoding
+/// that can be manipulated by the entity linker without deserializing the
+/// full EntitySummary objects. This enables efficient entity ID patching
+/// during the linking process.
+class TUSummaryEncoding {
+  friend class EntityLinker;
+  friend class SerializationFormat;
+  friend class StaticLibrary;
+  friend class StaticLibraryCreateCLI;
+  friend class TestFixture;
+
+  // Target triple of the translation unit.
+  llvm::Triple TargetTriple;
+
+  // The namespace identifying this translation unit.
+  BuildNamespace TUNamespace;
+
+  // Maps entity names to their unique identifiers within this TU.
+  EntityIdTable IdTable;
+
+  // Maps entity IDs to their linkage properties (None, Internal, External).
+  std::map<EntityId, EntityLinkage> LinkageTable;
+
+  // Encoded summary data organized by summary type and entity ID.
+  std::map<SummaryName,
+           std::map<EntityId, std::unique_ptr<EntitySummaryEncoding>>>
+      Data;
+
+public:
+  TUSummaryEncoding(llvm::Triple TargetTriple, BuildNamespace TUNamespace)
+      : TargetTriple(std::move(TargetTriple)),
+        TUNamespace(std::move(TUNamespace)) {}
+
+  const llvm::Triple &getTargetTriple() const { return TargetTriple; }
+};
+
+} // namespace clang::ssaf
+

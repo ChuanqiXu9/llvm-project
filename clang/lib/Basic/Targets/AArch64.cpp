@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Targets.AArch64.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Diagnostic;
+import :Basic.LangOptions;
+import :Basic.MacroBuilder;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :impl.Basic.TargetDefines;
+import :impl.Basic.Targets;
+import :impl.Basic.Targets.AArch64;
+import :impl.Basic.Targets.OSTargets;
+
 //===--- AArch64.cpp - Implement AArch64 target feature support -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,18 +27,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "AArch64.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/ADT/APSInt.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/TargetParser/AArch64TargetParser.h"
-#include "llvm/TargetParser/ARMTargetParserCommon.h"
-#include "llvm/TargetParser/Triple.h"
-#include <optional>
 
 using namespace clang;
 using namespace clang::targets;

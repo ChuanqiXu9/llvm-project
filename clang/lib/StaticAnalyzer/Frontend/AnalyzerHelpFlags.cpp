@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Frontend.AnalyzerHelpFlags.tu;
+
+import std.compat;
+import :Frontend.CompilerInstance;
+import :StaticAnalyzer.Core.AnalyzerOptions;
+import :StaticAnalyzer.Core.CheckerManager;
+import :StaticAnalyzer.Frontend.AnalyzerHelpFlags;
+import :StaticAnalyzer.Frontend.CheckerRegistry;
+
 //===--- CheckerRegistration.cpp - Registration for the Analyzer Checkers -===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Frontend/AnalyzerHelpFlags.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/StaticAnalyzer/Core/AnalyzerOptions.h"
-#include "clang/StaticAnalyzer/Core/CheckerManager.h"
-#include "clang/StaticAnalyzer/Frontend/CheckerRegistry.h"
-#include <memory>
 
 using namespace clang;
 using namespace ento;

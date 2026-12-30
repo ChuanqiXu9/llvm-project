@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.PPLexerChange.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.FileManager;
+import :Basic.SourceManager;
+import :Lex.HeaderSearch;
+import :Lex.LexDiagnostic;
+import :Lex.MacroInfo;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorOptions;
+
 //===--- PPLexerChange.cpp - Handle changing lexers in the preprocessor ---===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,18 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/LexDiagnostic.h"
-#include "clang/Lex/MacroInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/MemoryBufferRef.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include <optional>
 
 using namespace clang;
 

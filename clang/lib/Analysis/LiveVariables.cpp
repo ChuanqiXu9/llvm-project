@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.LiveVariables.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Stmt;
+import :AST.StmtVisitor;
+import :Analysis.Analyses.LiveVariables;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.CFG;
+import :Analysis.FlowSensitive.DataflowWorklist;
+import :Basic.SourceManager;
+
 //=- LiveVariables.cpp - Live Variable Analysis for Source CFGs ----------*-==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,19 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/LiveVariables.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Analysis/FlowSensitive/DataflowWorklist.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/raw_ostream.h"
-#include <optional>
-#include <vector>
 
 using namespace clang;
 

@@ -1,3 +1,57 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+
+module clang:impl.Driver.ToolChains.Clang.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import llvm.ir;
+import :Basic.CLWarnings;
+import :Basic.CodeGenOptions;
+import :Basic.Cuda;
+import :Basic.HeaderInclude;
+import :Basic.LangOptions;
+import :Basic.MakeSupport;
+import :Basic.ObjCRuntime;
+import :Basic.TargetID;
+import :Basic.Version;
+import :Driver.Action;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.CudaInstallationDetector;
+import :Driver.Distro;
+import :Driver.Driver;
+import :Driver.InputInfo;
+import :Driver.LazyDetector;
+import :Driver.Multilib;
+import :Driver.RocmInstallationDetector;
+import :Driver.SanitizerArgs;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Driver.Types;
+import :Driver.XRayArgs;
+import :Options.OptionUtils;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.AArch64;
+import :impl.Driver.ToolChains.Arch.ARM;
+import :impl.Driver.ToolChains.Arch.CSKY;
+import :impl.Driver.ToolChains.Arch.LoongArch;
+import :impl.Driver.ToolChains.Arch.Mips;
+import :impl.Driver.ToolChains.Arch.PPC;
+import :impl.Driver.ToolChains.Arch.RISCV;
+import :impl.Driver.ToolChains.Arch.Sparc;
+import :impl.Driver.ToolChains.Arch.SystemZ;
+import :impl.Driver.ToolChains.Clang;
+import :impl.Driver.ToolChains.Cuda;
+import :impl.Driver.ToolChains.Gnu;
+import :impl.Driver.ToolChains.Hexagon;
+import :impl.Driver.ToolChains.Linux;
+import :impl.Driver.ToolChains.MSVC;
+import :impl.Driver.ToolChains.PS4CPU;
+
 //===-- Clang.cpp - Clang+LLVM ToolChain Implementations --------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,66 +60,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Clang.h"
-#include "Arch/AArch64.h"
-#include "Arch/ARM.h"
-#include "Arch/CSKY.h"
-#include "Arch/LoongArch.h"
-#include "Arch/Mips.h"
-#include "Arch/PPC.h"
-#include "Arch/RISCV.h"
-#include "Arch/Sparc.h"
-#include "Arch/SystemZ.h"
-#include "Hexagon.h"
-#include "PS4CPU.h"
-#include "ToolChains/Cuda.h"
-#include "clang/Basic/CLWarnings.h"
-#include "clang/Basic/CodeGenOptions.h"
-#include "clang/Basic/HeaderInclude.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/MakeSupport.h"
-#include "clang/Basic/ObjCRuntime.h"
-#include "clang/Basic/TargetID.h"
-#include "clang/Basic/Version.h"
-#include "clang/Config/config.h"
-#include "clang/Driver/Action.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Distro.h"
-#include "clang/Driver/InputInfo.h"
-#include "clang/Driver/SanitizerArgs.h"
-#include "clang/Driver/Types.h"
-#include "clang/Driver/XRayArgs.h"
-#include "clang/Options/OptionUtils.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/ADT/SmallSet.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringSet.h"
-#include "llvm/BinaryFormat/Magic.h"
-#include "llvm/Config/llvm-config.h"
-#include "llvm/Frontend/Debug/Options.h"
-#include "llvm/Object/ObjectFile.h"
-#include "llvm/Object/OffloadBinary.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/ProfileData/InstrProfReader.h"
-#include "llvm/Support/CodeGen.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/MathExtras.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/Process.h"
-#include "llvm/Support/YAMLParser.h"
-#include "llvm/TargetParser/AArch64TargetParser.h"
-#include "llvm/TargetParser/ARMTargetParserCommon.h"
-#include "llvm/TargetParser/Host.h"
-#include "llvm/TargetParser/LoongArchTargetParser.h"
-#include "llvm/TargetParser/PPCTargetParser.h"
-#include "llvm/TargetParser/RISCVISAInfo.h"
-#include "llvm/TargetParser/RISCVTargetParser.h"
-#include <cctype>
-#include <iterator>
-#include <optional>
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

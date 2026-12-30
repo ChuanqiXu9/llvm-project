@@ -1,3 +1,11 @@
+module clang:impl.StaticAnalyzer.Core.AnalysisManager.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticDriver;
+import :Basic.SourceManager;
+import :StaticAnalyzer.Core.PathSensitive.AnalysisManager;
+
 //===-- AnalysisManager.cpp -------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/AnalysisManager.h"
-#include "clang/Basic/DiagnosticDriver.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringSwitch.h"
 
 using namespace clang;
 using namespace ento;

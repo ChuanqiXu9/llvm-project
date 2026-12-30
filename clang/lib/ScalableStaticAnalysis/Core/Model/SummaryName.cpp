@@ -1,3 +1,8 @@
+module clang:impl.ScalableStaticAnalysis.Core.Model.SummaryName.tu;
+
+import std.compat;
+import :ScalableStaticAnalysis.Core.Model.SummaryName;
+
 //===- SummaryName.cpp ----------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/Model/SummaryName.h"
 
 namespace clang::ssaf {
 

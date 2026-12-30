@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.MPI_Checker.MPIFunctionClassifier.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Checkers.MPIFunctionClassifier;
+
 //===-- MPIFunctionClassifier.cpp - classifies MPI functions ----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,8 +20,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Checkers/MPIFunctionClassifier.h"
-#include "llvm/ADT/STLExtras.h"
 
 namespace clang {
 namespace ento {

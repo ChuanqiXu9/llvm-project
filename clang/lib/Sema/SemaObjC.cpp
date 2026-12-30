@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaObjC.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTMutationListener;
+import :AST.EvaluatedExprVisitor;
+import :AST.StmtObjC;
+import :Basic.DiagnosticSema;
+import :Lex.Preprocessor;
+import :Sema.Attr;
+import :Sema.Lookup;
+import :Sema.ParsedAttr;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaObjC;
+import :Sema.TemplateDeduction;
+
 //===----- SemaObjC.cpp ---- Semantic Analysis for Objective-C ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,19 +30,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaObjC.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/EvaluatedExprVisitor.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Attr.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/TemplateDeduction.h"
-#include "llvm/Support/ConvertUTF.h"
 
 namespace clang {
 

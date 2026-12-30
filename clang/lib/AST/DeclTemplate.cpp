@@ -1,3 +1,27 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.DeclTemplate.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTMutationListener;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.DeclarationName;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExternalASTSource;
+import :AST.ODRHash;
+import :AST.TemplateBase;
+import :AST.TemplateName;
+import :AST.Type;
+import :AST.TypeLoc;
+import :Basic.Builtins;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+
 //===- DeclTemplate.cpp - Template Declaration AST Node Implementation ----===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,31 +34,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExternalASTSource.h"
-#include "clang/AST/ODRHash.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/ADT/PointerUnion.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
-#include <optional>
-#include <utility>
 
 using namespace clang;
 

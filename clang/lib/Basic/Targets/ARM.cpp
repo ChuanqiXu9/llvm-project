@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Targets.ARM.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Builtins;
+import :Basic.Diagnostic;
+import :Basic.LangOptions;
+import :Basic.MacroBuilder;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.TargetDefines;
+import :impl.Basic.Targets;
+import :impl.Basic.Targets.ARM;
+import :impl.Basic.Targets.OSTargets;
+
 //===--- ARM.cpp - Implement ARM target feature support -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,13 +29,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ARM.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/TargetParser/ARMTargetParser.h"
 
 using namespace clang;
 using namespace clang::targets;

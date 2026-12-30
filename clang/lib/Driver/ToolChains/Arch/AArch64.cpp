@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.Arch.AArch64.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CommonArgs;
+import :Driver.Driver;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.AArch64;
+
 //===--- AArch64.cpp - AArch64 (not ARM) Helpers for Tools ------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "AArch64.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Options/Options.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/TargetParser/AArch64TargetParser.h"
-#include "llvm/TargetParser/Host.h"
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

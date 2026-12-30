@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.Compilation.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.LLVM;
+import :Driver.Action;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.Driver;
+import :Driver.Job;
+import :Driver.ToolChain;
+import :Driver.Util;
+import :Options.Options;
+import :impl.Driver.ClangCLArgs;
+
 //===- Compilation.cpp - Compilation Task Implementation ------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,32 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Driver/Compilation.h"
-#include "ClangCLArgs.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Driver/Action.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/Job.h"
-#include "clang/Driver/ToolChain.h"
-#include "clang/Driver/Util.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Option/OptSpecifier.h"
-#include "llvm/Option/Option.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/ThreadPool.h"
-#include "llvm/Support/Threading.h"
-#include "llvm/Support/raw_ostream.h"
-#include "llvm/TargetParser/Triple.h"
-#include <algorithm>
-#include <cassert>
-#include <optional>
-#include <string>
-#include <system_error>
-#include <utility>
 
 using namespace clang;
 using namespace driver;

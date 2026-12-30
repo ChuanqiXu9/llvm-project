@@ -1,3 +1,18 @@
+module clang:impl.Parse.ParseAST.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.ExternalASTSource;
+import :AST.Stmt;
+import :Parse.ParseAST;
+import :Parse.Parser;
+import :Sema.CodeCompleteConsumer;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Sema;
+import :Sema.SemaConsumer;
+
 //===--- ParseAST.cpp - Provide the clang::ParseAST method ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,19 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Parse/ParseAST.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ExternalASTSource.h"
-#include "clang/AST/Stmt.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Sema/CodeCompleteConsumer.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaConsumer.h"
-#include "llvm/Support/CrashRecoveryContext.h"
-#include "llvm/Support/TimeProfiler.h"
-#include <memory>
 
 using namespace clang;
 

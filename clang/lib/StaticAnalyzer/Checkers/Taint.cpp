@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.Taint.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Checkers.Taint;
+import :StaticAnalyzer.Core.BugReporter.BugReporter;
+import :StaticAnalyzer.Core.PathSensitive.AnalysisManager;
+import :StaticAnalyzer.Core.PathSensitive.ProgramStateTrait;
+
 //=== Taint.cpp - Taint tracking and basic propagation rules. ------*- C++ -*-//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,11 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Checkers/Taint.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugReporter.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/AnalysisManager.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramStateTrait.h"
-#include <optional>
 
 using namespace clang;
 using namespace ento;

@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGenUtils.ExprUtils.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.ExprCXX;
+import :CodeGenUtils.ExprUtils;
+
 //===--- ExprUtils.cpp - Shared expression emission queries ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGenUtils/ExprUtils.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/ExprCXX.h"
 
 namespace clang::CodeGenUtils {
 

@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseCXXInlineMethods.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclTemplate;
+import :Basic.DiagnosticParse;
+import :Basic.DiagnosticSema;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.DeclSpec;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Lookup;
+import :Sema.Scope;
+
 //===--- ParseCXXInlineMethods.cpp - C++ class inline methods parsing------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,16 +27,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DeclTemplate.h"
-#include "clang/Basic/DiagnosticParse.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Scope.h"
-#include "llvm/ADT/ScopeExit.h"
 
 using namespace clang;
 

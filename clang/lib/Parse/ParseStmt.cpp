@@ -1,3 +1,27 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseStmt.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.PrettyDeclStackTrace;
+import :Basic.Attributes;
+import :Basic.PrettyStackTrace;
+import :Basic.TargetInfo;
+import :Basic.TokenKinds;
+import :Parse.LoopHint;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.DeclSpec;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Scope;
+import :Sema.SemaCodeCompletion;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenACC;
+import :Sema.SemaOpenMP;
+import :Sema.TypoCorrection;
+
 //===--- ParseStmt.cpp - Statement and Block Parser -----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,25 +35,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/PrettyDeclStackTrace.h"
-#include "clang/Basic/Attributes.h"
-#include "clang/Basic/PrettyStackTrace.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Parse/LoopHint.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/SemaCodeCompletion.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaOpenACC.h"
-#include "clang/Sema/SemaOpenMP.h"
-#include "clang/Sema/TypoCorrection.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/ScopeExit.h"
-#include <optional>
 
 using namespace clang;
 

@@ -1,3 +1,8 @@
+module clang:impl.Lex.UnicodeCharSetsGenerated.tu;
+
+import std.compat;
+import llvm.core;
+
 //===----------------------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,7 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "llvm/Support/UnicodeCharRanges.h"
 
 using llvm::sys::UnicodeCharRange;
 using CharRanges = llvm::sys::UnicodeCharSet::CharRanges;

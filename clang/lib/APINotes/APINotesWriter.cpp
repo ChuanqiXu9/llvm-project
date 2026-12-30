@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.APINotes.APINotesWriter.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :APINotes.APINotesWriter;
+import :APINotes.Types;
+import :Basic.FileManager;
+import :impl.APINotes.APINotesFormat;
+
 //===-- APINotesWriter.cpp - API Notes Writer -------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,16 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/APINotes/APINotesWriter.h"
-#include "APINotesFormat.h"
-#include "clang/APINotes/Types.h"
-#include "clang/Basic/FileManager.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/StringMap.h"
-#include "llvm/Bitstream/BitstreamWriter.h"
-#include "llvm/Support/DJB.h"
-#include "llvm/Support/OnDiskHashTable.h"
-#include "llvm/Support/VersionTuple.h"
 
 namespace clang {
 namespace api_notes {

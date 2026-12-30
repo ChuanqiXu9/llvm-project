@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaObjCProperty.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTMutationListener;
+import :AST.DeclObjC;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :Basic.SourceManager;
+import :Lex.Lexer;
+import :Lex.Preprocessor;
+import :Sema.Initialization;
+import :Sema.SemaObjC;
+
 //===--- SemaObjCProperty.cpp - Semantic Analysis for ObjC @property ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,16 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/SemaObjC.h"
-#include "llvm/ADT/DenseSet.h"
 
 using namespace clang;
 

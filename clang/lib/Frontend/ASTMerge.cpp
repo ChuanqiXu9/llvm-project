@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.ASTMerge.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.ASTImporter;
+import :AST.ASTImporterSharedState;
+import :Basic.Diagnostic;
+import :Frontend.ASTUnit;
+import :Frontend.CompilerInstance;
+import :Frontend.FrontendActions;
+
 //===-- ASTMerge.cpp - AST Merging Frontend Action --------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,14 +21,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Frontend/ASTUnit.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTDiagnostic.h"
-#include "clang/AST/ASTImporter.h"
-#include "clang/AST/ASTImporterSharedState.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/FrontendActions.h"
 
 using namespace clang;
 

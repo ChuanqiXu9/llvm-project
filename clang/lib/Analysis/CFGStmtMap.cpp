@@ -1,3 +1,10 @@
+module clang:impl.Analysis.CFGStmtMap.tu;
+
+import std.compat;
+import :AST.ParentMap;
+import :Analysis.CFG;
+import :Analysis.CFGStmtMap;
+
 //===--- CFGStmtMap.h - Map from Stmt* to CFGBlock* -----------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,10 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ParentMap.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Analysis/CFGStmtMap.h"
-#include <optional>
 
 using namespace clang;
 

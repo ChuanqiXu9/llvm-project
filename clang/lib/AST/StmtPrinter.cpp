@@ -1,3 +1,44 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.StmtPrinter.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclOpenACC;
+import :AST.DeclOpenMP;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.NestedNameSpecifier;
+import :AST.OpenMPClause;
+import :AST.PrettyPrinter;
+import :AST.Stmt;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.StmtVisitor;
+import :AST.TemplateBase;
+import :AST.Type;
+import :Basic.BuiltinTraits;
+import :Basic.IdentifierTable;
+import :Basic.JsonSupport;
+import :Basic.LLVM;
+import :Basic.Lambda;
+import :Basic.OpenMPKinds;
+import :Basic.OperatorKinds;
+import :Basic.SourceLocation;
+import :Lex.Lexer;
+
 //===- StmtPrinter.cpp - Printing implementation for Stmt ASTs ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,50 +52,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclOpenACC.h"
-#include "clang/AST/DeclOpenMP.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/ExprOpenMP.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/OpenMPClause.h"
-#include "clang/AST/PrettyPrinter.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/AST/StmtOpenMP.h"
-#include "clang/AST/StmtSYCL.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/BuiltinTraits.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/JsonSupport.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/Lambda.h"
-#include "clang/Basic/OpenMPKinds.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Lex/Lexer.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/Sequence.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <optional>
-#include <string>
 
 using namespace clang;
 

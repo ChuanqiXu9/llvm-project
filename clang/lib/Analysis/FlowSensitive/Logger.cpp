@@ -1,3 +1,11 @@
+module clang:impl.Analysis.FlowSensitive.Logger.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.FlowSensitive.AdornedCFG;
+import :Analysis.FlowSensitive.Logger;
+import :Analysis.FlowSensitive.TypeErasedDataflowAnalysis;
+
 //===-- Logger.cpp --------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/Logger.h"
-#include "clang/Analysis/FlowSensitive/AdornedCFG.h"
-#include "clang/Analysis/FlowSensitive/TypeErasedDataflowAnalysis.h"
-#include "llvm/Support/WithColor.h"
 
 namespace clang::dataflow {
 

@@ -10,6 +10,10 @@ include(${LLVM_COMMON_CMAKE_UTILS}/Modules/CMakePolicy.cmake
 # If we are not building as a part of LLVM, build Clang as an
 # standalone project, using LLVM as an external library:
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  if(NOT DEFINED CMAKE_EXPERIMENTAL_CXX_IMPORT_STD)
+    set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD
+        "f35a9ac6-8463-4d38-8eec-5d6008153e7d")
+  endif()
   project(Clang)
   set(CLANG_BUILT_STANDALONE TRUE)
 endif()
@@ -26,9 +30,11 @@ include(GNUInstallDirs)
 include(GetDarwinLinkerVersion)
 
 if(CLANG_BUILT_STANDALONE)
-  set(CMAKE_CXX_STANDARD 17 CACHE STRING "C++ standard to conform to")
+  set(CMAKE_CXX_STANDARD 23 CACHE STRING "C++ standard to conform to")
   set(CMAKE_CXX_STANDARD_REQUIRED YES)
   set(CMAKE_CXX_EXTENSIONS NO)
+  set(CMAKE_CXX_MODULE_STD ON)
+  set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 
   if(NOT MSVC_IDE)
     set(LLVM_ENABLE_ASSERTIONS ${ENABLE_ASSERTIONS}
@@ -75,6 +81,10 @@ if(CLANG_BUILT_STANDALONE)
   include(AddLLVM)
   include(TableGen)
   include(HandleLLVMOptions)
+  # Ensure synthetic C++23 std module targets (@cmake_cxx_std) and wrapper
+  # modules share the exact same libc++ hardening mode, RTTI, and exception
+  # flags as all Clang targets.
+  string(APPEND CMAKE_CXX_FLAGS " -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE -fno-exceptions -fno-rtti")
   include(VersionFromVCS)
   include(CheckAtomic)
   include(GetErrcMessages)
@@ -465,6 +475,7 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 include_directories(BEFORE
   ${CMAKE_CURRENT_BINARY_DIR}/include
   ${CMAKE_CURRENT_SOURCE_DIR}/include
+  ${CMAKE_CURRENT_SOURCE_DIR}/modules/llvm
   )
 
 if (NOT LLVM_INSTALL_TOOLCHAIN_ONLY)
@@ -557,10 +568,14 @@ set(LIBCLANG_LIBRARY_VERSION
     "Major version number that will be appended to the libclang library")
 mark_as_advanced(CLANG_EXECUTABLE_VERSION LIBCLANG_LIBRARY_VERSION)
 
+option(CLANG_NATIVE_MODULES_CORE_ONLY
+  "Build only Core Clang (clang driver + core libs + lit tests) in native C++23 module mode." ON)
+
 option(CLANG_INCLUDE_TESTS
        "Generate build targets for the Clang unit tests."
        ${LLVM_INCLUDE_TESTS})
 
+add_subdirectory(modules/llvm)
 add_subdirectory(utils/TableGen)
 
 # Export CLANG_TABLEGEN_EXE for use by flang docs.
@@ -623,13 +638,17 @@ endif()
 if( CLANG_INCLUDE_TESTS )
   find_package(Perl)
 
-  add_subdirectory(unittests)
-  list(APPEND CLANG_TEST_DEPS ClangUnitTests)
-  list(APPEND CLANG_TEST_PARAMS
-    clang_unit_site_config=${CMAKE_CURRENT_BINARY_DIR}/test/Unit/lit.site.cfg
-  )
+  if(NOT CLANG_NATIVE_MODULES_CORE_ONLY)
+    add_subdirectory(unittests)
+    list(APPEND CLANG_TEST_DEPS ClangUnitTests)
+    list(APPEND CLANG_TEST_PARAMS
+      clang_unit_site_config=${CMAKE_CURRENT_BINARY_DIR}/test/Unit/lit.site.cfg
+    )
+  endif()
   add_subdirectory(test)
-  add_subdirectory(bindings/python/tests)
+  if(NOT CLANG_NATIVE_MODULES_CORE_ONLY)
+    add_subdirectory(bindings/python/tests)
+  endif()
 
   if(CLANG_BUILT_STANDALONE)
     umbrella_lit_testsuite_end(check-all)
@@ -703,7 +722,9 @@ if(CLANG_ENABLE_CIR AND "mlir" IN_LIST LLVM_DEPENDENCY_ONLY_PROJECTS AND
   endif()
 endif()
 
-add_subdirectory(cmake/modules)
+if(NOT CLANG_NATIVE_MODULES_CORE_ONLY)
+  add_subdirectory(cmake/modules)
+endif()
 
 if(CLANG_STAGE)
   message(STATUS "Setting current clang stage to: ${CLANG_STAGE}")

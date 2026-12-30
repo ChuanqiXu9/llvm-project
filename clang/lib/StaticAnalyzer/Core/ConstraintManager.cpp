@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.ConstraintManager.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Type;
+import :StaticAnalyzer.Core.PathSensitive.ConstraintManager;
+import :StaticAnalyzer.Core.PathSensitive.MemRegion;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState_Fwd;
+import :StaticAnalyzer.Core.PathSensitive.SVals;
+
 //===- ConstraintManager.cpp - Constraints on symbolic values. ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,13 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/ConstraintManager.h"
-#include "clang/AST/Type.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/MemRegion.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramState.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramState_Fwd.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/SVals.h"
-#include "llvm/ADT/ScopeExit.h"
 
 using namespace clang;
 using namespace ento;
@@ -119,4 +126,9 @@ ConstraintManager::assumeInclusiveRange(ProgramStateRef State, NonLoc Value,
   ConstraintManager::ProgramStatePair R =
       assumeInclusiveRangeDual(State, Value, From, To);
   return InBound ? R.first : R.second;
+}
+
+ConditionTruthVal ConstraintManager::isNull(ProgramStateRef State,
+                                            SymbolRef Sym) {
+  return checkNull(State, Sym);
 }

@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.SourceMgrAdapter.tu;
+
+import std.compat;
+import :Basic.Diagnostic;
+import :Basic.SourceMgrAdapter;
+
 //=== SourceMgrAdapter.cpp - SourceMgr to SourceManager Adapter -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,8 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/SourceMgrAdapter.h"
-#include "clang/Basic/Diagnostic.h"
 
 using namespace clang;
 

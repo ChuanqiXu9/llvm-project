@@ -1,3 +1,9 @@
+module clang:impl.Basic.CLWarnings.tu;
+
+import std.compat;
+import :Basic.CLWarnings;
+import :Basic.DiagnosticCategories;
+
 //===--- CLWarnings.h - Maps some cl.exe warning ids  -----------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,9 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/CLWarnings.h"
-#include "clang/Basic/DiagnosticCategories.h"
-#include <optional>
 
 using namespace clang;
 

@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.Model.EntityLinkage;
+import :ScalableStaticAnalysis.Core.TUSummary.EntitySummary;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummary;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder;
+
 //===- TUSummaryBuilder.cpp -----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/TUSummaryBuilder.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityId.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityLinkage.h"
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/EntitySummary.h"
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/TUSummary.h"
-#include <memory>
-#include <utility>
 
 using namespace clang;
 using namespace ssaf;

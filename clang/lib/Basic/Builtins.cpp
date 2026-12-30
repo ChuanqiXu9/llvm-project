@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Builtins.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Builtins;
+import :Basic.LangOptions;
+import :Basic.TargetInfo;
+import :impl.Basic.BuiltinTargetFeatures;
+
 //===--- Builtins.cpp - Builtin function implementation -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,16 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/Builtins.h"
-#include "BuiltinTargetFeatures.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/MathExtras.h"
-#include "llvm/Support/xxhash.h"
-#include <memory>
 using namespace clang;
 
 const char *HeaderDesc::getName() const {

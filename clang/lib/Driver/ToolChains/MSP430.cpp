@@ -1,3 +1,26 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.MSP430.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.CudaInstallationDetector;
+import :Driver.Driver;
+import :Driver.DriverDiagnostic;
+import :Driver.InputInfo;
+import :Driver.LazyDetector;
+import :Driver.Multilib;
+import :Driver.RocmInstallationDetector;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.Gnu;
+import :impl.Driver.ToolChains.MSP430;
+
 //===--- MSP430.cpp - MSP430 Helpers for Tools ------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,15 +29,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "MSP430.h"
-#include "Gnu.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/InputInfo.h"
-#include "clang/Driver/Multilib.h"
-#include "clang/Options/Options.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Support/Path.h"
 
 using namespace clang::driver;
 using namespace clang::driver::toolchains;

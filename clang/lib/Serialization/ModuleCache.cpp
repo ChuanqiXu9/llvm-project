@@ -1,3 +1,12 @@
+module clang:impl.Serialization.ModuleCache.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.AtomicLineLogger;
+import :Serialization.InMemoryModuleCache;
+import :Serialization.ModuleCache;
+import :Serialization.ModuleFile;
+
 //===----------------------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,20 +15,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Serialization/ModuleCache.h"
 
-#include "clang/Basic/AtomicLineLogger.h"
-#include "clang/Serialization/InMemoryModuleCache.h"
-#include "clang/Serialization/ModuleFile.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/IOSandbox.h"
-#include "llvm/Support/LockFileManager.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/Path.h"
 
-#include <chrono>
 
 using namespace clang;
 

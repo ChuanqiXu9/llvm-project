@@ -1,3 +1,10 @@
+module clang:impl.Driver.Distro.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.LLVM;
+import :Driver.Distro;
+
 //===--- Distro.cpp - Linux distribution detection support ------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,15 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Driver/Distro.h"
-#include "clang/Basic/LLVM.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/ErrorOr.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/Threading.h"
-#include "llvm/TargetParser/Host.h"
-#include "llvm/TargetParser/Triple.h"
 
 using namespace clang::driver;
 using namespace clang;

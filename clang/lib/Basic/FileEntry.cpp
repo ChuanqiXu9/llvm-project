@@ -1,3 +1,9 @@
+module clang:impl.Basic.FileEntry.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.FileEntry;
+
 //===- FileEntry.cpp - File references --------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,8 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/FileEntry.h"
-#include "llvm/Support/VirtualFileSystem.h"
 
 using namespace clang;
 

@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseTentative.tu;
+
+import std.compat;
+import llvm.core;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.ParsedTemplate;
+
 //===--- ParseTentative.cpp - Ambiguity Resolution Parsing ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,9 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Parse/Parser.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/ParsedTemplate.h"
 using namespace clang;
 
 bool Parser::isCXXDeclarationStatement(

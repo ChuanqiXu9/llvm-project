@@ -1,3 +1,20 @@
+module clang:impl.ScalableStaticAnalysis.Analyses.PointerFlow.PointerFlowFormat.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTTypeTraits;
+import :AST.Decl;
+import :Frontend.SSAFOptions;
+import :ScalableStaticAnalysis.Analyses.EntityPointerLevel.EntityPointerLevelFormat;
+import :ScalableStaticAnalysis.Analyses.PointerFlow.PointerFlow;
+import :ScalableStaticAnalysis.Analyses.PointerFlow.PointerFlowFormat;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.Serialization.JSONFormat;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor;
+import :impl.ScalableStaticAnalysis.Analyses.SSAFAnalysesCommon;
+
 //===- PointerFlowFormat.cpp ----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,14 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Analyses/PointerFlow/PointerFlowFormat.h"
-#include "SSAFAnalysesCommon.h"
-#include "clang/ScalableStaticAnalysis/Analyses/EntityPointerLevel/EntityPointerLevelFormat.h"
-#include "clang/ScalableStaticAnalysis/Analyses/PointerFlow/PointerFlow.h"
-#include "clang/ScalableStaticAnalysis/Core/Serialization/JSONFormat.h"
-#include "llvm/ADT/iterator_range.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/JSON.h"
 
 using namespace clang;
 using namespace ssaf;

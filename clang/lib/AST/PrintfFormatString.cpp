@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.PrintfFormatString.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.FormatString;
+import :AST.OSLog;
+import :AST.Type;
+import :Basic.TargetInfo;
+import :impl.AST.FormatStringParsing;
+
 //== PrintfFormatString.cpp - Analysis of printf format strings --*- C++ -*-==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,11 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "FormatStringParsing.h"
-#include "clang/AST/FormatString.h"
-#include "clang/AST/OSLog.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/Support/Regex.h"
 
 using clang::analyze_format_string::ArgType;
 using clang::analyze_format_string::ConversionSpecifier;

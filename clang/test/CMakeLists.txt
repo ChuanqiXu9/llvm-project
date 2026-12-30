@@ -235,6 +235,16 @@ endif()
 configure_file(AST/gen_ast_dump_json_test.py
   ${CLANG_BINARY_DIR}/bin/gen_ast_dump_json_test.py COPYONLY)
 
+if(CLANG_NATIVE_MODULES_CORE_ONLY)
+  set(_filtered_clang_test_deps)
+  foreach(_dep IN LISTS CLANG_TEST_DEPS)
+    if(TARGET ${_dep})
+      list(APPEND _filtered_clang_test_deps ${_dep})
+    endif()
+  endforeach()
+  set(CLANG_TEST_DEPS ${_filtered_clang_test_deps})
+endif()
+
 add_custom_target(clang-test-depends DEPENDS ${CLANG_TEST_DEPS})
 set_target_properties(clang-test-depends PROPERTIES FOLDER "Clang/Tests")
 

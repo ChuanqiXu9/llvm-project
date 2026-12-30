@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.InstallAPI.DylibVerifier.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import :Basic.Diagnostic;
+import :InstallAPI.DylibVerifier;
+import :InstallAPI.FrontendRecords;
+import :InstallAPI.InstallAPIDiagnostic;
+import :impl.InstallAPI.DiagnosticBuilderWrappers;
+
 //===- DylibVerifier.cpp ----------------------------------------*- C++--*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/InstallAPI/DylibVerifier.h"
-#include "DiagnosticBuilderWrappers.h"
-#include "clang/InstallAPI/FrontendRecords.h"
-#include "clang/InstallAPI/InstallAPIDiagnostic.h"
-#include "llvm/Demangle/Demangle.h"
-#include "llvm/TextAPI/DylibReader.h"
 
 using namespace llvm::MachO;
 

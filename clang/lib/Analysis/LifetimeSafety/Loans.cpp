@@ -1,3 +1,11 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.LifetimeSafety.Loans.tu;
+
+import std.compat;
+import :Analysis.Analyses.LifetimeSafety.Loans;
+
 //===- Loans.cpp - Loan Implementation --------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/LifetimeSafety/Loans.h"
 
 namespace clang::lifetimes::internal {
 

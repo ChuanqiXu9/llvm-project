@@ -1,3 +1,9 @@
+module clang:impl.Basic.ObjCRuntime.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.ObjCRuntime;
+
 //===- ObjCRuntime.cpp - Objective-C Runtime Handling ---------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,12 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/ObjCRuntime.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/VersionTuple.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cstddef>
-#include <string>
 
 using namespace clang;
 

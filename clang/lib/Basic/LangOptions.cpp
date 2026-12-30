@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+
+module clang:impl.Basic.LangOptions.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.LangOptions;
+import :Basic.LangStandard;
+
 //===- LangOptions.cpp - C Language Family Language Options ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/LangStandard.h"
-#include "clang/Config/config.h"
-#include "llvm/Support/Path.h"
 
 using namespace clang;
 

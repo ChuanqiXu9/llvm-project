@@ -1,3 +1,11 @@
+module clang:impl.Driver.ToolChains.Arch.VE.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.Driver;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.VE;
+
 //===--- VE.cpp - Tools Implementations -------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "VE.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Options/Options.h"
-#include "llvm/Option/ArgList.h"
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

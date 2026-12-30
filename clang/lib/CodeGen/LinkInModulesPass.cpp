@@ -1,3 +1,15 @@
+module clang:impl.CodeGen.LinkInModulesPass.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :CodeGen.BackendUtil;
+import :CodeGen.CodeGenAction;
+import :CodeGen.ModuleLinker;
+import :CodeGenUtils.BackendDiagnosticHandler;
+import :impl.CodeGen.BackendConsumer;
+import :impl.CodeGen.LinkInModulesPass;
+
 //===-- LinkInModulesPass.cpp - Module Linking pass --------------- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,10 +23,10 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "LinkInModulesPass.h"
-#include "BackendConsumer.h"
 
 using namespace llvm;
+
+extern "C++" {
 
 LinkInModulesPass::LinkInModulesPass(clang::BackendConsumer *BC) : BC(BC) {}
 
@@ -27,3 +39,5 @@ PreservedAnalyses LinkInModulesPass::run(Module &M, ModuleAnalysisManager &AM) {
 
   return PreservedAnalyses::none();
 }
+
+} // extern "C++"

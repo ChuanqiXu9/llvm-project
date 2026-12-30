@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaOpenACCAtomic.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ExprCXX;
+import :Basic.DiagnosticSema;
+import :Sema.SemaOpenACC;
+
 //== SemaOpenACCAtomic.cpp - Semantic Analysis for OpenACC Atomic Construct===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,11 +21,7 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ExprCXX.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Sema/SemaOpenACC.h"
 
-#include <optional>
 
 using namespace clang;
 

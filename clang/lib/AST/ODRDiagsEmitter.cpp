@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ODRDiagsEmitter.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclFriend;
+import :AST.DeclTemplate;
+import :AST.ODRDiagsEmitter;
+import :AST.ODRHash;
+import :Basic.DiagnosticAST;
+import :Basic.Module;
+
 //===-- ODRDiagsEmitter.cpp - Diagnostics for ODR mismatches ----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ODRDiagsEmitter.h"
-#include "clang/AST/DeclFriend.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/ODRHash.h"
-#include "clang/Basic/DiagnosticAST.h"
-#include "clang/Basic/Module.h"
 
 using namespace clang;
 

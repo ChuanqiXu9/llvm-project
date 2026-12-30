@@ -1,3 +1,25 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.TokenLexer.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Diagnostic;
+import :Basic.IdentifierTable;
+import :Basic.LangOptions;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.TokenKinds;
+import :Lex.LexDiagnostic;
+import :Lex.Lexer;
+import :Lex.MacroArgs;
+import :Lex.MacroInfo;
+import :Lex.Preprocessor;
+import :Lex.Token;
+import :Lex.TokenLexer;
+import :Lex.VariadicMacroSupport;
+
 //===- TokenLexer.cpp - Lex from a token stream ---------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,27 +32,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/TokenLexer.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Lex/LexDiagnostic.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Lex/MacroArgs.h"
-#include "clang/Lex/MacroInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/Token.h"
-#include "clang/Lex/VariadicMacroSupport.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/iterator_range.h"
-#include <cassert>
-#include <cstring>
-#include <optional>
 
 using namespace clang;
 

@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.APINotes.APINotesTypes.tu;
+
+import std.compat;
+import llvm.core;
+import :APINotes.Types;
+
 //===-- APINotesTypes.cpp - API Notes Data Types ----------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,8 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/APINotes/Types.h"
-#include "llvm/Support/raw_ostream.h"
 
 namespace clang {
 namespace api_notes {

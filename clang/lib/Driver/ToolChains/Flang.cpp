@@ -1,3 +1,28 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.Flang.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :Basic.CodeGenOptions;
+import :Basic.Cuda;
+import :Basic.MakeSupport;
+import :Driver.Action;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.CudaInstallationDetector;
+import :Driver.Driver;
+import :Driver.Multilib;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.OptionUtils;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.RISCV;
+import :impl.Driver.ToolChains.Cuda;
+import :impl.Driver.ToolChains.Flang;
+
 //===-- Flang.cpp - Flang+LLVM ToolChain Implementations --------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,22 +31,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Flang.h"
-#include "Arch/RISCV.h"
-#include "Cuda.h"
 
-#include "clang/Basic/CodeGenOptions.h"
-#include "clang/Basic/MakeSupport.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Options/OptionUtils.h"
-#include "clang/Options/Options.h"
-#include "llvm/Frontend/Debug/Options.h"
-#include "llvm/Support/Path.h"
-#include "llvm/TargetParser/Host.h"
-#include "llvm/TargetParser/RISCVISAInfo.h"
-#include "llvm/TargetParser/RISCVTargetParser.h"
 
-#include <cassert>
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

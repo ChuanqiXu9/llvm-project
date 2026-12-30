@@ -9,24 +9,31 @@ set(LLVM_LINK_COMPONENTS
   Support
   )
 
-set(clangSupport_sources
-  RISCVVIntrinsicUtils.cpp
+set(clangSupport_module_sources
+  ${CLANG_SOURCE_DIR}/include/clang/Support/RISCVVIntrinsicUtils.cppm
+  ${CMAKE_CURRENT_SOURCE_DIR}/RISCVVIntrinsicUtils.cpp
   )
 
-add_clang_library(clangSupport ${clangSupport_sources})
+add_clang_library(clangSupport
+  MODULE_SOURCES
+    ${clangSupport_module_sources}
+  LLVM_MODULES
+    clang_llvm_core_module
+  )
 
 if (TARGET obj.clangSupport)
   add_library(clangSupport_tablegen ALIAS obj.clangSupport)
 elseif (NOT LLVM_LINK_LLVM_DYLIB)
   add_library(clangSupport_tablegen ALIAS clangSupport)
 else()
-  # Build a version of the support library that does not link against
-  # libLLVM-*.so, to be used by clang-tblgen. This is so clang-tblgen doesn't
-  # link against libLLVMSupport twice (once statically and once via
-  # libLLVM-*.so).
   add_llvm_library(clangSupport_tablegen
-    BUILDTREE_ONLY STATIC DISABLE_LLVM_LINK_LLVM_DYLIB
-    ${clangSupport_sources})
+    BUILDTREE_ONLY STATIC DISABLE_LLVM_LINK_LLVM_DYLIB PARTIAL_SOURCES_INTENDED)
+  target_sources(clangSupport_tablegen
+    PUBLIC
+      FILE_SET CXX_MODULES
+      BASE_DIRS "${CLANG_SOURCE_DIR}"
+      FILES ${clangSupport_module_sources})
+  target_link_libraries(clangSupport_tablegen PUBLIC clang_llvm_core_module)
 endif()
 
 set(LLVM_COMMON_DEPENDS ${LLVM_COMMON_DEPENDS_OLD})

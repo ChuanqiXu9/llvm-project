@@ -1,3 +1,8 @@
+module clang:impl.StaticAnalyzer.Core.APSIntType.tu;
+
+import std.compat;
+import :StaticAnalyzer.Core.PathSensitive.APSIntType;
+
 //===--- APSIntType.cpp - Simple record of the type of APSInts ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/APSIntType.h"
 
 using namespace clang;
 using namespace ento;

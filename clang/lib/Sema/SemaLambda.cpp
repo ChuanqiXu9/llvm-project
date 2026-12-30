@@ -1,3 +1,31 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaLambda.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTLambda;
+import :AST.CXXInheritance;
+import :AST.ExprCXX;
+import :AST.MangleNumberingContext;
+import :AST.TypeLoc;
+import :Basic.TargetInfo;
+import :Sema.DeclSpec;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.SemaARM;
+import :Sema.SemaCUDA;
+import :Sema.SemaInternal;
+import :Sema.SemaLambda;
+import :Sema.SemaOpenMP;
+import :Sema.SemaSYCL;
+import :Sema.Template;
+import :impl.Sema.TypeLocBuilder;
+
 //===--- SemaLambda.cpp - Semantic Analysis for C++11 Lambdas -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -9,26 +37,6 @@
 //  This file implements semantic analysis for C++ lambda expressions.
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Sema/SemaLambda.h"
-#include "TypeLocBuilder.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/MangleNumberingContext.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/SemaARM.h"
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/Sema/SemaInternal.h"
-#include "clang/Sema/SemaOpenMP.h"
-#include "clang/Sema/SemaSYCL.h"
-#include "clang/Sema/Template.h"
-#include "llvm/ADT/STLExtras.h"
-#include <optional>
 using namespace clang;
 using namespace sema;
 

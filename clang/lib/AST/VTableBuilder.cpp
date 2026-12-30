@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.VTableBuilder.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.CXXInheritance;
+import :AST.RecordLayout;
+import :AST.VTableBuilder;
+import :Basic.TargetInfo;
+
 //===--- VTableBuilder.cpp - C++ vtable layout builder --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,19 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/VTableBuilder.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTDiagnostic.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/ADT/SetOperations.h"
-#include "llvm/ADT/SetVector.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/Support/Format.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cstdio>
 
 using namespace clang;
 

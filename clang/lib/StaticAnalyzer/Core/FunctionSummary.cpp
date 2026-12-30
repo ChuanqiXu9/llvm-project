@@ -1,3 +1,8 @@
+module clang:impl.StaticAnalyzer.Core.FunctionSummary.tu;
+
+import std.compat;
+import :StaticAnalyzer.Core.PathSensitive.FunctionSummary;
+
 //===- FunctionSummary.cpp - Stores summaries of functions. ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,7 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/FunctionSummary.h"
 
 using namespace clang;
 using namespace ento;

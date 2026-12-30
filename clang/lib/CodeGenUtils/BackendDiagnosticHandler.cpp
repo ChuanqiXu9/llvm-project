@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGenUtils.BackendDiagnosticHandler.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :Basic.CodeGenOptions;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticFrontend;
+import :Basic.FileManager;
+import :Basic.SourceManager;
+import :CodeGenUtils.BackendDiagnosticHandler;
+
 //===--- BackendDiagnosticHandler.cpp - Shared Backend Diagnostics ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,20 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGenUtils/BackendDiagnosticHandler.h"
-#include "clang/Basic/CodeGenOptions.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/ADT/Hashing.h"
-#include "llvm/CodeGen/MachineOptimizationRemarkEmitter.h"
-#include "llvm/Demangle/Demangle.h"
-#include "llvm/IR/DiagnosticInfo.h"
-#include "llvm/IR/DiagnosticPrinter.h"
-#include "llvm/IR/Function.h"
-#include "llvm/IR/Module.h"
-#include "llvm/Support/raw_ostream.h"
 
 using namespace clang;
 using namespace llvm;

@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.APINotes.APINotesReader.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :APINotes.APINotesReader;
+import :APINotes.Types;
+import :impl.APINotes.APINotesFormat;
+
 //===--- APINotesReader.cpp - API Notes Reader ------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,17 +24,6 @@
 // method parameters.
 //
 //===----------------------------------------------------------------------===//
-#include "clang/APINotes/APINotesReader.h"
-#include "APINotesFormat.h"
-#include "clang/APINotes/Types.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/Hashing.h"
-#include "llvm/Bitstream/BitstreamReader.h"
-#include "llvm/Support/DJB.h"
-#include "llvm/Support/OnDiskHashTable.h"
-#include <string>
-#include <type_traits>
-#include <utility>
 
 namespace clang {
 namespace api_notes {

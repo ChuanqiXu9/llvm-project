@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.DebugSupport.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.FlowSensitive.DebugSupport;
+import :Analysis.FlowSensitive.Solver;
+import :Analysis.FlowSensitive.Value;
+
 //===- DebugSupport.cpp -----------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,13 +22,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include <utility>
 
-#include "clang/Analysis/FlowSensitive/DebugSupport.h"
-#include "clang/Analysis/FlowSensitive/Solver.h"
-#include "clang/Analysis/FlowSensitive/Value.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/ErrorHandling.h"
 
 namespace clang {
 namespace dataflow {

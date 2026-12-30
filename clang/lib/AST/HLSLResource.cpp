@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.HLSLResource.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclCXX;
+import :AST.HLSLResource;
+import :AST.Type;
+
 //===--- HLSLResource.cpp - Helper routines for HLSL resources -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,9 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/HLSLResource.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Type.h"
 
 using namespace clang;
 

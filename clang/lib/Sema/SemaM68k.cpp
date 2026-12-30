@@ -1,3 +1,13 @@
+module clang:impl.Sema.SemaM68k.tu;
+
+import std.compat;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.DeclBase;
+import :Basic.DiagnosticSema;
+import :Sema.ParsedAttr;
+import :Sema.SemaM68k;
+
 //===------ SemaM68k.cpp -------- M68k target-specific routines -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaM68k.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Sema/ParsedAttr.h"
 
 namespace clang {
 SemaM68k::SemaM68k(Sema &S) : SemaBase(S) {}

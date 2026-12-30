@@ -1,3 +1,27 @@
+module clang:impl.ScalableStaticAnalysis.Analyses.UnsafeBufferUsage.UnsafeBufferUsageAnalysis.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTTypeTraits;
+import :AST.Decl;
+import :Frontend.SSAFOptions;
+import :ScalableStaticAnalysis.Analyses.EntityPointerLevel.EntityPointerLevel;
+import :ScalableStaticAnalysis.Analyses.EntityPointerLevel.EntityPointerLevelFormat;
+import :ScalableStaticAnalysis.Analyses.PointerFlow.PointerFlow;
+import :ScalableStaticAnalysis.Analyses.PointerFlow.PointerFlowAnalysis;
+import :ScalableStaticAnalysis.Analyses.TypeConstrainedPointers.TypeConstrainedPointers;
+import :ScalableStaticAnalysis.Analyses.UnsafeBufferUsage.UnsafeBufferUsage;
+import :ScalableStaticAnalysis.Analyses.UnsafeBufferUsage.UnsafeBufferUsageAnalysis;
+import :ScalableStaticAnalysis.Analyses.VirtualMethodFamily.VirtualMethodFamily;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.Serialization.JSONFormat;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisRegistry;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.SummaryAnalysis;
+import :impl.ScalableStaticAnalysis.Analyses.SSAFAnalysesCommon;
+
 //===- UnsafeBufferUsageAnalysis.cpp - WPA for UnsafeBufferUsage ----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -14,26 +38,6 @@
 // reachable from unsafe buffer usage.
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Analyses/UnsafeBufferUsage/UnsafeBufferUsageAnalysis.h"
-#include "SSAFAnalysesCommon.h"
-#include "clang/ScalableStaticAnalysis/Analyses/EntityPointerLevel/EntityPointerLevel.h"
-#include "clang/ScalableStaticAnalysis/Analyses/EntityPointerLevel/EntityPointerLevelFormat.h"
-#include "clang/ScalableStaticAnalysis/Analyses/PointerFlow/PointerFlow.h"
-#include "clang/ScalableStaticAnalysis/Analyses/PointerFlow/PointerFlowAnalysis.h"
-#include "clang/ScalableStaticAnalysis/Analyses/TypeConstrainedPointers/TypeConstrainedPointers.h"
-#include "clang/ScalableStaticAnalysis/Analyses/UnsafeBufferUsage/UnsafeBufferUsage.h"
-#include "clang/ScalableStaticAnalysis/Analyses/VirtualMethodFamily/VirtualMethodFamily.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityId.h"
-#include "clang/ScalableStaticAnalysis/Core/Serialization/JSONFormat.h"
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/AnalysisRegistry.h"
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/SummaryAnalysis.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/iterator_range.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/JSON.h"
-#include <memory>
 
 using namespace clang::ssaf;
 using namespace llvm;

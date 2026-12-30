@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.PPCaching.tu;
+
+import std.compat;
+import llvm.core;
+import :Lex.Preprocessor;
+
 //===--- PPCaching.cpp - Handle caching lexed tokens ----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,7 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/Preprocessor.h"
 using namespace clang;
 
 std::pair<Preprocessor::CachedTokensTy::size_type, bool>

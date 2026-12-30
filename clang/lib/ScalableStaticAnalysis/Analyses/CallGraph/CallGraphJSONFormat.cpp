@@ -1,3 +1,12 @@
+module clang:impl.ScalableStaticAnalysis.Analyses.CallGraph.CallGraphJSONFormat.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.Analyses.CallGraph.CallGraphSummary;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.Serialization.JSONFormat;
+import :ScalableStaticAnalysis.Core.Support.ErrorBuilder;
+
 //===- CallGraphJSONFormat.cpp --------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Analyses/CallGraph/CallGraphSummary.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityId.h"
-#include "clang/ScalableStaticAnalysis/Core/Serialization/JSONFormat.h"
-#include "clang/ScalableStaticAnalysis/Core/Support/ErrorBuilder.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/JSON.h"
-#include <memory>
 
 using namespace llvm;
 using namespace clang;

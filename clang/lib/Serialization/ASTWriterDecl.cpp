@@ -1,3 +1,26 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Serialization.ASTWriterDecl.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.DeclCXX;
+import :AST.DeclFriend;
+import :AST.DeclTemplate;
+import :AST.DeclVisitor;
+import :AST.Expr;
+import :AST.OpenMPClause;
+import :AST.PrettyDeclStackTrace;
+import :Basic.LLVM;
+import :Basic.SourceManager;
+import :Serialization.ASTBitCodes;
+import :Serialization.ASTReader;
+import :Serialization.ASTRecordWriter;
+import :impl.Serialization.ASTCommon;
+
 //===--- ASTWriterDecl.cpp - Declaration Serialization --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,19 +33,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ASTCommon.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/OpenMPClause.h"
-#include "clang/AST/PrettyDeclStackTrace.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Serialization/ASTReader.h"
-#include "clang/Serialization/ASTRecordWriter.h"
-#include "llvm/Bitstream/BitstreamWriter.h"
-#include "llvm/Support/ErrorHandling.h"
 using namespace clang;
 using namespace serialization;
 

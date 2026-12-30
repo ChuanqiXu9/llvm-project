@@ -1,3 +1,45 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.MallocChecker.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ParentMap;
+import :ASTMatchers.ASTMatchFinder;
+import :ASTMatchers.ASTMatchers;
+import :Analysis.ProgramPoint;
+import :Basic.LLVM;
+import :Basic.SourceManager;
+import :Basic.TargetInfo;
+import :Lex.Lexer;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Checkers.Taint;
+import :StaticAnalyzer.Core.BugReporter.BugReporterVisitors;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.BugReporter.CommonBugCategories;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.CheckerManager;
+import :StaticAnalyzer.Core.PathSensitive.CallDescription;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Core.PathSensitive.CheckerHelpers;
+import :StaticAnalyzer.Core.PathSensitive.DynamicExtent;
+import :StaticAnalyzer.Core.PathSensitive.ExplodedGraph;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState;
+import :StaticAnalyzer.Core.PathSensitive.ProgramStateTrait;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState_Fwd;
+import :StaticAnalyzer.Core.PathSensitive.SVals;
+import :StaticAnalyzer.Core.PathSensitive.SymbolManager;
+import :impl.StaticAnalyzer.Checkers.AllocationState;
+import :impl.StaticAnalyzer.Checkers.InterCheckerAPI;
+import :impl.StaticAnalyzer.Checkers.NoOwnershipChangeVisitor;
+
 //=== MallocChecker.cpp - A malloc/free checker -------------------*- C++ -*--//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -48,49 +90,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "AllocationState.h"
-#include "InterCheckerAPI.h"
-#include "NoOwnershipChangeVisitor.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ParentMap.h"
-#include "clang/ASTMatchers/ASTMatchFinder.h"
-#include "clang/ASTMatchers/ASTMatchers.h"
-#include "clang/Analysis/ProgramPoint.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/StaticAnalyzer/Checkers/BuiltinCheckerRegistration.h"
-#include "clang/StaticAnalyzer/Checkers/Taint.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugType.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/CommonBugCategories.h"
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "clang/StaticAnalyzer/Core/CheckerManager.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallDescription.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallEvent.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerHelpers.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/DynamicExtent.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ExplodedGraph.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramState.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramStateTrait.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramState_Fwd.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/SVals.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/SymbolManager.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/raw_ostream.h"
-#include <functional>
-#include <optional>
-#include <utility>
 
 using namespace clang;
 using namespace ento;

@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.AVR.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.CudaInstallationDetector;
+import :Driver.InputInfo;
+import :Driver.LazyDetector;
+import :Driver.RocmInstallationDetector;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.AVR;
+import :impl.Driver.ToolChains.Gnu;
+
 //===--- AVR.cpp - AVR ToolChain Implementations ----------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,15 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "AVR.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/InputInfo.h"
-#include "clang/Options/Options.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Path.h"
-#include "llvm/TargetParser/SubtargetFeature.h"
 
 using namespace clang::driver;
 using namespace clang::driver::toolchains;

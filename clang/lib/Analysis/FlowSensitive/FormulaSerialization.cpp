@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.FormulaSerialization.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.FlowSensitive.Arena;
+import :Analysis.FlowSensitive.Formula;
+import :Analysis.FlowSensitive.FormulaSerialization;
+import :Basic.LLVM;
+
 //===- FormulaSerialization.cpp ---------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,18 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/FormulaSerialization.h"
-#include "clang/Analysis/FlowSensitive/Arena.h"
-#include "clang/Analysis/FlowSensitive/Formula.h"
-#include "clang/Basic/LLVM.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
-#include <cstddef>
-#include <stack>
-#include <vector>
 
 namespace clang::dataflow {
 

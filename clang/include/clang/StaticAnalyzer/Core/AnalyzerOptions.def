@@ -13,11 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#ifndef LLVM_CLANG_STATICANALYZER_CORE_ANALYZEROPTIONS_H
-#error This .def file is expected to be included in translation units where \
-"clang/StaticAnalyzer/Core/AnalyzerOptions.h" is already included!
-#endif
-
 #ifdef ANALYZER_OPTION
 #ifndef ANALYZER_OPTION_DEPENDS_ON_USER_MODE
 #error If you didnt include this file with the intent of generating methods, \

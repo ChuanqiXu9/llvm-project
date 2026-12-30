@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ScanfFormatString.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.FormatString;
+import :AST.Type;
+import :Basic.TargetInfo;
+import :impl.AST.FormatStringParsing;
+
 //= ScanfFormatString.cpp - Analysis of printf format strings --*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,9 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "FormatStringParsing.h"
-#include "clang/AST/FormatString.h"
-#include "clang/Basic/TargetInfo.h"
 
 using clang::UpdateOnReturn;
 using clang::analyze_format_string::ArgType;

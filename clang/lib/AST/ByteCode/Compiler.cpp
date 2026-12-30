@@ -1,3 +1,60 @@
+module;
+#include "LLVMMacros.h"
+#include "ByteCodeMacros.h"
+
+module clang:impl.AST.ByteCode.Compiler.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.APValue;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.Attr;
+import :AST.ComparisonCategories;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.Expr;
+import :AST.OptionalDiagnostic;
+import :AST.Reflection;
+import :AST.Stmt;
+import :AST.StmtVisitor;
+import :AST.TypeBase;
+import :Basic.BuiltinTraits;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+import :impl.AST.ByteCode.Block;
+import :impl.AST.ByteCode.ByteCodeEmitter;
+import :impl.AST.ByteCode.Compiler;
+import :impl.AST.ByteCode.Context;
+import :impl.AST.ByteCode.DeclOrExpr;
+import :impl.AST.ByteCode.Descriptor;
+import :impl.AST.ByteCode.DynamicAllocator;
+import :impl.AST.ByteCode.EvalEmitter;
+import :impl.AST.ByteCode.EvaluationResult;
+import :impl.AST.ByteCode.FixedPoint;
+import :impl.AST.ByteCode.Floating;
+import :impl.AST.ByteCode.Frame;
+import :impl.AST.ByteCode.FrameAllocator;
+import :impl.AST.ByteCode.Function;
+import :impl.AST.ByteCode.InitMap;
+import :impl.AST.ByteCode.IntegralAP;
+import :impl.AST.ByteCode.InterpFrame;
+import :impl.AST.ByteCode.InterpShared;
+import :impl.AST.ByteCode.InterpStack;
+import :impl.AST.ByteCode.InterpState;
+import :impl.AST.ByteCode.MemberPointer;
+import :impl.AST.ByteCode.Pointer;
+import :impl.AST.ByteCode.PrimType;
+import :impl.AST.ByteCode.Primitives;
+import :impl.AST.ByteCode.Program;
+import :impl.AST.ByteCode.Record;
+import :impl.AST.ByteCode.Reflect;
+import :impl.AST.ByteCode.Source;
+import :impl.AST.ByteCode.State;
+import :impl.AST.ExprConstShared;
+
 //===--- Compiler.cpp - Code generator for expressions ---*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,19 +63,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Compiler.h"
-#include "../ExprConstShared.h"
-#include "ByteCodeEmitter.h"
-#include "Context.h"
-#include "FixedPoint.h"
-#include "Floating.h"
-#include "Function.h"
-#include "InterpShared.h"
-#include "PrimType.h"
-#include "Program.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "llvm/Support/SaveAndRestore.h"
 
 using namespace clang;
 using namespace clang::interp;

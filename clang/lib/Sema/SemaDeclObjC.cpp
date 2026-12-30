@@ -1,3 +1,29 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaDeclObjC.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.ASTMutationListener;
+import :AST.DeclObjC;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.Expr;
+import :AST.ExprObjC;
+import :AST.TypeLoc;
+import :Basic.SourceManager;
+import :Basic.TargetInfo;
+import :Sema.DeclSpec;
+import :Sema.DelayedDiagnostic;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.SemaObjC;
+import :impl.Sema.TypeLocBuilder;
+
 //===--- SemaDeclObjC.cpp - Semantic Analysis for ObjC Declarations -------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,25 +36,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "TypeLocBuilder.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/DelayedDiagnostic.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/SemaObjC.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/DenseSet.h"
 
 using namespace clang;
 

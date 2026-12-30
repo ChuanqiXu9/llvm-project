@@ -1,13 +1,21 @@
-#include "LifetimeModeling.h"
-#include "clang/AST/Attr.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeAnnotations.h"
-#include "clang/StaticAnalyzer/Checkers/BuiltinCheckerRegistration.h"
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallDescription.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallEvent.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
-#include "llvm/ADT/SmallVectorExtras.h"
-#include "llvm/Support/raw_ostream.h"
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.LifetimeModeling.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :Analysis.Analyses.LifetimeSafety.LifetimeAnnotations;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.PathSensitive.CallDescription;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Core.PathSensitive.MemRegion;
+import :StaticAnalyzer.Core.PathSensitive.SVals;
+import :impl.StaticAnalyzer.Checkers.LifetimeModeling;
+
 
 using namespace clang;
 using namespace ento;

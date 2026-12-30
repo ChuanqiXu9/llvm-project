@@ -1,3 +1,8 @@
+module clang:impl.ScalableStaticAnalysis.Analyses.UnsafeBufferUsage.UnsafeBufferUsage.tu;
+
+import std.compat;
+import :ScalableStaticAnalysis.Analyses.UnsafeBufferUsage.UnsafeBufferUsage;
+
 //===- UnsafeBufferUsage.cpp ----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Analyses/UnsafeBufferUsage/UnsafeBufferUsage.h"
 
 using namespace clang;
 using namespace ssaf;

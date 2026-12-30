@@ -1,3 +1,36 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.PPDirectives.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.AttributeCommonInfo;
+import :Basic.Attributes;
+import :Basic.CharInfo;
+import :Basic.DirectoryEntry;
+import :Basic.FileManager;
+import :Basic.IdentifierTable;
+import :Basic.LangOptions;
+import :Basic.Module;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.TargetInfo;
+import :Basic.TokenKinds;
+import :Lex.CodeCompletionHandler;
+import :Lex.HeaderSearch;
+import :Lex.LexDiagnostic;
+import :Lex.LiteralSupport;
+import :Lex.MacroInfo;
+import :Lex.ModuleLoader;
+import :Lex.ModuleMap;
+import :Lex.PPCallbacks;
+import :Lex.Pragma;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorOptions;
+import :Lex.Token;
+import :Lex.VariadicMacroSupport;
+
 //===--- PPDirectives.cpp - Directive Handling for Preprocessor -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,48 +44,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/AttributeCommonInfo.h"
-#include "clang/Basic/Attributes.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/DirectoryEntry.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/Module.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Lex/CodeCompletionHandler.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/LexDiagnostic.h"
-#include "clang/Lex/LiteralSupport.h"
-#include "clang/Lex/MacroInfo.h"
-#include "clang/Lex/ModuleLoader.h"
-#include "clang/Lex/ModuleMap.h"
-#include "clang/Lex/PPCallbacks.h"
-#include "clang/Lex/Pragma.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/Lex/Token.h"
-#include "clang/Lex/VariadicMacroSupport.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <cstring>
-#include <optional>
-#include <string>
-#include <utility>
 
 using namespace clang;
 

@@ -1,3 +1,36 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.CFG.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclGroup;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.OperationKinds;
+import :AST.PrettyPrinter;
+import :AST.Stmt;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtVisitor;
+import :AST.Type;
+import :Analysis.CFG;
+import :Analysis.ConstructionContext;
+import :Analysis.Support.BumpVector;
+import :Basic.Builtins;
+import :Basic.ExceptionSpecificationType;
+import :Basic.JsonSupport;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.SourceLocation;
+import :Basic.Specifiers;
+
 //===- CFG.cpp - Classes for representing and building CFGs ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,58 +44,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/CFG.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclGroup.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/AST/PrettyPrinter.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/ConstructionContext.h"
-#include "clang/Analysis/Support/BumpVector.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/ExceptionSpecificationType.h"
-#include "clang/Basic/JsonSupport.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Specifiers.h"
-#include "llvm/ADT/APFloat.h"
-#include "llvm/ADT/APInt.h"
-#include "llvm/ADT/APSInt.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SetVector.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/Support/Allocator.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/DOTGraphTraits.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Format.h"
-#include "llvm/Support/GraphWriter.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include "llvm/Support/TimeProfiler.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <memory>
-#include <optional>
-#include <string>
-#include <tuple>
-#include <utility>
-#include <vector>
 
 using namespace clang;
 
@@ -6599,7 +6580,7 @@ void CFG::viewCFG(const LangOptions &LO) const {
   GraphHelper = nullptr;
 }
 
-namespace llvm {
+extern "C++" namespace llvm {
 
 template<>
 struct DOTGraphTraits<const CFG*> : public DefaultDOTGraphTraits {

@@ -1,11 +1,18 @@
-#include "clang/Analysis/FlowSensitive/SmartPointerAccessorCaching.h"
-
-#include "clang/AST/CanonicalType.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Type.h"
-#include "clang/ASTMatchers/ASTMatchers.h"
+module;
+#include "LLVMMacros.h"
 #include "clang/ASTMatchers/ASTMatchersMacros.h"
-#include "clang/Basic/OperatorKinds.h"
+
+module clang:impl.Analysis.FlowSensitive.SmartPointerAccessorCaching.tu;
+
+import std.compat;
+import :AST.CanonicalType;
+import :AST.DeclCXX;
+import :AST.Type;
+import :ASTMatchers.ASTMatchers;
+import :Analysis.FlowSensitive.SmartPointerAccessorCaching;
+import :Basic.OperatorKinds;
+
+
 
 namespace clang::dataflow {
 

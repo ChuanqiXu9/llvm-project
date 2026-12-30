@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Serialization.ASTWriterStmt.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConcept;
+import :AST.ASTContext;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.ExprCXX;
+import :AST.ExprOpenMP;
+import :AST.StmtVisitor;
+import :AST.TypeBase;
+import :Serialization.ASTReader;
+import :Serialization.ASTRecordWriter;
+
 //===--- ASTWriterStmt.cpp - Statement and Expression Serialization -------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,18 +30,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTConcept.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprOpenMP.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/TypeBase.h"
-#include "clang/Serialization/ASTReader.h"
-#include "clang/Serialization/ASTRecordWriter.h"
-#include "llvm/Bitstream/BitstreamWriter.h"
 using namespace clang;
 
 //===----------------------------------------------------------------------===//

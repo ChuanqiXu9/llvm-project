@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.PlistDiagnostics.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.IssueHash;
+import :Analysis.MacroExpansionContext;
+import :Analysis.PathDiagnostic;
+import :Basic.PlistSupport;
+import :Basic.SourceManager;
+import :Basic.Version;
+import :CrossTU.CrossTranslationUnit;
+import :Frontend.ASTUnit;
+import :Lex.Preprocessor;
+import :Lex.TokenConcatenation;
+import :Rewrite.Core.HTMLRewrite;
+import :StaticAnalyzer.Core.PathDiagnosticConsumers;
+import :impl.StaticAnalyzer.Core.PlistDiagnostics;
+
 //===--- PlistDiagnostics.cpp - Plist Diagnostics for Paths -----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,24 +31,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "PlistDiagnostics.h"
-#include "clang/Analysis/IssueHash.h"
-#include "clang/Analysis/MacroExpansionContext.h"
-#include "clang/Analysis/PathDiagnostic.h"
-#include "clang/Basic/PlistSupport.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/Version.h"
-#include "clang/CrossTU/CrossTranslationUnit.h"
-#include "clang/Frontend/ASTUnit.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/TokenConcatenation.h"
-#include "clang/Rewrite/Core/HTMLRewrite.h"
-#include "clang/StaticAnalyzer/Core/PathDiagnosticConsumers.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/Statistic.h"
-#include "llvm/Support/FileSystem.h"
-#include <memory>
-#include <optional>
 
 using namespace clang;
 using namespace ento;

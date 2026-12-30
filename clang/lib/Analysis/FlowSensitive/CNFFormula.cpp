@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.CNFFormula.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.FlowSensitive.CNFFormula;
+
 //===- CNFFormula.cpp -------------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +19,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/CNFFormula.h"
-#include "llvm/ADT/DenseSet.h"
 
-#include <queue>
 
 namespace clang {
 namespace dataflow {

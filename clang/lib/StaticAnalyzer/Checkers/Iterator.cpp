@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.Iterator.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Core.PathSensitive.DynamicType;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState;
+import :StaticAnalyzer.Core.PathSensitive.SymExpr;
+import :impl.StaticAnalyzer.Checkers.Iterator;
+
 //=== Iterator.cpp - Common functions for iterator checkers. -------*- C++ -*-//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,7 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Iterator.h"
 
 namespace clang {
 namespace ento {

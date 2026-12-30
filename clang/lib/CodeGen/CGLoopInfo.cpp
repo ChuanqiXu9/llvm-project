@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGen.CGLoopInfo.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Expr;
+import :Basic.CodeGenOptions;
+import :CodeGenUtils.LoopAttributes;
+import :impl.CodeGen.CGLoopInfo;
+
 //===---- CGLoopInfo.cpp - LLVM CodeGen for loop metadata -*- C++ -*-------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,18 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "CGLoopInfo.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Expr.h"
-#include "clang/Basic/CodeGenOptions.h"
-#include "llvm/IR/BasicBlock.h"
-#include "llvm/IR/CFG.h"
-#include "llvm/IR/Constants.h"
-#include "llvm/IR/InstrTypes.h"
-#include "llvm/IR/Instructions.h"
-#include "llvm/IR/Metadata.h"
-#include <optional>
 using namespace clang::CodeGen;
 using namespace llvm;
 

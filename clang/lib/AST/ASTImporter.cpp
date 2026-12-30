@@ -1,3 +1,53 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ASTImporter.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.ASTImporter;
+import :AST.ASTImporterSharedState;
+import :AST.ASTStructuralEquivalence;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclAccessPair;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclFriend;
+import :AST.DeclGroup;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.DeclVisitor;
+import :AST.DeclarationName;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.ExternalASTSource;
+import :AST.LambdaCapture;
+import :AST.NestedNameSpecifier;
+import :AST.OperationKinds;
+import :AST.Stmt;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtVisitor;
+import :AST.TemplateBase;
+import :AST.TemplateName;
+import :AST.Type;
+import :AST.TypeLoc;
+import :AST.TypeVisitor;
+import :AST.UnresolvedSet;
+import :Basic.Builtins;
+import :Basic.ExceptionSpecificationType;
+import :Basic.FileManager;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.Specifiers;
+
 //===- ASTImporter.cpp - Importing ASTs from other Contexts ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,62 +61,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTImporter.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTDiagnostic.h"
-#include "clang/AST/ASTImporterSharedState.h"
-#include "clang/AST/ASTStructuralEquivalence.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclAccessPair.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclFriend.h"
-#include "clang/AST/DeclGroup.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclVisitor.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/ExternalASTSource.h"
-#include "clang/AST/LambdaCapture.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/AST/TypeVisitor.h"
-#include "clang/AST/UnresolvedSet.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/ExceptionSpecificationType.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/Specifiers.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <memory>
-#include <optional>
-#include <type_traits>
-#include <utility>
 
 namespace clang {
 

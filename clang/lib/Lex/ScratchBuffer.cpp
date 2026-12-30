@@ -1,3 +1,10 @@
+module clang:impl.Lex.ScratchBuffer.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.SourceManager;
+import :Lex.ScratchBuffer;
+
 //===--- ScratchBuffer.cpp - Scratch space for forming tokens -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/ScratchBuffer.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include <cstring>
 using namespace clang;
 
 // ScratchBufSize - The size of each chunk of scratch memory.  Slightly less

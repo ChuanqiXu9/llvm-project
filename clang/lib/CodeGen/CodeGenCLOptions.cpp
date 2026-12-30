@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGen.CodeGenCLOptions.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :impl.CodeGen.CodeGenCLOptions;
+
 //===----------------------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +16,11 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "CodeGenCLOptions.h"
-#include "llvm/IR/LLVMContext.h"
-#include "llvm/Option/LibraryOptions.h"
 
+extern "C++" {
 #define OPTIONS_STRUCT_DEFS
 #include "CodeGenCLOptions.inc"
+}
 
 LLVM_REGISTER_LIBRARY_OPTIONS(clang::CodeGen::CodeGenCLOptions)
 

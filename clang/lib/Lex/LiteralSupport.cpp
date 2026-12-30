@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.LiteralSupport.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CharInfo;
+import :Basic.LangOptions;
+import :Basic.SourceLocation;
+import :Basic.TargetInfo;
+import :Lex.LexDiagnostic;
+import :Lex.Lexer;
+import :Lex.LiteralSupport;
+import :Lex.Preprocessor;
+import :Lex.Token;
+
 //===--- LiteralSupport.cpp - Code to parse and process literals ----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,30 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/LiteralSupport.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/LexDiagnostic.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/Token.h"
-#include "llvm/ADT/APInt.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/ConvertUTF.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Unicode.h"
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <string>
 
 using namespace clang;
 

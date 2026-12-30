@@ -1,3 +1,8 @@
+module clang:impl.Serialization.ModuleFileExtension.tu;
+
+import std.compat;
+import :Serialization.ModuleFileExtension;
+
 //===-- ModuleFileExtension.cpp - Module File Extensions ------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,7 +10,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Serialization/ModuleFileExtension.h"
 
 using namespace clang;
 

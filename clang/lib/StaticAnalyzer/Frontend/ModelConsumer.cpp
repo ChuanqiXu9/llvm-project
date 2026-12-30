@@ -1,3 +1,10 @@
+module clang:impl.StaticAnalyzer.Frontend.ModelConsumer.tu;
+
+import std.compat;
+import :AST.Decl;
+import :AST.DeclGroup;
+import :StaticAnalyzer.Frontend.ModelConsumer;
+
 //===--- ModelConsumer.cpp - ASTConsumer for consuming model files --------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -18,9 +25,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Frontend/ModelConsumer.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclGroup.h"
 
 using namespace clang;
 using namespace ento;

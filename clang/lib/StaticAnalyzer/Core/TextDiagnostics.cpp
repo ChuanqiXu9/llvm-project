@@ -1,3 +1,16 @@
+module clang:impl.StaticAnalyzer.Core.TextDiagnostics.tu;
+
+import std.compat;
+import :Analysis.MacroExpansionContext;
+import :Analysis.PathDiagnostic;
+import :Basic.SourceManager;
+import :CrossTU.CrossTranslationUnit;
+import :Frontend.ASTUnit;
+import :Lex.Preprocessor;
+import :Rewrite.Core.Rewriter;
+import :StaticAnalyzer.Core.PathDiagnosticConsumers;
+import :Tooling.Core.Replacement;
+
 //===--- TextDiagnostics.cpp - Text Diagnostics for Paths -------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,16 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/MacroExpansionContext.h"
-#include "clang/Analysis/PathDiagnostic.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/CrossTU/CrossTranslationUnit.h"
-#include "clang/Frontend/ASTUnit.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Rewrite/Core/Rewriter.h"
-#include "clang/StaticAnalyzer/Core/PathDiagnosticConsumers.h"
-#include "clang/Tooling/Core/Replacement.h"
-#include "clang/Tooling/Tooling.h"
 
 using namespace clang;
 using namespace ento;

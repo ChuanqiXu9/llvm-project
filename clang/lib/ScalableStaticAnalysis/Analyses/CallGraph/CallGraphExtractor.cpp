@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Analyses.CallGraph.CallGraphExtractor.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.CallGraph;
+import :Basic.SourceManager;
+import :ScalableStaticAnalysis.Analyses.CallGraph.CallGraphSummary;
+import :ScalableStaticAnalysis.Core.TUSummary.ExtractorRegistry;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder;
+
 //===- CallGraphExtractor.cpp - Call Graph Summary Extractor --------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,18 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Analysis/CallGraph.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/ScalableStaticAnalysis/Analyses/CallGraph/CallGraphSummary.h"
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/ExtractorRegistry.h"
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/TUSummaryBuilder.h"
-#include "llvm/ADT/STLExtras.h"
-#include <memory>
 
 using namespace clang;
 using namespace ssaf;

@@ -1,3 +1,31 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+
+module clang:impl.Driver.ToolChains.Linux.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import :Driver.CommonArgs;
+import :Driver.CudaInstallationDetector;
+import :Driver.Distro;
+import :Driver.Driver;
+import :Driver.LazyDetector;
+import :Driver.RocmInstallationDetector;
+import :Driver.SanitizerArgs;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.ARM;
+import :impl.Driver.ToolChains.Arch.LoongArch;
+import :impl.Driver.ToolChains.Arch.Mips;
+import :impl.Driver.ToolChains.Arch.PPC;
+import :impl.Driver.ToolChains.Arch.RISCV;
+import :impl.Driver.ToolChains.Gnu;
+import :impl.Driver.ToolChains.Linux;
+
 //===--- Linux.h - Linux ToolChain Implementations --------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,23 +34,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Linux.h"
-#include "Arch/ARM.h"
-#include "Arch/LoongArch.h"
-#include "Arch/Mips.h"
-#include "Arch/PPC.h"
-#include "Arch/RISCV.h"
-#include "clang/Config/config.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Distro.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/SanitizerArgs.h"
-#include "clang/Options/Options.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/ProfileData/InstrProf.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/ScopedPrinter.h"
-#include "llvm/Support/VirtualFileSystem.h"
 
 using namespace clang::driver;
 using namespace clang::driver::toolchains;

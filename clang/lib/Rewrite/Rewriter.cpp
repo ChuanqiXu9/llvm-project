@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Rewrite.Rewriter.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticIDs;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Lex.Lexer;
+import :Rewrite.Core.Rewriter;
+
 //===- Rewriter.cpp - Code rewriting interface ----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,23 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Rewrite/Core/Rewriter.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticIDs.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/Lexer.h"
-#include "llvm/ADT/RewriteBuffer.h"
-#include "llvm/ADT/RewriteRope.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/IOSandbox.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <iterator>
-#include <map>
-#include <utility>
 
 using namespace clang;
 using llvm::RewriteBuffer;
@@ -44,6 +41,7 @@ static inline bool isWhitespaceExceptNL(unsigned char c) {
 
 /// getRangeSize - Return the size in bytes of the specified range if they
 /// are in the same file.  If not, this returns -1.
+extern "C++" {
 int Rewriter::getRangeSize(const CharSourceRange &Range,
                            RewriteOptions opts) const {
   if (!isRewritable(Range.getBegin()) ||
@@ -334,3 +332,5 @@ bool Rewriter::overwriteChangedFiles() {
   }
   return !AllWritten;
 }
+
+} // extern "C++"

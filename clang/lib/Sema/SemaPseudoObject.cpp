@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaPseudoObject.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :Basic.CharInfo;
+import :Lex.Preprocessor;
+import :Sema.Initialization;
+import :Sema.ScopeInfo;
+import :Sema.SemaObjC;
+import :Sema.SemaPseudoObject;
+
 //===--- SemaPseudoObject.cpp - Semantic Analysis for Pseudo-Objects ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -29,14 +45,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaPseudoObject.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/SemaObjC.h"
 
 using namespace clang;
 using namespace sema;

@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.Z3CrosscheckVisitor.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Core.AnalyzerOptions;
+import :StaticAnalyzer.Core.BugReporter.BugReporter;
+import :StaticAnalyzer.Core.BugReporter.Z3CrosscheckVisitor;
+import :StaticAnalyzer.Core.PathSensitive.EntryPointStats;
+import :StaticAnalyzer.Core.PathSensitive.SMTConv;
+
 //===- Z3CrosscheckVisitor.cpp - Crosscheck reports with Z3 -----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,13 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/BugReporter/Z3CrosscheckVisitor.h"
-#include "clang/StaticAnalyzer/Core/AnalyzerOptions.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugReporter.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/EntryPointStats.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/SMTConv.h"
-#include "llvm/Support/SMTAPI.h"
-#include "llvm/Support/Timer.h"
 
 #define DEBUG_TYPE "Z3CrosscheckOracle"
 

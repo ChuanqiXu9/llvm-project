@@ -1,3 +1,12 @@
+module clang:impl.Basic.Targets.MSP430.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.MacroBuilder;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.Targets.MSP430;
+
 //===--- MSP430.cpp - Implement MSP430 target feature support -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,8 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "MSP430.h"
-#include "clang/Basic/MacroBuilder.h"
 
 using namespace clang;
 using namespace clang::targets;

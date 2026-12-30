@@ -1,3 +1,9 @@
+module clang:impl.Basic.XRayInstr.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.XRayInstr;
+
 //===--- XRayInstr.cpp ------------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,9 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/XRayInstr.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringSwitch.h"
 
 namespace clang {
 

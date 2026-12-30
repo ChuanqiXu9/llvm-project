@@ -1,3 +1,11 @@
+module clang:impl.AST.DeclOpenACC.tu;
+
+import std.compat;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.DeclOpenACC;
+import :AST.OpenACCClause;
+
 //===--- DeclOpenACC.cpp - Classes for OpenACC Constructs -----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DeclOpenACC.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/OpenACCClause.h"
 
 using namespace clang;
 

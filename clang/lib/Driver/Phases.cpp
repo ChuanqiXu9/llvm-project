@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.Phases.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.Phases;
+
 //===--- Phases.cpp - Transformations on Driver Types ---------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Driver/Phases.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
 
 using namespace clang::driver;
 

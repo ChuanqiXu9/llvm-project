@@ -1,3 +1,11 @@
+module clang:impl.Analysis.FlowSensitive.Arena.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.FlowSensitive.Arena;
+import :Analysis.FlowSensitive.Formula;
+import :Analysis.FlowSensitive.Value;
+
 //===-- Arena.cpp ---------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/Arena.h"
-#include "clang/Analysis/FlowSensitive/Formula.h"
-#include "clang/Analysis/FlowSensitive/Value.h"
-#include "llvm/Support/Error.h"
-#include <string>
 
 namespace clang::dataflow {
 

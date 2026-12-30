@@ -1,3 +1,27 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.Hexagon.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.CudaInstallationDetector;
+import :Driver.Driver;
+import :Driver.InputInfo;
+import :Driver.LazyDetector;
+import :Driver.MultilibBuilder;
+import :Driver.RocmInstallationDetector;
+import :Driver.SanitizerArgs;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.Gnu;
+import :impl.Driver.ToolChains.Hexagon;
+import :impl.Driver.ToolChains.Linux;
+
 //===--- Hexagon.cpp - Hexagon ToolChain Implementations --------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,18 +30,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Hexagon.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/InputInfo.h"
-#include "clang/Driver/MultilibBuilder.h"
-#include "clang/Driver/SanitizerArgs.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/VirtualFileSystem.h"
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

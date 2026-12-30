@@ -1,3 +1,25 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.ModuleMap.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CharInfo;
+import :Basic.Diagnostic;
+import :Basic.FileManager;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.Module;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.TargetInfo;
+import :Lex.HeaderSearch;
+import :Lex.HeaderSearchOptions;
+import :Lex.LexDiagnostic;
+import :Lex.ModuleMap;
+import :Lex.ModuleMapFile;
+
 //===- ModuleMap.cpp - Describe the layout of modules ---------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,37 +33,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/ModuleMap.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/Module.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/HeaderSearchOptions.h"
-#include "clang/Lex/LexDiagnostic.h"
-#include "clang/Lex/ModuleMapFile.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringMap.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <optional>
-#include <string>
-#include <system_error>
-#include <utility>
 
 using namespace clang;
 

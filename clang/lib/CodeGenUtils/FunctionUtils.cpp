@@ -1,3 +1,16 @@
+module clang:impl.CodeGenUtils.FunctionUtils.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Expr;
+import :Basic.Builtins;
+import :Basic.DiagnosticFrontend;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :CodeGenUtils.FunctionUtils;
+
 //===--- FunctionUtils.cpp - Shared function emission queries -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,15 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGenUtils/FunctionUtils.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Expr.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/ADT/StringMap.h"
 
 namespace clang::CodeGenUtils {
 

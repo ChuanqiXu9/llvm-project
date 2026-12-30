@@ -1,3 +1,14 @@
+module clang:impl.Basic.Targets.Xtensa.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Builtins;
+import :Basic.MacroBuilder;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.Targets.Xtensa;
+
 //===--- Xtensa.cpp - Implement Xtensa target feature support -------------===//
 //
 //                     The LLVM Compiler Infrastructure
@@ -12,9 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Xtensa.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/MacroBuilder.h"
 
 using namespace clang;
 using namespace clang::targets;

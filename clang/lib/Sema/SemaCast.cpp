@@ -1,3 +1,27 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaCast.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTStructuralEquivalence;
+import :AST.CXXInheritance;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.RecordLayout;
+import :Basic.PartialDiagnostic;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Sema.Initialization;
+import :Sema.SemaAMDGPU;
+import :Sema.SemaBPF;
+import :Sema.SemaCUDA;
+import :Sema.SemaHLSL;
+import :Sema.SemaObjC;
+import :Sema.SemaRISCV;
+
 //===--- SemaCast.cpp - Semantic Analysis for Casts -----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -13,25 +37,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTStructuralEquivalence.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/Basic/PartialDiagnostic.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/SemaAMDGPU.h"
-#include "clang/Sema/SemaBPF.h"
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/Sema/SemaHLSL.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaRISCV.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
-#include <set>
 using namespace clang;
 
 

@@ -1,3 +1,50 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaDeclCXX.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.ASTMutationListener;
+import :AST.CXXInheritance;
+import :AST.CharUnits;
+import :AST.ComparisonCategories;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.EvaluatedExprVisitor;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.RecordLayout;
+import :AST.StmtVisitor;
+import :AST.TypeLoc;
+import :AST.TypeOrdering;
+import :Basic.AttributeCommonInfo;
+import :Basic.PartialDiagnostic;
+import :Basic.Specifiers;
+import :Basic.TargetInfo;
+import :Lex.LiteralSupport;
+import :Lex.Preprocessor;
+import :Sema.CXXFieldCollector;
+import :Sema.DeclSpec;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.Ownership;
+import :Sema.ParsedTemplate;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.SemaCUDA;
+import :Sema.SemaInternal;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenMP;
+import :Sema.SemaProxy;
+import :Sema.Template;
+import :Sema.TemplateDeduction;
+import :impl.Sema.TypeLocBuilder;
+
 //===------ SemaDeclCXX.cpp - Semantic Analysis for C++ Declarations ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,53 +57,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "TypeLocBuilder.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/CharUnits.h"
-#include "clang/AST/ComparisonCategories.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/EvaluatedExprVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/AST/TypeOrdering.h"
-#include "clang/Basic/AttributeCommonInfo.h"
-#include "clang/Basic/PartialDiagnostic.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/LiteralSupport.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/CXXFieldCollector.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Ownership.h"
-#include "clang/Sema/ParsedTemplate.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/Sema/SemaInternal.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaOpenMP.h"
-#include "clang/Sema/SemaProxy.h"
-#include "clang/Sema/Template.h"
-#include "clang/Sema/TemplateDeduction.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Support/ConvertUTF.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include <map>
-#include <optional>
-#include <set>
 
 using namespace clang;
 

@@ -1,3 +1,74 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.Sema.tu;
+
+import std.compat;
+import llvm.core;
+import :APINotes.Types;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclFriend;
+import :AST.DeclObjC;
+import :AST.EvaluatedExprVisitor;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.PrettyDeclStackTrace;
+import :AST.StmtCXX;
+import :Basic.DarwinSDKInfo;
+import :Basic.DiagnosticOptions;
+import :Basic.PartialDiagnostic;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.TargetInfo;
+import :Lex.HeaderSearch;
+import :Lex.HeaderSearchOptions;
+import :Lex.Preprocessor;
+import :Sema.CXXFieldCollector;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.ExternalSemaSource;
+import :Sema.Initialization;
+import :Sema.MultiplexExternalSemaSource;
+import :Sema.ObjCMethodList;
+import :Sema.RISCVIntrinsicManager;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.SemaAMDGPU;
+import :Sema.SemaARM;
+import :Sema.SemaAVR;
+import :Sema.SemaBPF;
+import :Sema.SemaCUDA;
+import :Sema.SemaCodeCompletion;
+import :Sema.SemaConsumer;
+import :Sema.SemaDirectX;
+import :Sema.SemaHLSL;
+import :Sema.SemaHexagon;
+import :Sema.SemaInternal;
+import :Sema.SemaLoongArch;
+import :Sema.SemaM68k;
+import :Sema.SemaMIPS;
+import :Sema.SemaMSP430;
+import :Sema.SemaNVPTX;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenACC;
+import :Sema.SemaOpenCL;
+import :Sema.SemaOpenMP;
+import :Sema.SemaPPC;
+import :Sema.SemaPseudoObject;
+import :Sema.SemaRISCV;
+import :Sema.SemaSPIRV;
+import :Sema.SemaSYCL;
+import :Sema.SemaSwift;
+import :Sema.SemaSystemZ;
+import :Sema.SemaWasm;
+import :Sema.SemaX86;
+import :Sema.TemplateDeduction;
+import :Sema.TypoCorrection;
+import :impl.Sema.SemaAPINotesInternal;
+import :impl.Sema.UsedDeclVisitor;
+
 //===--- Sema.cpp - AST Builder and Semantic Analysis Implementation ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,71 +82,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "SemaAPINotesInternal.h"
-#include "UsedDeclVisitor.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTDiagnostic.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclFriend.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/PrettyDeclStackTrace.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/Basic/DarwinSDKInfo.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Basic/PartialDiagnostic.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/HeaderSearchOptions.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/CXXFieldCollector.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/ExternalSemaSource.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/MultiplexExternalSemaSource.h"
-#include "clang/Sema/ObjCMethodList.h"
-#include "clang/Sema/RISCVIntrinsicManager.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/SemaAMDGPU.h"
-#include "clang/Sema/SemaARM.h"
-#include "clang/Sema/SemaAVR.h"
-#include "clang/Sema/SemaBPF.h"
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/Sema/SemaCodeCompletion.h"
-#include "clang/Sema/SemaConsumer.h"
-#include "clang/Sema/SemaDirectX.h"
-#include "clang/Sema/SemaHLSL.h"
-#include "clang/Sema/SemaHexagon.h"
-#include "clang/Sema/SemaLoongArch.h"
-#include "clang/Sema/SemaM68k.h"
-#include "clang/Sema/SemaMIPS.h"
-#include "clang/Sema/SemaMSP430.h"
-#include "clang/Sema/SemaNVPTX.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaOpenACC.h"
-#include "clang/Sema/SemaOpenCL.h"
-#include "clang/Sema/SemaOpenMP.h"
-#include "clang/Sema/SemaPPC.h"
-#include "clang/Sema/SemaPseudoObject.h"
-#include "clang/Sema/SemaRISCV.h"
-#include "clang/Sema/SemaSPIRV.h"
-#include "clang/Sema/SemaSYCL.h"
-#include "clang/Sema/SemaSwift.h"
-#include "clang/Sema/SemaSystemZ.h"
-#include "clang/Sema/SemaWasm.h"
-#include "clang/Sema/SemaX86.h"
-#include "clang/Sema/TemplateDeduction.h"
-#include "clang/Sema/TypoCorrection.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SetVector.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/Support/TimeProfiler.h"
-#include <optional>
 
 using namespace clang;
 using namespace sema;

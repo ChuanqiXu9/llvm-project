@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Serialization.ModuleManager.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.FileManager;
+import :Basic.LLVM;
+import :Lex.HeaderSearch;
+import :Lex.ModuleMap;
+import :Serialization.GlobalModuleIndex;
+import :Serialization.InMemoryModuleCache;
+import :Serialization.ModuleCache;
+import :Serialization.ModuleFile;
+import :Serialization.ModuleManager;
+import :Serialization.PCHContainerOperations;
+
 //===- ModuleManager.cpp - Module Manager ---------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,31 +29,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Serialization/ModuleManager.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/ModuleMap.h"
-#include "clang/Serialization/GlobalModuleIndex.h"
-#include "clang/Serialization/InMemoryModuleCache.h"
-#include "clang/Serialization/ModuleCache.h"
-#include "clang/Serialization/ModuleFile.h"
-#include "clang/Serialization/PCHContainerOperations.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SetVector.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/iterator.h"
-#include "llvm/Support/DOTGraphTraits.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/GraphWriter.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include <cassert>
-#include <cstddef>
-#include <memory>
-#include <string>
 
 using namespace clang;
 using namespace serialization;
@@ -523,7 +516,7 @@ void ModuleManager::visitSubset(
 }
 
 #ifndef NDEBUG
-namespace llvm {
+extern "C++" namespace llvm {
 
   template<>
   struct GraphTraits<ModuleManager> {

@@ -1,3 +1,15 @@
+module clang:impl.Basic.Targets.TCE.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.LangOptions;
+import :Basic.MacroBuilder;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.TargetDefines;
+import :impl.Basic.Targets;
+import :impl.Basic.Targets.TCE;
+
 //===--- TCE.cpp - Implement TCE target feature support -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,9 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "TCE.h"
-#include "Targets.h"
-#include "clang/Basic/MacroBuilder.h"
 
 using namespace clang;
 using namespace clang::targets;

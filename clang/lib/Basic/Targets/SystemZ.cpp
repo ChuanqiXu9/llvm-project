@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Targets.SystemZ.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Builtins;
+import :Basic.LangOptions;
+import :Basic.MacroBuilder;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.Targets.SystemZ;
+
 //===--- SystemZ.cpp - Implement SystemZ target feature support -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,13 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "SystemZ.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/MacroBuilder.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringSwitch.h"
 
 using namespace clang;
 using namespace clang::targets;
@@ -68,7 +76,7 @@ const char *const SystemZTargetInfo::GCCRegNames[] = {
     "v24", "v26", "v28", "v30", "v25", "v27", "v29", "v31"
 };
 
-const TargetInfo::AddlRegName GCCAddlRegNames[] = {
+static const TargetInfo::AddlRegName GCCAddlRegNames[] = {
     {{"v0"}, 16}, {{"v2"},  17}, {{"v4"},  18}, {{"v6"},  19},
     {{"v1"}, 20}, {{"v3"},  21}, {{"v5"},  22}, {{"v7"},  23},
     {{"v8"}, 24}, {{"v10"}, 25}, {{"v12"}, 26}, {{"v14"}, 27},

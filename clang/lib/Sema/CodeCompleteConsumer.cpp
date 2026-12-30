@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.CodeCompleteConsumer.tu;
+
+import std.compat;
+import llvm.core;
+import clang.c.index;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.DeclarationName;
+import :AST.Type;
+import :Basic.IdentifierTable;
+import :Lex.Preprocessor;
+import :Sema.CodeCompleteConsumer;
+import :Sema.Sema;
+
 //===- CodeCompleteConsumer.cpp - Code Completion Interface ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,27 +29,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/CodeCompleteConsumer.h"
-#include "clang-c/Index.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Sema.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/Twine.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <string>
 
 using namespace clang;
 

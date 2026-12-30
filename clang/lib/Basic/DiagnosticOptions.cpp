@@ -1,3 +1,9 @@
+module clang:impl.Basic.DiagnosticOptions.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticOptions;
+
 //===- DiagnosticOptions.cpp - C Language Family Diagnostic Handling ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,9 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/DiagnosticOptions.h"
-#include "llvm/Support/raw_ostream.h"
-#include <type_traits>
 
 namespace clang {
 

@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.RetainSummaryManager.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :ASTMatchers.ASTMatchFinder;
+import :Analysis.DomainSpecific.CocoaConventions;
+import :Analysis.RetainSummaryManager;
+
 //== RetainSummaryManager.cpp - Summaries for reference counting --*- C++ -*--//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,13 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/RetainSummaryManager.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/ASTMatchers/ASTMatchFinder.h"
-#include "clang/Analysis/DomainSpecific/CocoaConventions.h"
-#include <optional>
 
 using namespace clang;
 using namespace ento;

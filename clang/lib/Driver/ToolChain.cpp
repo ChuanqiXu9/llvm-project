@@ -1,3 +1,41 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+
+module clang:impl.Driver.ToolChain.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import llvm.ir;
+import :Basic.ObjCRuntime;
+import :Basic.Sanitizers;
+import :Driver.Action;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.CudaInstallationDetector;
+import :Driver.Driver;
+import :Driver.InputInfo;
+import :Driver.Job;
+import :Driver.LazyDetector;
+import :Driver.RocmInstallationDetector;
+import :Driver.SanitizerArgs;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Driver.Types;
+import :Driver.XRayArgs;
+import :Options.Options;
+import :impl.Driver.ClangCLArgs;
+import :impl.Driver.ToolChains.Arch.AArch64;
+import :impl.Driver.ToolChains.Arch.AMDGPU;
+import :impl.Driver.ToolChains.Arch.ARM;
+import :impl.Driver.ToolChains.Arch.RISCV;
+import :impl.Driver.ToolChains.Clang;
+import :impl.Driver.ToolChains.Flang;
+import :impl.Driver.ToolChains.InterfaceStubs;
+import :impl.Driver.ToolChains.MSVC;
+
 //===- ToolChain.cpp - Collections of tools for one platform --------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,53 +44,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Driver/ToolChain.h"
-#include "ClangCLArgs.h"
-#include "ToolChains/Arch/AArch64.h"
-#include "ToolChains/Arch/AMDGPU.h"
-#include "ToolChains/Arch/ARM.h"
-#include "ToolChains/Arch/RISCV.h"
-#include "ToolChains/Clang.h"
-#include "ToolChains/Flang.h"
-#include "ToolChains/InterfaceStubs.h"
-#include "clang/Basic/ObjCRuntime.h"
-#include "clang/Basic/Sanitizers.h"
-#include "clang/Config/config.h"
-#include "clang/Driver/Action.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/InputInfo.h"
-#include "clang/Driver/Job.h"
-#include "clang/Driver/SanitizerArgs.h"
-#include "clang/Driver/XRayArgs.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/Twine.h"
-#include "llvm/Config/llvm-config.h"
-#include "llvm/MC/MCTargetOptions.h"
-#include "llvm/MC/TargetRegistry.h"
-#include "llvm/Option/Arg.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Option/OptTable.h"
-#include "llvm/Option/Option.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/FileUtilities.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/Process.h"
-#include "llvm/Support/VersionTuple.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/TargetParser/AArch64TargetParser.h"
-#include "llvm/TargetParser/AMDGPUTargetParser.h"
-#include "llvm/TargetParser/RISCVISAInfo.h"
-#include "llvm/TargetParser/Triple.h"
-#include <cassert>
-#include <cstddef>
-#include <cstring>
-#include <string>
 
 using namespace clang;
 using namespace driver;

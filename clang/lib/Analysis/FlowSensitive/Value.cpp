@@ -1,3 +1,11 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.Value.tu;
+
+import std.compat;
+import :Analysis.FlowSensitive.Value;
+
 //===-- Value.cpp -----------------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,7 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/Value.h"
 
 namespace clang {
 namespace dataflow {

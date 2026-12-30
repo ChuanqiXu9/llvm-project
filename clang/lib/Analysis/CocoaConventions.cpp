@@ -1,3 +1,13 @@
+module clang:impl.Analysis.CocoaConventions.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclObjC;
+import :AST.Type;
+import :Analysis.DomainSpecific.CocoaConventions;
+import :Basic.CharInfo;
+
 //===- CocoaConventions.h - Special handling of Cocoa conventions -*- C++ -*--//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/DomainSpecific/CocoaConventions.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/CharInfo.h"
-#include "llvm/Support/ErrorHandling.h"
 
 using namespace clang;
 using namespace ento;

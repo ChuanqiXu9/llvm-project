@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.PreprocessorLexer.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.SourceManager;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorLexer;
+import :Lex.Token;
+
 //===- PreprocessorLexer.cpp - C Language Family Lexer --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,11 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/PreprocessorLexer.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/Token.h"
-#include <cassert>
 
 using namespace clang;
 

@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Analyses.EntityPointerLevel.EntityPointerLevel.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTTypeTraits;
+import :AST.Decl;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.StmtVisitor;
+import :Frontend.SSAFOptions;
+import :ScalableStaticAnalysis.Analyses.EntityPointerLevel.EntityPointerLevel;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor;
+import :impl.ScalableStaticAnalysis.Analyses.SSAFAnalysesCommon;
+
 //===- EntityPointerLevel.cpp -----------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,16 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Analyses/EntityPointerLevel/EntityPointerLevel.h"
-#include "SSAFAnalysesCommon.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/TUSummaryExtractor.h"
-#include "llvm/ADT/STLExtras.h"
-#include <optional>
 
 using namespace clang;
 using namespace ssaf;

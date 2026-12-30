@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ASTMatchers.Dynamic.Marshallers.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTTypeTraits;
+import :AST.OperationKinds;
+import :ASTMatchers.ASTMatchersInternal;
+import :ASTMatchers.Dynamic.Diagnostics;
+import :ASTMatchers.Dynamic.VariantValue;
+import :Basic.AttrKinds;
+import :Basic.BuiltinTraits;
+import :Basic.LLVM;
+import :Basic.OpenMPKinds;
+import :impl.ASTMatchers.Dynamic.Marshallers;
+
 //===--- Marshallers.cpp ----------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Marshallers.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Regex.h"
-#include <optional>
-#include <string>
 
 namespace clang::ast_matchers::dynamic::internal {
 

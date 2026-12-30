@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+
+module clang:impl.Basic.Version.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.LLVM;
+import :Basic.Version;
+
 //===- Version.cpp - Clang Version Number -----------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/Version.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Config/config.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cstdlib>
-#include <cstring>
 
 #include "VCSVersion.inc"
 

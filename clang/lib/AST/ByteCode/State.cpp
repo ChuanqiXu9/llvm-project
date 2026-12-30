@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+#include "ByteCodeMacros.h"
+
+module clang:impl.AST.ByteCode.State.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.CXXInheritance;
+import :AST.DeclBase;
+import :AST.Expr;
+import :AST.OptionalDiagnostic;
+import :AST.Stmt;
+import :Basic.SourceLocation;
+import :impl.AST.ByteCode.Frame;
+import :impl.AST.ByteCode.PrimType;
+import :impl.AST.ByteCode.Source;
+import :impl.AST.ByteCode.State;
+
 //===--- State.cpp - State chain for the VM and AST Walker ------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +27,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "State.h"
-#include "Frame.h"
-#include "Source.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/OptionalDiagnostic.h"
 
 using namespace clang;
 using namespace clang::interp;

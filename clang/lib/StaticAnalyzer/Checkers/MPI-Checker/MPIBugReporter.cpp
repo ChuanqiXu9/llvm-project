@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.MPI_Checker.MPIBugReporter.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Checkers.MPIFunctionClassifier;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :impl.StaticAnalyzer.Checkers.MPI_Checker.MPIBugReporter;
+import :impl.StaticAnalyzer.Checkers.MPI_Checker.MPITypes;
+
 //===-- MPIBugReporter.cpp - bug reporter -----------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,8 +25,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "MPIBugReporter.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallEvent.h"
 
 namespace clang {
 namespace ento {

@@ -1,3 +1,31 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.PPMacroExpansion.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.AttributeCommonInfo;
+import :Basic.Attributes;
+import :Basic.Builtins;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.SourceLocation;
+import :Basic.TargetInfo;
+import :Lex.CodeCompletionHandler;
+import :Lex.DirectoryLookup;
+import :Lex.ExternalPreprocessorSource;
+import :Lex.HeaderSearch;
+import :Lex.LexDiagnostic;
+import :Lex.LiteralSupport;
+import :Lex.MacroArgs;
+import :Lex.MacroInfo;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorLexer;
+import :Lex.PreprocessorOptions;
+import :Lex.Token;
+
 //===--- PPMacroExpansion.cpp - Top level Macro Expansion -----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,49 +39,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/AttributeCommonInfo.h"
-#include "clang/Basic/Attributes.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/CodeCompletionHandler.h"
-#include "clang/Lex/DirectoryLookup.h"
-#include "clang/Lex/ExternalPreprocessorSource.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/LexDiagnostic.h"
-#include "clang/Lex/LiteralSupport.h"
-#include "clang/Lex/MacroArgs.h"
-#include "clang/Lex/MacroInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/PreprocessorLexer.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/Lex/Token.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Format.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <cstring>
-#include <ctime>
-#include <iomanip>
-#include <optional>
-#include <sstream>
-#include <string>
-#include <tuple>
-#include <utility>
 
 using namespace clang;
 

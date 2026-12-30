@@ -1,3 +1,85 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGen.TargetBuiltins.ARM.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.ASTContext;
+import :AST.ASTFwd;
+import :AST.Attr;
+import :AST.BaseSubobject;
+import :AST.CanonicalType;
+import :AST.CharUnits;
+import :AST.CurrentSourceLocExprScope;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclOpenMP;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.ExternalASTSource;
+import :AST.GlobalDecl;
+import :AST.Mangle;
+import :AST.PrettyPrinter;
+import :AST.StmtOpenACC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.Type;
+import :AST.TypeOrdering;
+import :AST.VTableBuilder;
+import :Basic.AArch64CodeGenUtils;
+import :Basic.ABI;
+import :Basic.ASTSourceDescriptor;
+import :Basic.AddressSpaces;
+import :Basic.BitmaskEnum;
+import :Basic.CapturedStmt;
+import :Basic.CodeGenOptions;
+import :Basic.Diagnostic;
+import :Basic.FileEntry;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.NoSanitizeList;
+import :Basic.OpenMPKinds;
+import :Basic.ProfileList;
+import :Basic.Sanitizers;
+import :Basic.SourceLocation;
+import :Basic.StackExhaustionHandler;
+import :Basic.SyncScope;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Basic.XRayLists;
+import :CodeGen.CGFunctionInfo;
+import :CodeGen.ModuleLinker;
+import :CodeGenUtils.CallUtils;
+import :CodeGenUtils.LoopAttributes;
+import :CodeGenUtils.TargetUtils;
+import :Lex.PreprocessorOptions;
+import :impl.CodeGen.ABIInfo;
+import :impl.CodeGen.Address;
+import :impl.CodeGen.CGBuilder;
+import :impl.CodeGen.CGBuiltin;
+import :impl.CodeGen.CGCall;
+import :impl.CodeGen.CGDebugInfo;
+import :impl.CodeGen.CGLoopInfo;
+import :impl.CodeGen.CGPointerAuthInfo;
+import :impl.CodeGen.CGVTables;
+import :impl.CodeGen.CGValue;
+import :impl.CodeGen.CodeGenFunction;
+import :impl.CodeGen.CodeGenModule;
+import :impl.CodeGen.CodeGenTBAA;
+import :impl.CodeGen.CodeGenTypeCache;
+import :impl.CodeGen.CodeGenTypes;
+import :impl.CodeGen.EHScopeStack;
+import :impl.CodeGen.SanitizerHandler;
+import :impl.CodeGen.SanitizerMetadata;
+import :impl.CodeGen.TargetInfo;
+import :impl.CodeGen.TrapReasonBuilder;
+import :impl.CodeGen.VarBypassDetector;
+
 //===---------- ARM.cpp - Emit LLVM Code for builtins ---------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,21 +92,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ABIInfo.h"
-#include "CGBuiltin.h"
-#include "CGDebugInfo.h"
-#include "TargetInfo.h"
-#include "clang/Basic/AArch64CodeGenUtils.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/CodeGenUtils/TargetUtils.h"
-#include "llvm/IR/InlineAsm.h"
-#include "llvm/IR/IntrinsicsAArch64.h"
-#include "llvm/IR/IntrinsicsARM.h"
-#include "llvm/IR/IntrinsicsBPF.h"
-#include "llvm/Support/AArch64MemoryHints.h"
-#include "llvm/TargetParser/AArch64TargetParser.h"
 
-#include <numeric>
 
 using namespace clang;
 using namespace CodeGen;

@@ -6,6 +6,7 @@ set(LLVM_LINK_COMPONENTS
   )
 
 add_subdirectory(Core)
+if(NOT CLANG_NATIVE_MODULES_CORE_ONLY)
 add_subdirectory(Inclusions)
 add_subdirectory(Refactoring)
 add_subdirectory(ASTDiff)
@@ -50,3 +51,4 @@ add_clang_library(clangTooling
   clangToolingCore
   ${LLVM_PTHREAD_LIB}
   )
+endif()

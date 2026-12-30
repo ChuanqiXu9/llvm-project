@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Targets.OSTargets.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.LangOptions;
+import :Basic.MacroBuilder;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :impl.Basic.TargetDefines;
+import :impl.Basic.Targets;
+import :impl.Basic.Targets.AArch64;
+import :impl.Basic.Targets.OSTargets;
+
 //===--- OSTargets.cpp - Implement OS target feature support --------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -9,10 +25,6 @@
 // This file implements OS specific TargetInfo types.
 //===----------------------------------------------------------------------===//
 
-#include "OSTargets.h"
-#include "AArch64.h"
-#include "clang/Basic/MacroBuilder.h"
-#include "llvm/ADT/StringRef.h"
 
 using namespace clang;
 using namespace clang::targets;

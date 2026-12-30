@@ -1,3 +1,44 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.FrontendAction.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DeclGroup;
+import :Basic.Builtins;
+import :Basic.DiagnosticFrontend;
+import :Basic.DiagnosticOptions;
+import :Basic.FileEntry;
+import :Basic.LangOptions;
+import :Basic.LangStandard;
+import :Basic.Sarif;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.Stack;
+import :Basic.TokenKinds;
+import :Frontend.ASTUnit;
+import :Frontend.CompilerInstance;
+import :Frontend.FrontendAction;
+import :Frontend.FrontendPluginRegistry;
+import :Frontend.LayoutOverrideSource;
+import :Frontend.MultiplexConsumer;
+import :Frontend.SARIFDiagnosticPrinter;
+import :Frontend.Utils;
+import :Lex.HeaderSearch;
+import :Lex.LiteralSupport;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorOptions;
+import :Parse.ParseAST;
+import :Sema.HLSLExternalSemaSource;
+import :Sema.MultiplexExternalSemaSource;
+import :Serialization.ASTDeserializationListener;
+import :Serialization.ASTReader;
+import :Serialization.GlobalModuleIndex;
+
 //===--- FrontendAction.cpp -----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,51 +47,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/FrontendAction.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclGroup.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Basic/FileEntry.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/LangStandard.h"
-#include "clang/Basic/Sarif.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/Stack.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Frontend/ASTUnit.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/FrontendPluginRegistry.h"
-#include "clang/Frontend/LayoutOverrideSource.h"
-#include "clang/Frontend/MultiplexConsumer.h"
-#include "clang/Frontend/SARIFDiagnosticPrinter.h"
-#include "clang/Frontend/Utils.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/LiteralSupport.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/Parse/ParseAST.h"
-#include "clang/Sema/HLSLExternalSemaSource.h"
-#include "clang/Sema/MultiplexExternalSemaSource.h"
-#include "clang/Serialization/ASTDeserializationListener.h"
-#include "clang/Serialization/ASTReader.h"
-#include "clang/Serialization/GlobalModuleIndex.h"
-#include "clang/Support/Compiler.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/BuryPointer.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/Timer.h"
-#include "llvm/Support/raw_ostream.h"
-#include <memory>
-#include <system_error>
 using namespace clang;
 
 LLVM_INSTANTIATE_REGISTRY_EX(CLANG_ABI_EXPORT, FrontendPluginRegistry)

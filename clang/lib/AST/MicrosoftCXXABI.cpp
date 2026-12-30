@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.MicrosoftCXXABI.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.CXXInheritance;
+import :AST.DeclCXX;
+import :AST.Mangle;
+import :AST.MangleNumberingContext;
+import :AST.RecordLayout;
+import :AST.Type;
+import :Basic.DiagnosticAST;
+import :Basic.TargetInfo;
+import :impl.AST.CXXABI;
+
 //===------- MicrosoftCXXABI.cpp - AST support for the Microsoft C++ ABI --===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,17 +30,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "CXXABI.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Mangle.h"
-#include "clang/AST/MangleNumberingContext.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/DiagnosticAST.h"
-#include "clang/Basic/TargetInfo.h"
 
 using namespace clang;
 

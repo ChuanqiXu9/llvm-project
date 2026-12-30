@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaBoundsSafety.tu;
+
+import std.compat;
+import llvm.core;
+import :Lex.Lexer;
+import :Sema.Initialization;
+import :Sema.Sema;
+
 //===-- SemaBoundsSafety.cpp - Bounds Safety specific routines-*- C++ -*---===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,9 +22,6 @@
 /// (e.g. `counted_by`)
 ///
 //===----------------------------------------------------------------------===//
-#include "clang/Lex/Lexer.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Sema.h"
 
 namespace clang {
 

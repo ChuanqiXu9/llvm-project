@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.UninitializedObject.UninitializedPointee.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :impl.StaticAnalyzer.Checkers.UninitializedObject.UninitializedObject;
+
 //===----- UninitializedPointee.cpp ------------------------------*- C++ -*-==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -14,8 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "UninitializedObject.h"
-#include <optional>
 
 using namespace clang;
 using namespace clang::ento;

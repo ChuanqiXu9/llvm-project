@@ -1,3 +1,43 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaType.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.ASTMutationListener;
+import :AST.ASTStructuralEquivalence;
+import :AST.CXXInheritance;
+import :AST.Decl;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprObjC;
+import :AST.LocInfoType;
+import :AST.Type;
+import :AST.TypeLoc;
+import :AST.TypeLocVisitor;
+import :Basic.LangOptions;
+import :Basic.SourceLocation;
+import :Basic.Specifiers;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Sema.DeclSpec;
+import :Sema.DelayedDiagnostic;
+import :Sema.Lookup;
+import :Sema.ParsedAttr;
+import :Sema.ParsedTemplate;
+import :Sema.ScopeInfo;
+import :Sema.SemaCUDA;
+import :Sema.SemaHLSL;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenMP;
+import :Sema.Template;
+import :impl.Sema.TypeLocBuilder;
+
 //===--- SemaType.cpp - Semantic Analysis for Types -----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,45 +50,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "TypeLocBuilder.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/ASTStructuralEquivalence.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/LocInfoType.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/AST/TypeLocVisitor.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/DelayedDiagnostic.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/ParsedTemplate.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/Sema/SemaHLSL.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaOpenMP.h"
-#include "clang/Sema/Template.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/STLForwardCompat.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/IR/DerivedTypes.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/TargetParser/RISCVTargetParser.h"
-#include <bitset>
-#include <optional>
 
 using namespace clang;
 

@@ -1,3 +1,10 @@
+module clang:impl.Serialization.PCHContainerOperations.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :Serialization.PCHContainerOperations;
+
 //=== Serialization/PCHContainerOperations.cpp - PCH Containers -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,11 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Serialization/PCHContainerOperations.h"
-#include "clang/AST/ASTConsumer.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/raw_ostream.h"
-#include <utility>
 
 using namespace clang;
 

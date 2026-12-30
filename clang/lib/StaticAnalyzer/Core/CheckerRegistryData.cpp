@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.CheckerRegistryData.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Core.AnalyzerOptions;
+import :StaticAnalyzer.Core.CheckerRegistryData;
+
 //===- CheckerRegistry.h - Maintains all available checkers -----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/CheckerRegistryData.h"
-#include "clang/StaticAnalyzer/Core/AnalyzerOptions.h"
-#include "llvm/ADT/Twine.h"
-#include <map>
 
 using namespace clang;
 using namespace ento;

@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.CreateInvocationFromArgs.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticFrontend;
+import :Basic.DiagnosticOptions;
+import :Driver.Compilation;
+import :Driver.CreateInvocationFromArgs;
+import :Driver.Driver;
+import :Driver.Tool;
+import :Frontend.CompilerInstance;
+import :Frontend.Utils;
+import :Options.Options;
+
 //===--- CreateInvocationFromArgs.h - CompilerInvocation from Args --------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,20 +27,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Driver/CreateInvocationFromArgs.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/Tool.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/Utils.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/TargetParser/Host.h"
 
 using namespace llvm::opt;
 

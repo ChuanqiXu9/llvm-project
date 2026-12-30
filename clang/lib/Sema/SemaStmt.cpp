@@ -1,3 +1,41 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaStmt.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTLambda;
+import :AST.CXXInheritance;
+import :AST.CharUnits;
+import :AST.DeclObjC;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.EvaluatedExprVisitor;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.IgnoreExpr;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.TypeLoc;
+import :AST.TypeOrdering;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.Ownership;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaBPF;
+import :Sema.SemaCUDA;
+import :Sema.SemaHLSL;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenMP;
+import :impl.Sema.CheckExprLifetime;
+
 //===--- SemaStmt.cpp - Semantic Analysis for Statements ------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,39 +48,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "CheckExprLifetime.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/CharUnits.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/EvaluatedExprVisitor.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/IgnoreExpr.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/AST/TypeOrdering.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Ownership.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/SemaBPF.h"
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/Sema/SemaHLSL.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaOpenMP.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
 
 using namespace clang;
 using namespace sema;
@@ -4486,7 +4491,7 @@ public:
 };
 } // namespace
 
-namespace llvm {
+extern "C++" namespace llvm {
 template <> struct DenseMapInfo<CatchHandlerType> {
   static unsigned getHashValue(const CatchHandlerType &Base) {
     return DenseMapInfo<QualType>::getHashValue(Base.underlying());

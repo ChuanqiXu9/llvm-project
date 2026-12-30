@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.LifetimeSafety.LiveOrigins.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.Analyses.LifetimeSafety.Facts;
+import :Analysis.Analyses.LifetimeSafety.LiveOrigins;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.CFG;
+import :Analysis.FlowSensitive.DataflowWorklist;
+import :impl.Analysis.LifetimeSafety.Dataflow;
+
 //===- LiveOrigins.cpp - Live Origins Analysis -----------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/LifetimeSafety/LiveOrigins.h"
-#include "Dataflow.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/Facts.h"
-#include "llvm/Support/ErrorHandling.h"
 
 namespace clang::lifetimes::internal {
 namespace {

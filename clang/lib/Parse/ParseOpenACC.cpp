@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseOpenACC.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.OpenACCClause;
+import :Basic.DiagnosticParse;
+import :Basic.OpenACCKinds;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.ParsedAttr;
+import :Sema.SemaOpenACC;
+
 //===--- ParseOpenACC.cpp - OpenACC-specific parsing support --------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,15 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/OpenACCClause.h"
-#include "clang/Basic/DiagnosticParse.h"
-#include "clang/Basic/OpenACCKinds.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/SemaOpenACC.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSwitch.h"
 
 using namespace clang;
 using namespace llvm;

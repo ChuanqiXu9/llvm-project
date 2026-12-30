@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/ASTMatchers/ASTMatchersMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.Models.UncheckedExpectedAccessModel.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.ExprCXX;
+import :Analysis.FlowSensitive.Arena;
+import :Analysis.FlowSensitive.Formula;
+import :Analysis.FlowSensitive.Models.UncheckedExpectedAccessModel;
+import :Analysis.FlowSensitive.StorageLocation;
+import :Analysis.FlowSensitive.Value;
+
 //===-- UncheckedExpectedAccessModel.cpp ------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,15 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/Models/UncheckedExpectedAccessModel.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/ASTMatchers/ASTMatchersMacros.h"
-#include "clang/Analysis/FlowSensitive/Arena.h"
-#include "clang/Analysis/FlowSensitive/Formula.h"
-#include "clang/Analysis/FlowSensitive/StorageLocation.h"
-#include "clang/Analysis/FlowSensitive/Value.h"
 
 namespace clang {
 namespace dataflow {

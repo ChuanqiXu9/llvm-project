@@ -1,3 +1,29 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+
+module clang:impl.Driver.ToolChains.OpenBSD.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.LangOptions;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.CudaInstallationDetector;
+import :Driver.Driver;
+import :Driver.LazyDetector;
+import :Driver.RocmInstallationDetector;
+import :Driver.SanitizerArgs;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.ARM;
+import :impl.Driver.ToolChains.Arch.Mips;
+import :impl.Driver.ToolChains.Arch.Sparc;
+import :impl.Driver.ToolChains.Gnu;
+import :impl.Driver.ToolChains.OpenBSD;
+
 //===--- OpenBSD.cpp - OpenBSD ToolChain Implementations --------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,18 +32,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "OpenBSD.h"
-#include "Arch/ARM.h"
-#include "Arch/Mips.h"
-#include "Arch/Sparc.h"
-#include "clang/Config/config.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/SanitizerArgs.h"
-#include "clang/Options/Options.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/VirtualFileSystem.h"
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

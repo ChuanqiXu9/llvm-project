@@ -1,3 +1,14 @@
+module clang:impl.Frontend.DependencyGraph.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticFrontend;
+import :Basic.FileManager;
+import :Basic.SourceManager;
+import :Frontend.Utils;
+import :Lex.PPCallbacks;
+import :Lex.Preprocessor;
+
 //===--- DependencyGraph.cpp - Generate dependency file -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,15 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Frontend/Utils.h"
-#include "clang/Lex/PPCallbacks.h"
-#include "clang/Lex/Preprocessor.h"
-#include "llvm/ADT/SetVector.h"
-#include "llvm/Support/GraphWriter.h"
-#include "llvm/Support/raw_ostream.h"
 
 using namespace clang;
 namespace DOT = llvm::DOT;

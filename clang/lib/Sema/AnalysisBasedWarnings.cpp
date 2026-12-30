@@ -1,3 +1,48 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.AnalysisBasedWarnings.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.EvaluatedExprVisitor;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.OperationKinds;
+import :AST.ParentMap;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtVisitor;
+import :AST.Type;
+import :Analysis.Analyses.CFGReachabilityAnalysis;
+import :Analysis.Analyses.CalledOnceCheck;
+import :Analysis.Analyses.Consumed;
+import :Analysis.Analyses.LifetimeSafety.LifetimeAnnotations;
+import :Analysis.Analyses.LifetimeSafety.LifetimeSafety;
+import :Analysis.Analyses.ReachableCode;
+import :Analysis.Analyses.ThreadSafety;
+import :Analysis.Analyses.UninitializedValues;
+import :Analysis.Analyses.UnsafeBufferUsage;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.CFG;
+import :Analysis.CallGraph;
+import :Analysis.FlowSensitive.DataflowWorklist;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticSema;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Lex.Lexer;
+import :Lex.Preprocessor;
+import :Sema.AnalysisBasedWarnings;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :impl.Sema.SemaLifetimeSafety;
+
 //=== AnalysisBasedWarnings.cpp - Sema warnings based on libAnalysis ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,55 +57,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/AnalysisBasedWarnings.h"
-#include "SemaLifetimeSafety.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/EvaluatedExprVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/AST/ParentMap.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/Analyses/CFGReachabilityAnalysis.h"
-#include "clang/Analysis/Analyses/CalledOnceCheck.h"
-#include "clang/Analysis/Analyses/Consumed.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeSafety.h"
-#include "clang/Analysis/Analyses/ReachableCode.h"
-#include "clang/Analysis/Analyses/ThreadSafety.h"
-#include "clang/Analysis/Analyses/UninitializedValues.h"
-#include "clang/Analysis/Analyses/UnsafeBufferUsage.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Analysis/CallGraph.h"
-#include "clang/Analysis/FlowSensitive/DataflowWorklist.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/BitVector.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/MapVector.h"
-#include "llvm/ADT/PostOrderIterator.h"
-#include "llvm/ADT/STLFunctionalExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Debug.h"
-#include "llvm/Support/TimeProfiler.h"
-#include <algorithm>
-#include <deque>
-#include <iterator>
-#include <optional>
 
 using namespace clang;
 

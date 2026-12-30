@@ -1,3 +1,13 @@
+module clang:impl.Driver.XRayArgs.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CommonArgs;
+import :Driver.Driver;
+import :Driver.ToolChain;
+import :Driver.XRayArgs;
+import :Options.Options;
+
 //===--- XRayArgs.cpp - Arguments for XRay --------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,15 +15,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Driver/XRayArgs.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/ToolChain.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/SpecialCaseList.h"
-#include "llvm/Support/VirtualFileSystem.h"
 
 using namespace clang;
 using namespace clang::driver;

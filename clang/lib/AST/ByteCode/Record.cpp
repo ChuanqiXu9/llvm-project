@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+#include "ByteCodeMacros.h"
+
+module clang:impl.AST.ByteCode.Record.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :impl.AST.ByteCode.PrimType;
+import :impl.AST.ByteCode.Record;
+
 //===--- Record.cpp - struct and class metadata for the VM ------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Record.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
 
 using namespace clang;
 using namespace clang::interp;

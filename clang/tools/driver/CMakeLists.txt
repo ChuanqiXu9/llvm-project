@@ -61,6 +61,7 @@ setup_host_tool(clang CLANG clang_exe clang_target)
 
 clang_target_link_libraries(clang
   PRIVATE
+  clangCoreModule
   clangBasic
   clangCodeGen
   clangDriver
@@ -69,6 +70,15 @@ clang_target_link_libraries(clang
   clangOptions
   clangSerialization
   )
+
+set_target_properties(clang PROPERTIES
+  CXX_STANDARD 23
+  CXX_STANDARD_REQUIRED ON
+  CXX_SCAN_FOR_MODULES ON
+  CXX_MODULE_STD ON
+)
+target_include_directories(clang PRIVATE "${CLANG_SOURCE_DIR}/modules/llvm")
+target_compile_options(clang PRIVATE -Wno-unused-command-line-argument)
 
 if(WIN32 AND NOT CYGWIN)
   # Prevent versioning if the buildhost is targeting for Win32.

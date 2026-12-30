@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.Arch.X86.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.Driver;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.X86;
+
 //===--- X86.cpp - X86 Helpers for Tools ------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,15 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "X86.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringMap.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/TargetParser/Host.h"
-#include "llvm/TargetParser/X86TargetParser.h"
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

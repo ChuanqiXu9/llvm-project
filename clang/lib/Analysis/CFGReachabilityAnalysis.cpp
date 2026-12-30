@@ -1,3 +1,10 @@
+module clang:impl.Analysis.CFGReachabilityAnalysis.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.Analyses.CFGReachabilityAnalysis;
+import :Analysis.CFG;
+
 //===- CFGReachabilityAnalysis.cpp - Basic reachability analysis ----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,9 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/CFGReachabilityAnalysis.h"
-#include "clang/Analysis/CFG.h"
-#include "llvm/ADT/BitVector.h"
 
 using namespace clang;
 

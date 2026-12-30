@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.RegionStore.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.CharUnits;
+import :ASTMatchers.ASTMatchFinder;
+import :Analysis.AnalysisDeclContext;
+import :Basic.JsonSupport;
+import :Basic.TargetInfo;
+import :StaticAnalyzer.Core.PathSensitive.AnalysisManager;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :StaticAnalyzer.Core.PathSensitive.ExprEngine;
+import :StaticAnalyzer.Core.PathSensitive.MemRegion;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState;
+
 //== RegionStore.cpp - Field-sensitive store model --------------*- C++ -*--==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -14,25 +33,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/Attr.h"
-#include "clang/AST/CharUnits.h"
-#include "clang/ASTMatchers/ASTMatchFinder.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Basic/JsonSupport.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/AnalysisManager.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallEvent.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ExprEngine.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/MemRegion.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramState.h"
-#include "llvm/ADT/ImmutableMap.h"
-#include "llvm/ADT/PointerIntPair.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/TimeProfiler.h"
-#include "llvm/Support/raw_ostream.h"
-#include <limits>
-#include <optional>
-#include <utility>
 
 using namespace clang;
 using namespace ento;
@@ -133,7 +133,7 @@ BindingKey BindingKey::Make(const MemRegion *R, Kind k) {
   return BindingKey(RO.getRegion(), RO.getOffset(), k);
 }
 
-namespace llvm {
+extern "C++" namespace llvm {
 static inline raw_ostream &operator<<(raw_ostream &Out, BindingKey K) {
   Out << "\"kind\": \"" << (K.isDirect() ? "Direct" : "Default")
       << "\", \"offset\": ";

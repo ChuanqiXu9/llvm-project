@@ -1,3 +1,25 @@
+module clang:impl.ScalableStaticAnalysis.Analyses.TypeConstrainedPointers.TypeConstrainedPointers.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTTypeTraits;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.Type;
+import :Basic.OperatorKinds;
+import :Frontend.SSAFOptions;
+import :ScalableStaticAnalysis.Analyses.TypeConstrainedPointers.TypeConstrainedPointers;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.Serialization.JSONFormat;
+import :ScalableStaticAnalysis.Core.TUSummary.ExtractorRegistry;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisRegistry;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisResult;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.SummaryAnalysis;
+import :impl.ScalableStaticAnalysis.Analyses.SSAFAnalysesCommon;
+
 //===- TypeConstrainedPointers.cpp ----------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -18,27 +40,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Analyses/TypeConstrainedPointers/TypeConstrainedPointers.h"
-#include "../SSAFAnalysesCommon.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityId.h"
-#include "clang/ScalableStaticAnalysis/Core/Serialization/JSONFormat.h"
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/ExtractorRegistry.h"
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/TUSummaryExtractor.h"
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/AnalysisRegistry.h"
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/AnalysisResult.h"
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/SummaryAnalysis.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/JSON.h"
-#include <memory>
-#include <optional>
-#include <utility>
-#include <vector>
 
 using namespace clang;
 using namespace ssaf;

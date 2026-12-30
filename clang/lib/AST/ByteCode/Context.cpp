@@ -1,3 +1,65 @@
+module;
+#include "LLVMMacros.h"
+#include "ByteCodeMacros.h"
+
+module clang:impl.AST.ByteCode.Context.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.APValue;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.ASTLambda;
+import :AST.Attr;
+import :AST.CharUnits;
+import :AST.ComparisonCategories;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.OptionalDiagnostic;
+import :AST.Reflection;
+import :AST.Stmt;
+import :AST.StmtVisitor;
+import :AST.TypeBase;
+import :Basic.BuiltinTraits;
+import :Basic.SourceLocation;
+import :Basic.TargetInfo;
+import :impl.AST.ByteCode.Block;
+import :impl.AST.ByteCode.Boolean;
+import :impl.AST.ByteCode.ByteCodeEmitter;
+import :impl.AST.ByteCode.Char;
+import :impl.AST.ByteCode.Compiler;
+import :impl.AST.ByteCode.Context;
+import :impl.AST.ByteCode.DeclOrExpr;
+import :impl.AST.ByteCode.Descriptor;
+import :impl.AST.ByteCode.DynamicAllocator;
+import :impl.AST.ByteCode.EvalEmitter;
+import :impl.AST.ByteCode.EvalSettings;
+import :impl.AST.ByteCode.EvaluationResult;
+import :impl.AST.ByteCode.FixedPoint;
+import :impl.AST.ByteCode.Floating;
+import :impl.AST.ByteCode.Frame;
+import :impl.AST.ByteCode.FrameAllocator;
+import :impl.AST.ByteCode.Function;
+import :impl.AST.ByteCode.InitMap;
+import :impl.AST.ByteCode.Integral;
+import :impl.AST.ByteCode.IntegralAP;
+import :impl.AST.ByteCode.InterpFrame;
+import :impl.AST.ByteCode.InterpHelpers;
+import :impl.AST.ByteCode.InterpStack;
+import :impl.AST.ByteCode.InterpState;
+import :impl.AST.ByteCode.MemberPointer;
+import :impl.AST.ByteCode.Pointer;
+import :impl.AST.ByteCode.PrimType;
+import :impl.AST.ByteCode.Primitives;
+import :impl.AST.ByteCode.Program;
+import :impl.AST.ByteCode.Record;
+import :impl.AST.ByteCode.Reflect;
+import :impl.AST.ByteCode.Source;
+import :impl.AST.ByteCode.State;
+import :impl.AST.ExprConstShared;
+
 //===--- Context.cpp - Context for the constexpr VM -------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,23 +68,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Context.h"
-#include "Boolean.h"
-#include "ByteCodeEmitter.h"
-#include "Char.h"
-#include "Compiler.h"
-#include "EvalEmitter.h"
-#include "EvalSettings.h"
-#include "Integral.h"
-#include "InterpFrame.h"
-#include "InterpHelpers.h"
-#include "InterpStack.h"
-#include "Pointer.h"
-#include "PrimType.h"
-#include "Program.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/Expr.h"
-#include "clang/Basic/TargetInfo.h"
 
 using namespace clang;
 using namespace clang::interp;

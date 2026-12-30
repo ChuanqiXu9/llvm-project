@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Targets.RISCV.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :Basic.Diagnostic;
+import :Basic.MacroBuilder;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.Targets.RISCV;
+
 //===--- RISCV.cpp - Implement RISC-V target feature support --------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,15 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "RISCV.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/MacroBuilder.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/ADT/Twine.h"
-#include "llvm/Support/raw_ostream.h"
-#include "llvm/TargetParser/RISCVTargetParser.h"
-#include <optional>
 
 using namespace clang;
 using namespace clang::targets;

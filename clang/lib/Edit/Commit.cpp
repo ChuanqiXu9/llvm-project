@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Edit.Commit.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Edit.Commit;
+import :Edit.EditedSource;
+import :Edit.FileOffset;
+import :Lex.Lexer;
+import :Lex.PPConditionalDirectiveRecord;
+
 //===- Commit.cpp - A unit of edits ---------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,16 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Edit/Commit.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Edit/EditedSource.h"
-#include "clang/Edit/FileOffset.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Lex/PPConditionalDirectiveRecord.h"
-#include "llvm/ADT/StringRef.h"
-#include <cassert>
 
 using namespace clang;
 using namespace edit;

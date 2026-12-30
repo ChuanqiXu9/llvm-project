@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.Multilib.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.LLVM;
+import :Driver.Driver;
+import :Driver.Multilib;
+
 //===- Multilib.cpp - Multilib Implementation -----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,22 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Driver/Multilib.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Driver/Driver.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/SmallSet.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Regex.h"
-#include "llvm/Support/VersionTuple.h"
-#include "llvm/Support/YAMLParser.h"
-#include "llvm/Support/YAMLTraits.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cassert>
-#include <string>
 
 using namespace clang;
 using namespace driver;

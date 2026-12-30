@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisRegistry.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.Core.Support.ErrorBuilder;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisRegistry;
+
 //===- AnalysisRegistry.cpp -----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/AnalysisRegistry.h"
-#include "clang/ScalableStaticAnalysis/Core/Support/ErrorBuilder.h"
-#include "llvm/ADT/STLExtras.h"
 
 using namespace clang;
 using namespace ssaf;

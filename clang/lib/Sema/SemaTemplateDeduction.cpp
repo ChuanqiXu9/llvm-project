@@ -1,3 +1,70 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaTemplateDeduction.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTLambda;
+import :AST.Decl;
+import :AST.DeclAccessPair;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.DeclarationName;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprConcepts;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.NestedNameSpecifier;
+import :AST.OpenMPClause;
+import :AST.Stmt;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtOpenACC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.TemplateBase;
+import :AST.TemplateName;
+import :AST.Type;
+import :AST.TypeLoc;
+import :AST.UnresolvedSet;
+import :Basic.AddressSpaces;
+import :Basic.DiagnosticParse;
+import :Basic.ExceptionSpecificationType;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.OpenMPKinds;
+import :Basic.PartialDiagnostic;
+import :Basic.SourceLocation;
+import :Basic.Specifiers;
+import :Basic.TemplateKinds;
+import :Lex.Preprocessor;
+import :Sema.Designator;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Lookup;
+import :Sema.Ownership;
+import :Sema.ParsedTemplate;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaDiagnostic;
+import :Sema.SemaHLSL;
+import :Sema.SemaInternal;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenACC;
+import :Sema.SemaOpenMP;
+import :Sema.SemaPseudoObject;
+import :Sema.SemaSYCL;
+import :Sema.Template;
+import :Sema.TemplateDeduction;
+import :impl.Sema.CoroutineStmtBuilder;
+import :impl.Sema.TreeTransform;
+import :impl.Sema.TypeLocBuilder;
+
 //===- SemaTemplateDeduction.cpp - Template Argument Deduction ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,56 +77,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "TreeTransform.h"
-#include "TypeLocBuilder.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclAccessPair.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/AST/UnresolvedSet.h"
-#include "clang/Basic/AddressSpaces.h"
-#include "clang/Basic/ExceptionSpecificationType.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/PartialDiagnostic.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Basic/TemplateKinds.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Ownership.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/Template.h"
-#include "clang/Sema/TemplateDeduction.h"
-#include "llvm/ADT/APInt.h"
-#include "llvm/ADT/APSInt.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/ADT/SmallBitVector.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include <algorithm>
-#include <cassert>
-#include <optional>
-#include <tuple>
-#include <type_traits>
-#include <utility>
 
 namespace clang {
 

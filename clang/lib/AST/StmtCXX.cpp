@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.StmtCXX.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ExprCXX;
+import :AST.StmtCXX;
+
 //===--- StmtCXX.cpp - Classes for representing C++ statements ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +21,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/ExprCXX.h"
 
-#include "clang/AST/ASTContext.h"
 
 using namespace clang;
 

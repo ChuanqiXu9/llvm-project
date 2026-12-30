@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ExtractAPI.Serialization.SymbolGraphSerializer.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.SourceLocation;
+import :Basic.Version;
+import :ExtractAPI.API;
+import :ExtractAPI.DeclarationFragments;
+import :ExtractAPI.Serialization.SymbolGraphSerializer;
+
 //===- ExtractAPI/Serialization/SymbolGraphSerializer.cpp -------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,20 +24,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/ExtractAPI/Serialization/SymbolGraphSerializer.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Version.h"
-#include "clang/ExtractAPI/API.h"
-#include "clang/ExtractAPI/DeclarationFragments.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/STLFunctionalExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/VersionTuple.h"
-#include "llvm/Support/raw_ostream.h"
-#include <iterator>
-#include <optional>
 
 using namespace clang;
 using namespace clang::extractapi;

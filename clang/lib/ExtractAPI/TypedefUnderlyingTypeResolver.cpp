@@ -1,3 +1,10 @@
+module clang:impl.ExtractAPI.TypedefUnderlyingTypeResolver.tu;
+
+import std.compat;
+import :Basic.Module;
+import :ExtractAPI.TypedefUnderlyingTypeResolver;
+import :UnifiedSymbolResolution.USRGeneration;
+
 //===- ExtractAPI/TypedefUnderlyingTypeResolver.cpp -------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,9 +18,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/ExtractAPI/TypedefUnderlyingTypeResolver.h"
-#include "clang/Basic/Module.h"
-#include "clang/UnifiedSymbolResolution/USRGeneration.h"
 
 using namespace clang;
 using namespace extractapi;

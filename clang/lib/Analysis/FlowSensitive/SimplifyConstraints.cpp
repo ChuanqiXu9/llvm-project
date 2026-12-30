@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.SimplifyConstraints.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.FlowSensitive.SimplifyConstraints;
+
 //===-- SimplifyConstraints.cpp ---------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,8 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/SimplifyConstraints.h"
-#include "llvm/ADT/EquivalenceClasses.h"
 
 namespace clang {
 namespace dataflow {

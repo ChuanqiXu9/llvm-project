@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.LogDiagnosticPrinter.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticOptions;
+import :Basic.PlistSupport;
+import :Basic.SourceManager;
+import :Frontend.LogDiagnosticPrinter;
+
 //===--- LogDiagnosticPrinter.cpp - Log Diagnostic Printer ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/LogDiagnosticPrinter.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Basic/PlistSupport.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/raw_ostream.h"
 using namespace clang;
 using namespace markup;
 

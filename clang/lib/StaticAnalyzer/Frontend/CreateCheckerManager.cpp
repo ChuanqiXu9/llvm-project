@@ -1,3 +1,11 @@
+module clang:impl.StaticAnalyzer.Frontend.CreateCheckerManager.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.CheckerManager;
+import :StaticAnalyzer.Frontend.CheckerRegistry;
+
 //===- CreateCheckerManager.cpp - Checker Manager constructor ---*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,11 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "clang/StaticAnalyzer/Core/CheckerManager.h"
-#include "clang/StaticAnalyzer/Frontend/CheckerRegistry.h"
-#include "llvm/Support/TimeProfiler.h"
-#include <memory>
 
 namespace clang {
 namespace ento {

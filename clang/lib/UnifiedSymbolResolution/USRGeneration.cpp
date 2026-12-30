@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.UnifiedSymbolResolution.USRGeneration.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.DeclVisitor;
+import :AST.ODRHash;
+import :Lex.PreprocessingRecord;
+import :UnifiedSymbolResolution.USRGeneration;
+
 //===- USRGeneration.cpp - Routines for USR generation --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,16 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/UnifiedSymbolResolution/USRGeneration.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclVisitor.h"
-#include "clang/AST/ODRHash.h"
-#include "clang/Lex/PreprocessingRecord.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/raw_ostream.h"
 
 using namespace clang;
 using namespace clang::index;

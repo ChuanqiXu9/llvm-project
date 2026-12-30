@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaExpand.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclCXX;
+import :AST.ExprCXX;
+import :AST.StmtCXX;
+import :Lex.Preprocessor;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Lookup;
+import :Sema.Overload;
+import :Sema.Sema;
+import :Sema.Template;
+
 //===-- SemaExpand.cpp - Semantic Analysis for Expansion Statements--------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,16 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Overload.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/Template.h"
-#include "llvm/ADT/ScopeExit.h"
 
 using namespace clang;
 

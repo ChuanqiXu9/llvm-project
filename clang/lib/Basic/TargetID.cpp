@@ -1,3 +1,10 @@
+module clang:impl.Basic.TargetID.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.OffloadArch;
+import :Basic.TargetID;
+
 //===--- TargetID.cpp - Utilities for parsing target ID -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,17 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/TargetID.h"
-#include "clang/Basic/OffloadArch.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallSet.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/Support/Path.h"
-#include "llvm/TargetParser/AMDGPUTargetParser.h"
-#include "llvm/TargetParser/Triple.h"
-#include <map>
-#include <optional>
-#include <string>
 
 namespace clang {
 

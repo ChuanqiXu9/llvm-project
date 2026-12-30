@@ -1,3 +1,30 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.PathDiagnostic.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ParentMap;
+import :AST.PrettyPrinter;
+import :AST.Stmt;
+import :AST.Type;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.CFG;
+import :Analysis.IssueHash;
+import :Analysis.PathDiagnostic;
+import :Analysis.ProgramPoint;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+
 //===- PathDiagnostic.cpp - Path-Specific Diagnostic Handling -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,38 +37,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/PathDiagnostic.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ParentMap.h"
-#include "clang/AST/PrettyPrinter.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Analysis/IssueHash.h"
-#include "clang/Analysis/ProgramPoint.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <cstring>
-#include <memory>
-#include <optional>
-#include <utility>
-#include <vector>
 
 using namespace clang;
 using namespace ento;

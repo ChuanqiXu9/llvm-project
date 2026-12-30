@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaFixItUtils.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :Lex.Preprocessor;
+import :Sema.Sema;
+import :Sema.SemaFixItUtils;
+
 //===--- SemaFixItUtils.cpp - Sema FixIts ---------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaFixItUtils.h"
 
 using namespace clang;
 

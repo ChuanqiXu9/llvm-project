@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Attributes.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.AttrSubjectMatchRules;
+import :Basic.Attributes;
+import :Basic.IdentifierTable;
+import :Basic.LangOptions;
+import :Basic.ParsedAttrInfo;
+import :Basic.SimpleTypoCorrection;
+import :Basic.TargetInfo;
+
 //===--- Attributes.cpp ---------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,15 +25,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/Attributes.h"
-#include "clang/Basic/AttrSubjectMatchRules.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/ParsedAttrInfo.h"
-#include "clang/Basic/SimpleTypoCorrection.h"
-#include "clang/Basic/TargetInfo.h"
 
-#include "llvm/ADT/StringSwitch.h"
 
 using namespace clang;
 

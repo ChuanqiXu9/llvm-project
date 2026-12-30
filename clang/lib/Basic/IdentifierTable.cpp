@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.IdentifierTable.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CharInfo;
+import :Basic.DiagnosticLex;
+import :Basic.IdentifierTable;
+import :Basic.LangOptions;
+import :Basic.OperatorKinds;
+import :Basic.Specifiers;
+import :Basic.TargetBuiltins;
+import :Basic.TokenKinds;
+
 //===- IdentifierTable.cpp - Hash table for identifier lookup -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,25 +27,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/DiagnosticLex.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TokenKinds.h"
-#include "llvm/ADT/DenseMapInfo.h"
-#include "llvm/ADT/Enum.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/ADT/StringMap.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Allocator.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <cstdio>
-#include <cstring>
-#include <string>
 
 using namespace clang;
 
@@ -516,8 +513,10 @@ void IdentifierTable::PrintStats() const {
 // SelectorTable Implementation
 //===----------------------------------------------------------------------===//
 
+extern "C++" {
 unsigned llvm::DenseMapInfo<clang::Selector>::getHashValue(clang::Selector S) {
   return DenseMapInfo<void*>::getHashValue(S.getAsOpaquePtr());
+}
 }
 
 bool Selector::isKeywordSelector(ArrayRef<StringRef> Names) const {

@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.DeclFriend.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.DeclCXX;
+import :AST.DeclFriend;
+import :AST.DeclTemplate;
+import :AST.ExternalASTSource;
+
 //===- DeclFriend.cpp - C++ Friend Declaration AST Node Implementation ----===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,12 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DeclFriend.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/ExternalASTSource.h"
-#include <cassert>
 
 using namespace clang;
 

@@ -1,3 +1,26 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaAvailability.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclTemplate;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.ExprObjC;
+import :AST.StmtObjC;
+import :Basic.DiagnosticSema;
+import :Basic.IdentifierTable;
+import :Basic.LangOptions;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Sema.DelayedDiagnostic;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaObjC;
+
 //===--- SemaAvailability.cpp - Availability attribute handling -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,23 +33,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/DelayedDiagnostic.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaObjC.h"
-#include "llvm/ADT/StringRef.h"
-#include <optional>
 
 using namespace clang;
 using namespace sema;

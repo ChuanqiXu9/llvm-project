@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGen.QualTypeMapper.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.ASTContext;
+import :AST.ASTFwd;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.RecordLayout;
+import :AST.Type;
+import :AST.TypeOrdering;
+import :Basic.AddressSpaces;
+import :Basic.LLVM;
+import :Basic.TargetInfo;
+import :impl.CodeGen.QualTypeMapper;
+
 //==---- QualTypeMapper.cpp - Maps Clang QualType to LLVMABI Types ---------==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -14,22 +35,6 @@
 /// interoperability.
 ///
 //===----------------------------------------------------------------------===//
-#include "QualTypeMapper.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTFwd.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/AddressSpaces.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/ABI/Types.h"
-#include "llvm/Support/Alignment.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/TypeSize.h"
-#include <cstdint>
 
 namespace clang {
 namespace CodeGen {

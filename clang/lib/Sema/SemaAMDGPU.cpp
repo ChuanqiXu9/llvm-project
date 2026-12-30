@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaAMDGPU.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.Expr;
+import :Basic.DiagnosticSema;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Sema.Ownership;
+import :Sema.Scope;
+import :Sema.Sema;
+import :Sema.SemaAMDGPU;
+
 //===------ SemaAMDGPU.cpp ------- AMDGPU target-specific routines --------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,26 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaAMDGPU.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/Ownership.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/Sema.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringMap.h"
-#include "llvm/Support/AMDGPUAddrSpace.h"
-#include "llvm/Support/AMDGPUAsyncStages.h"
-#include "llvm/Support/AtomicOrdering.h"
-#include "llvm/TargetParser/AMDGPUTargetParser.h"
-#include "llvm/TargetParser/AtomicScope.h"
-#include <cstdint>
-#include <utility>
 
 namespace clang {
 

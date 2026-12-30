@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.JumpDiagnostics.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtOpenACC;
+import :AST.StmtOpenMP;
+import :Basic.SourceLocation;
+import :Sema.SemaAMDGPU;
+import :Sema.SemaInternal;
+
 //===--- JumpDiagnostics.cpp - Protected scope jump analysis ------*- C++ -*-=//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,17 +29,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/AST/StmtOpenACC.h"
-#include "clang/AST/StmtOpenMP.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Sema/SemaAMDGPU.h"
-#include "clang/Sema/SemaInternal.h"
-#include "llvm/ADT/BitVector.h"
 using namespace clang;
 
 namespace {

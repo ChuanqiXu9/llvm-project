@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.DependencyScanning.DependencyScanningFilesystem.tu;
+
+import std.compat;
+import llvm.core;
+import :DependencyScanning.DependencyScanningFilesystem;
+import :DependencyScanning.DependencyScanningService;
+
 //===- DependencyScanningFilesystem.cpp - Optimized Scanning FS -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/DependencyScanning/DependencyScanningFilesystem.h"
-#include "clang/DependencyScanning/DependencyScanningService.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/Threading.h"
-#include <optional>
 
 using namespace clang;
 using namespace dependencies;

@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.HeaderMap.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CharInfo;
+import :Basic.FileManager;
+import :Lex.HeaderMap;
+import :Lex.HeaderMapTypes;
+
 //===--- HeaderMap.cpp - A file that acts like dir of symlinks ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,17 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/HeaderMap.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Lex/HeaderMapTypes.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/Debug.h"
-#include "llvm/Support/MathExtras.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include <memory>
-#include <optional>
-#include <string.h>
 using namespace clang;
 
 /// HashHMapKey - This is the 'well known' hash function required by the file

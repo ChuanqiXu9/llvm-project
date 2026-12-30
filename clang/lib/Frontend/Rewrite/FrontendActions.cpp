@@ -1,3 +1,27 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+
+module clang:impl.Frontend.Rewrite.FrontendActions.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :Basic.CharInfo;
+import :Basic.LangStandard;
+import :Frontend.CompilerInstance;
+import :Frontend.FrontendActions;
+import :Frontend.Utils;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorOptions;
+import :Rewrite.Frontend.ASTConsumers;
+import :Rewrite.Frontend.FixItRewriter;
+import :Rewrite.Frontend.FrontendActions;
+import :Rewrite.Frontend.Rewriters;
+import :Serialization.ASTReader;
+import :Serialization.ModuleFile;
+import :Serialization.ModuleManager;
+
 //===--- FrontendActions.cpp ----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,29 +30,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Rewrite/Frontend/FrontendActions.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/LangStandard.h"
-#include "clang/Config/config.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/FrontendActions.h"
-#include "clang/Frontend/Utils.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/Rewrite/Frontend/ASTConsumers.h"
-#include "clang/Rewrite/Frontend/FixItRewriter.h"
-#include "clang/Rewrite/Frontend/Rewriters.h"
-#include "clang/Serialization/ASTReader.h"
-#include "clang/Serialization/ModuleFile.h"
-#include "clang/Serialization/ModuleManager.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/Support/CrashRecoveryContext.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/raw_ostream.h"
-#include <memory>
-#include <utility>
 
 using namespace clang;
 

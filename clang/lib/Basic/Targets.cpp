@@ -1,3 +1,53 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Targets.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :Basic.AddressSpaces;
+import :Basic.BitmaskEnum;
+import :Basic.Builtins;
+import :Basic.Cuda;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticFrontend;
+import :Basic.LangOptions;
+import :Basic.MacroBuilder;
+import :Basic.TargetBuiltins;
+import :Basic.TargetID;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.TargetDefines;
+import :impl.Basic.Targets;
+import :impl.Basic.Targets.AArch64;
+import :impl.Basic.Targets.AMDGPU;
+import :impl.Basic.Targets.ARC;
+import :impl.Basic.Targets.ARM;
+import :impl.Basic.Targets.AVR;
+import :impl.Basic.Targets.BPF;
+import :impl.Basic.Targets.CSKY;
+import :impl.Basic.Targets.DirectX;
+import :impl.Basic.Targets.Hexagon;
+import :impl.Basic.Targets.Lanai;
+import :impl.Basic.Targets.LoongArch;
+import :impl.Basic.Targets.M68k;
+import :impl.Basic.Targets.MSP430;
+import :impl.Basic.Targets.Mips;
+import :impl.Basic.Targets.NVPTX;
+import :impl.Basic.Targets.OSTargets;
+import :impl.Basic.Targets.PPC;
+import :impl.Basic.Targets.RISCV;
+import :impl.Basic.Targets.SPIR;
+import :impl.Basic.Targets.Sparc;
+import :impl.Basic.Targets.SystemZ;
+import :impl.Basic.Targets.TCE;
+import :impl.Basic.Targets.VE;
+import :impl.Basic.Targets.WebAssembly;
+import :impl.Basic.Targets.X86;
+import :impl.Basic.Targets.XCore;
+import :impl.Basic.Targets.Xtensa;
+
 //===--- Targets.cpp - Implement target feature support -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,39 +61,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Targets.h"
 
-#include "Targets/AArch64.h"
-#include "Targets/AMDGPU.h"
-#include "Targets/ARC.h"
-#include "Targets/ARM.h"
-#include "Targets/AVR.h"
-#include "Targets/BPF.h"
-#include "Targets/CSKY.h"
-#include "Targets/DirectX.h"
-#include "Targets/Hexagon.h"
-#include "Targets/Lanai.h"
-#include "Targets/LoongArch.h"
-#include "Targets/M68k.h"
-#include "Targets/MSP430.h"
-#include "Targets/Mips.h"
-#include "Targets/NVPTX.h"
-#include "Targets/OSTargets.h"
-#include "Targets/PPC.h"
-#include "Targets/RISCV.h"
-#include "Targets/SPIR.h"
-#include "Targets/Sparc.h"
-#include "Targets/SystemZ.h"
-#include "Targets/TCE.h"
-#include "Targets/VE.h"
-#include "Targets/WebAssembly.h"
-#include "Targets/X86.h"
-#include "Targets/XCore.h"
-#include "Targets/Xtensa.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/TargetParser/Triple.h"
 
 using namespace clang;
 

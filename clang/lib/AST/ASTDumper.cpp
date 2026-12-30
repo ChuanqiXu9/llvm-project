@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ASTDumper.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConcept;
+import :AST.ASTContext;
+import :AST.ASTDumper;
+import :AST.DeclLookups;
+import :AST.JSONNodeDumper;
+import :Basic.Diagnostic;
+import :Basic.SourceManager;
+
 //===--- ASTDumper.cpp - Dumping implementation for ASTs ------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,14 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTDumper.h"
-#include "clang/AST/ASTConcept.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclLookups.h"
-#include "clang/AST/JSONNodeDumper.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/Support/raw_ostream.h"
 
 using namespace clang;
 using namespace clang::comments;

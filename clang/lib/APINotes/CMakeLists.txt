@@ -2,11 +2,24 @@ set(LLVM_LINK_COMPONENTS
   BitReader
   BitstreamReader
   Support)
+file(GLOB_RECURSE CLANGAPINOTES_PUB_MODULES_0 CONFIGURE_DEPENDS "${CLANG_SOURCE_DIR}/include/clang/APINotes/*.cppm")
+file(GLOB_RECURSE CLANGAPINOTES_PRIV_MODULES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cppm")
+
 add_clang_library(clangAPINotes
-  APINotesManager.cpp
-  APINotesReader.cpp
-  APINotesTypes.cpp
-  APINotesWriter.cpp
-  APINotesYAMLCompiler.cpp
+
+  MODULE_SOURCES
+  ${CLANGAPINOTES_PUB_MODULES_0}
+  ${CLANGAPINOTES_PRIV_MODULES}
+  ${CMAKE_CURRENT_SOURCE_DIR}/APINotesManager.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/APINotesReader.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/APINotesTypes.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/APINotesWriter.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/APINotesYAMLCompiler.cpp
+
+  LLVM_MODULES
+  clang_llvm_core_module
+  clang_llvm_ir_module
+
   LINK_LIBS
-    clangBasic)
+    clangBasic
+  )

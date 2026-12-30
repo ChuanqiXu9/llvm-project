@@ -1,3 +1,13 @@
+module clang:impl.Basic.Warnings.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.AllDiagnostics;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticDriver;
+import :Basic.DiagnosticIDs;
+import :Basic.DiagnosticOptions;
+
 //===--- Warnings.cpp - C-Language Front-end ------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -22,14 +32,6 @@
 // Remark options are also handled here, analogously, except that they are much
 // simpler because a remark can't be promoted to an error.
 
-#include "clang/Basic/AllDiagnostics.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticDriver.h"
-#include "clang/Basic/DiagnosticIDs.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Process.h"
-#include "llvm/Support/VirtualFileSystem.h"
 
 using namespace clang;
 

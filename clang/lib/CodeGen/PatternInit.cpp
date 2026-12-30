@@ -1,3 +1,53 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGen.PatternInit.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.ASTContext;
+import :AST.ASTFwd;
+import :AST.BaseSubobject;
+import :AST.CanonicalType;
+import :AST.CharUnits;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclOpenMP;
+import :AST.GlobalDecl;
+import :AST.Mangle;
+import :AST.Type;
+import :AST.VTableBuilder;
+import :Basic.ABI;
+import :Basic.AddressSpaces;
+import :Basic.BitmaskEnum;
+import :Basic.Diagnostic;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.NoSanitizeList;
+import :Basic.ProfileList;
+import :Basic.Sanitizers;
+import :Basic.SourceLocation;
+import :Basic.StackExhaustionHandler;
+import :Basic.TargetInfo;
+import :Basic.XRayLists;
+import :CodeGen.CGFunctionInfo;
+import :CodeGen.ModuleLinker;
+import :Lex.PreprocessorOptions;
+import :impl.CodeGen.Address;
+import :impl.CodeGen.CGCall;
+import :impl.CodeGen.CGPointerAuthInfo;
+import :impl.CodeGen.CGVTables;
+import :impl.CodeGen.CGValue;
+import :impl.CodeGen.CodeGenModule;
+import :impl.CodeGen.CodeGenTBAA;
+import :impl.CodeGen.CodeGenTypeCache;
+import :impl.CodeGen.CodeGenTypes;
+import :impl.CodeGen.EHScopeStack;
+import :impl.CodeGen.PatternInit;
+import :impl.CodeGen.SanitizerMetadata;
+import :impl.CodeGen.TrapReasonBuilder;
+
 //===--- PatternInit.cpp - Pattern Initialization -------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +56,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "PatternInit.h"
-#include "CodeGenModule.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/IR/Constant.h"
-#include "llvm/IR/Type.h"
 
 llvm::Constant *clang::CodeGen::initializationPatternFor(CodeGenModule &CGM,
                                                          llvm::Type *Ty) {

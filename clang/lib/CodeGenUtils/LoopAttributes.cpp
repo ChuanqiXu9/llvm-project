@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGenUtils.LoopAttributes.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Expr;
+import :Basic.CodeGenOptions;
+import :CodeGenUtils.LoopAttributes;
+
 //===--- LoopAttributes.cpp - Shared loop hint state ----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGenUtils/LoopAttributes.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Expr.h"
-#include "clang/Basic/CodeGenOptions.h"
-#include "llvm/Support/ErrorHandling.h"
 
 namespace clang::CodeGenUtils {
 

@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.InterfaceStubFunctionsConsumer.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Mangle;
+import :AST.RecursiveASTVisitor;
+import :Basic.TargetInfo;
+import :Frontend.CompilerInstance;
+import :Frontend.FrontendActions;
+import :Sema.Sema;
+
 //===--- InterfaceStubFunctionsConsumer.cpp -------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/Mangle.h"
-#include "clang/AST/RecursiveASTVisitor.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/FrontendActions.h"
-#include "clang/Sema/Sema.h"
-#include "llvm/BinaryFormat/ELF.h"
 
 using namespace clang;
 

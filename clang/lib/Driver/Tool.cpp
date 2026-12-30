@@ -1,3 +1,8 @@
+module clang:impl.Driver.Tool.tu;
+
+import std.compat;
+import :Driver.Tool;
+
 //===--- Tool.cpp - Compilation Tools -------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Driver/Tool.h"
 
 using namespace clang::driver;
 

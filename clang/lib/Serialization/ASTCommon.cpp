@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Serialization.ASTCommon.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.DeclCXX;
+import :AST.DeclFriend;
+import :AST.DeclObjC;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Serialization.ASTBitCodes;
+import :Serialization.ASTDeserializationListener;
+import :impl.Serialization.ASTCommon;
+
 //===--- ASTCommon.cpp - Common stuff for ASTReader/ASTWriter----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +27,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ASTCommon.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Serialization/ASTDeserializationListener.h"
-#include "llvm/Support/DJB.h"
 
 using namespace clang;
 

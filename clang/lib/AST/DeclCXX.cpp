@@ -1,3 +1,38 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.DeclCXX.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTLambda;
+import :AST.ASTMutationListener;
+import :AST.ASTUnresolvedSet;
+import :AST.Attr;
+import :AST.CXXInheritance;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.DeclarationName;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.LambdaCapture;
+import :AST.NestedNameSpecifier;
+import :AST.ODRHash;
+import :AST.Type;
+import :AST.TypeLoc;
+import :AST.UnresolvedSet;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticAST;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.OperatorKinds;
+import :Basic.SourceLocation;
+import :Basic.Specifiers;
+import :Basic.TargetInfo;
+
 //===- DeclCXX.cpp - C++ Declaration AST Node Implementation --------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,44 +45,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/ASTUnresolvedSet.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/LambdaCapture.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/ODRHash.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/AST/UnresolvedSet.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticAST.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/iterator_range.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Format.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <cstdint>
 
 using namespace clang;
 

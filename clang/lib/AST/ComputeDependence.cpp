@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ComputeDependence.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.ComputeDependence;
+import :AST.DeclCXX;
+import :AST.DeclarationName;
+import :AST.DependenceFlags;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprConcepts;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :Basic.ExceptionSpecificationType;
+
 //===- ComputeDependence.cpp ----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,18 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ComputeDependence.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/DependenceFlags.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprConcepts.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/ExprOpenMP.h"
-#include "clang/Basic/ExceptionSpecificationType.h"
-#include "llvm/ADT/ArrayRef.h"
 
 using namespace clang;
 

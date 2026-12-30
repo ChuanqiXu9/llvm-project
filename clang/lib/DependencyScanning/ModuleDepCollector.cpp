@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.DependencyScanning.ModuleDepCollector.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.MakeSupport;
+import :DependencyScanning.DependencyActionController;
+import :DependencyScanning.DependencyConsumer;
+import :DependencyScanning.DependencyScanningWorker;
+import :DependencyScanning.ModuleDepCollector;
+import :Frontend.CompilerInstance;
+import :Lex.Preprocessor;
+
 //===- ModuleDepCollector.cpp - Callbacks to collect deps -------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,17 +21,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/DependencyScanning/ModuleDepCollector.h"
 
-#include "clang/Basic/MakeSupport.h"
-#include "clang/DependencyScanning/DependencyActionController.h"
-#include "clang/DependencyScanning/DependencyConsumer.h"
-#include "clang/DependencyScanning/DependencyScanningWorker.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Lex/Preprocessor.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/BLAKE3.h"
-#include <optional>
 
 using namespace clang;
 using namespace dependencies;

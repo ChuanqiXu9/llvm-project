@@ -1,3 +1,69 @@
+module;
+#include "LLVMMacros.h"
+#include "ByteCodeMacros.h"
+
+module clang:impl.AST.ByteCode.InterpBuiltin.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.APValue;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.Attr;
+import :AST.CharUnits;
+import :AST.ComparisonCategories;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.InferAlloc;
+import :AST.OSLog;
+import :AST.OptionalDiagnostic;
+import :AST.RecordLayout;
+import :AST.Reflection;
+import :AST.Stmt;
+import :AST.TypeBase;
+import :Basic.BuiltinTraits;
+import :Basic.Builtins;
+import :Basic.SourceLocation;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :impl.AST.ByteCode.BitcastBuffer;
+import :impl.AST.ByteCode.Block;
+import :impl.AST.ByteCode.Boolean;
+import :impl.AST.ByteCode.Char;
+import :impl.AST.ByteCode.Context;
+import :impl.AST.ByteCode.DeclOrExpr;
+import :impl.AST.ByteCode.Descriptor;
+import :impl.AST.ByteCode.DynamicAllocator;
+import :impl.AST.ByteCode.EvalEmitter;
+import :impl.AST.ByteCode.EvaluationResult;
+import :impl.AST.ByteCode.FixedPoint;
+import :impl.AST.ByteCode.Floating;
+import :impl.AST.ByteCode.Frame;
+import :impl.AST.ByteCode.FrameAllocator;
+import :impl.AST.ByteCode.Function;
+import :impl.AST.ByteCode.InitMap;
+import :impl.AST.ByteCode.Integral;
+import :impl.AST.ByteCode.IntegralAP;
+import :impl.AST.ByteCode.Interp;
+import :impl.AST.ByteCode.InterpBuiltinBitCast;
+import :impl.AST.ByteCode.InterpFrame;
+import :impl.AST.ByteCode.InterpHelpers;
+import :impl.AST.ByteCode.InterpStack;
+import :impl.AST.ByteCode.InterpState;
+import :impl.AST.ByteCode.MemberPointer;
+import :impl.AST.ByteCode.Pointer;
+import :impl.AST.ByteCode.PrimType;
+import :impl.AST.ByteCode.Primitives;
+import :impl.AST.ByteCode.Program;
+import :impl.AST.ByteCode.Record;
+import :impl.AST.ByteCode.Reflect;
+import :impl.AST.ByteCode.Source;
+import :impl.AST.ByteCode.State;
+import :impl.AST.ExprConstShared;
+
 //===--- InterpBuiltin.cpp - Interpreter for the constexpr VM ---*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,29 +71,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "../ExprConstShared.h"
-#include "Boolean.h"
-#include "Char.h"
-#include "EvalEmitter.h"
-#include "Interp.h"
-#include "InterpBuiltinBitCast.h"
-#include "InterpHelpers.h"
-#include "PrimType.h"
-#include "Program.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/InferAlloc.h"
-#include "clang/AST/OSLog.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Support/AllocToken.h"
-#include "llvm/Support/CRC.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/MathExtras.h"
-#include "llvm/Support/SipHash.h"
 
 namespace clang {
 namespace interp {

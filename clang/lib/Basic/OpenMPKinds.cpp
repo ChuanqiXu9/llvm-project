@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.OpenMPKinds.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.IdentifierTable;
+import :Basic.OpenMPKinds;
+
 //===--- OpenMPKinds.cpp - Token Kinds Support ----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +20,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/OpenMPKinds.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
 
 using namespace clang;
 using namespace llvm::omp;

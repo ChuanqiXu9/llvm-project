@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ASTConcept.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConcept;
+import :AST.ASTContext;
+import :AST.ExprConcepts;
+import :AST.NestedNameSpecifier;
+import :AST.PrettyPrinter;
+
 //===--- ASTConcept.cpp - Concepts Related AST Data Structures --*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,12 +24,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTConcept.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ExprConcepts.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/PrettyPrinter.h"
-#include "llvm/ADT/StringExtras.h"
 
 using namespace clang;
 

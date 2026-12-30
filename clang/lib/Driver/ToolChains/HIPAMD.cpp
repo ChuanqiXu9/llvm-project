@@ -1,3 +1,30 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.HIPAMD.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Cuda;
+import :Basic.TargetID;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.CudaInstallationDetector;
+import :Driver.Driver;
+import :Driver.InputInfo;
+import :Driver.LazyDetector;
+import :Driver.RocmInstallationDetector;
+import :Driver.SanitizerArgs;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.AMDGPU;
+import :impl.Driver.ToolChains.Gnu;
+import :impl.Driver.ToolChains.HIPAMD;
+import :impl.Driver.ToolChains.HIPUtility;
+import :impl.Driver.ToolChains.SPIRV;
+
 //===--- HIPAMD.cpp - HIP Tool and ToolChain Implementations ----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,19 +33,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "HIPAMD.h"
-#include "AMDGPU.h"
-#include "HIPUtility.h"
-#include "SPIRV.h"
-#include "clang/Basic/Cuda.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/InputInfo.h"
-#include "clang/Driver/SanitizerArgs.h"
-#include "clang/Options/Options.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Path.h"
 
 using namespace clang::driver;
 using namespace clang::driver::toolchains;

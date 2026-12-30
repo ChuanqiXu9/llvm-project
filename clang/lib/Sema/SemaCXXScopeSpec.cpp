@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaCXXScopeSpec.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.DeclTemplate;
+import :AST.ExprCXX;
+import :AST.NestedNameSpecifier;
+import :AST.TypeLoc;
+import :Basic.PartialDiagnostic;
+import :Sema.DeclSpec;
+import :Sema.Lookup;
+import :Sema.Template;
+import :Sema.TypoCorrection;
+import :impl.Sema.TypeLocBuilder;
+
 //===--- SemaCXXScopeSpec.cpp - Semantic Analysis for C++ scope specifiers-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,17 +29,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "TypeLocBuilder.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/Basic/PartialDiagnostic.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Template.h"
-#include "clang/Sema/TypoCorrection.h"
-#include "llvm/ADT/STLExtras.h"
 using namespace clang;
 
 /// Find the current instantiation that associated with the given type.

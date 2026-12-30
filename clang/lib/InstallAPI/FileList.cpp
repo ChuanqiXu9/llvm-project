@@ -1,3 +1,10 @@
+module clang:impl.InstallAPI.FileList.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import :InstallAPI.FileList;
+
 //===- FileList.cpp ---------------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/InstallAPI/FileList.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/JSON.h"
-#include "llvm/TextAPI/TextAPIError.h"
-#include <optional>
 
 // clang-format off
 /*

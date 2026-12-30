@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ASTTypeTraits.tu;
+
+import std.compat;
+import :AST.ASTConcept;
+import :AST.ASTContext;
+import :AST.ASTTypeTraits;
+import :AST.Attr;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.NestedNameSpecifier;
+import :AST.OpenMPClause;
+import :AST.TypeLoc;
+
 //===--- ASTTypeTraits.cpp --------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,15 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTTypeTraits.h"
-#include "clang/AST/ASTConcept.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/OpenMPClause.h"
-#include "clang/AST/TypeLoc.h"
 
 using namespace clang;
 

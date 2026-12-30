@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Options.DriverOptions.tu;
+
+import std.compat;
+import llvm.core;
+import :Options.Options;
+
 //===--- DriverOptions.cpp - Driver Options Table -------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Options/Options.h"
-#include "llvm/Option/OptTable.h"
-#include <cassert>
 
 using namespace clang::options;
 using namespace llvm::opt;

@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Core.EntityLinker.EntityLinker.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.Core.EntityLinker.EntityLinker;
+import :ScalableStaticAnalysis.Core.EntityLinker.EntitySummaryEncoding;
+import :ScalableStaticAnalysis.Core.EntityLinker.MultiArchStaticLibrary;
+import :ScalableStaticAnalysis.Core.EntityLinker.StaticLibrary;
+import :ScalableStaticAnalysis.Core.EntityLinker.TUSummaryEncoding;
+import :ScalableStaticAnalysis.Core.Model.EntityLinkage;
+import :ScalableStaticAnalysis.Core.Model.EntityName;
+import :ScalableStaticAnalysis.Core.Support.ErrorBuilder;
+import :ScalableStaticAnalysis.Core.Support.FormatProviders;
+
 //===- EntityLinker.cpp ---------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,18 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/EntityLinker/EntityLinker.h"
-#include "clang/ScalableStaticAnalysis/Core/EntityLinker/EntitySummaryEncoding.h"
-#include "clang/ScalableStaticAnalysis/Core/EntityLinker/MultiArchStaticLibrary.h"
-#include "clang/ScalableStaticAnalysis/Core/EntityLinker/StaticLibrary.h"
-#include "clang/ScalableStaticAnalysis/Core/EntityLinker/TUSummaryEncoding.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityLinkage.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityName.h"
-#include "clang/ScalableStaticAnalysis/Core/Support/ErrorBuilder.h"
-#include "clang/ScalableStaticAnalysis/Core/Support/FormatProviders.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/StringExtras.h"
-#include <cassert>
 
 using namespace clang::ssaf;
 

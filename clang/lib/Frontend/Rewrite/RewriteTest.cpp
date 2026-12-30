@@ -1,3 +1,10 @@
+module clang:impl.Frontend.Rewrite.RewriteTest.tu;
+
+import std.compat;
+import :Lex.Preprocessor;
+import :Rewrite.Core.TokenRewriter;
+import :Rewrite.Frontend.Rewriters;
+
 //===--- RewriteTest.cpp - Rewriter playground ----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,9 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Rewrite/Core/TokenRewriter.h"
-#include "clang/Rewrite/Frontend/Rewriters.h"
 
 void clang::DoRewriteTest(Preprocessor &PP, raw_ostream *OS) {
   SourceManager &SM = PP.getSourceManager();

@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.TypeLocBuilder.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.TypeLoc;
+import :impl.Sema.TypeLocBuilder;
+
 //===--- TypeLocBuilder.cpp - Type Source Info collector ------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,7 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "TypeLocBuilder.h"
 
 using namespace clang;
 

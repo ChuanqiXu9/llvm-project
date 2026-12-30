@@ -1,3 +1,8 @@
+module clang:impl.DependencyScanning.DependencyScanningUtils.tu;
+
+import std.compat;
+import :DependencyScanning.DependencyScanningUtils;
+
 //===- DependencyScanningUtils.cpp - Common Scanning Utilities ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/DependencyScanning/DependencyScanningUtils.h"
 
 using namespace clang;
 using namespace dependencies;

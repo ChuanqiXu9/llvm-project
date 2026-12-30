@@ -1,3 +1,61 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaConcept.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConcept;
+import :AST.ASTContext;
+import :AST.ASTLambda;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprConcepts;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.OpenMPClause;
+import :AST.RecursiveASTVisitor;
+import :AST.Stmt;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtOpenACC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.TextNodeDumper;
+import :AST.TypeLoc;
+import :Basic.DiagnosticParse;
+import :Basic.OpenMPKinds;
+import :Basic.OperatorPrecedence;
+import :Lex.Preprocessor;
+import :Sema.Designator;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.Overload;
+import :Sema.Ownership;
+import :Sema.ParsedTemplate;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaConcept;
+import :Sema.SemaDiagnostic;
+import :Sema.SemaHLSL;
+import :Sema.SemaInternal;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenACC;
+import :Sema.SemaOpenMP;
+import :Sema.SemaProxy;
+import :Sema.SemaPseudoObject;
+import :Sema.SemaSYCL;
+import :Sema.Template;
+import :Sema.TemplateDeduction;
+import :impl.Sema.CoroutineStmtBuilder;
+import :impl.Sema.TreeTransform;
+import :impl.Sema.TypeLocBuilder;
+
 //===-- SemaConcept.cpp - Semantic Analysis for Constraints and Concepts --===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,30 +68,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaConcept.h"
-#include "TreeTransform.h"
-#include "clang/AST/ASTConcept.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/ExprConcepts.h"
-#include "clang/AST/RecursiveASTVisitor.h"
-#include "clang/AST/TextNodeDumper.h"
-#include "clang/Basic/OperatorPrecedence.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Overload.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaInternal.h"
-#include "clang/Sema/SemaProxy.h"
-#include "clang/Sema/Template.h"
-#include "clang/Sema/TemplateDeduction.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/PointerUnion.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include "llvm/Support/ScopedPrinter.h"
-#include "llvm/Support/TimeProfiler.h"
 
 using namespace clang;
 using namespace sema;

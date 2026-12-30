@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGenUtils.ModuleUtils.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :Basic.TargetInfo;
+import :CodeGenUtils.ModuleUtils;
+
 //===--- ModuleUtils.cpp - Shared module emission queries -----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGenUtils/ModuleUtils.h"
-#include "clang/AST/Attr.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/ADT/SetVector.h"
 
 namespace clang::CodeGenUtils {
 

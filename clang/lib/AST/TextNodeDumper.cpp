@@ -1,3 +1,25 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.TextNodeDumper.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.APValue;
+import :AST.DeclFriend;
+import :AST.DeclOpenMP;
+import :AST.DeclTemplate;
+import :AST.LocInfoType;
+import :AST.NestedNameSpecifier;
+import :AST.TextNodeDumper;
+import :AST.Type;
+import :AST.TypeLocVisitor;
+import :Basic.BuiltinTraits;
+import :Basic.Module;
+import :Basic.SourceManager;
+import :Basic.Specifiers;
+
 //===--- TextNodeDumper.cpp - Printing of AST nodes -----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,24 +32,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/TextNodeDumper.h"
-#include "clang/AST/APValue.h"
-#include "clang/AST/DeclFriend.h"
-#include "clang/AST/DeclOpenMP.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/LocInfoType.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLocVisitor.h"
-#include "clang/Basic/BuiltinTraits.h"
-#include "clang/Basic/Module.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/Specifiers.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Frontend/HLSL/HLSLRootSignature.h"
 
-#include <algorithm>
-#include <utility>
 
 using namespace clang;
 

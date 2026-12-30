@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ModulesDriver.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Diagnostic;
+import :Basic.LLVM;
+import :DependencyScanning.DependencyScanningUtils;
+import :Driver.Compilation;
+import :Driver.Driver;
+import :Driver.Job;
+import :Driver.ModulesDriver;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Driver.Types;
+import :Frontend.StandaloneDiagnostic;
+
 //===--- ModulesDriver.cpp - Driver managed module builds -----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,34 +31,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Driver/ModulesDriver.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/DependencyScanning/DependencyScanningUtils.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/Job.h"
-#include "clang/Driver/Tool.h"
-#include "clang/Driver/ToolChain.h"
-#include "clang/Driver/Types.h"
-#include "clang/Frontend/StandaloneDiagnostic.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/DepthFirstIterator.h"
-#include "llvm/ADT/DirectedGraph.h"
-#include "llvm/ADT/PostOrderIterator.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVectorExtras.h"
-#include "llvm/ADT/TypeSwitch.h"
-#include "llvm/ADT/iterator_range.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/GraphWriter.h"
-#include "llvm/Support/JSON.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/PrettyStackTrace.h"
-#include "llvm/Support/ThreadPool.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include <utility>
 
 namespace deps = clang::dependencies;
 
@@ -978,7 +969,7 @@ static StringRef getFirstInputFilename(const Command &Job) {
   return Job.getInputInfos().front().getFilename();
 }
 
-namespace llvm {
+extern "C++" namespace llvm {
 /// Non-const versions of the GraphTraits specializations for CompilationGraph.
 template <> struct GraphTraits<CGNode *> {
   using NodeRef = CGNode *;

@@ -1,3 +1,25 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.DataflowEnvironment.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.Stmt;
+import :AST.Type;
+import :Analysis.FlowSensitive.ASTOps;
+import :Analysis.FlowSensitive.DataflowAnalysisContext;
+import :Analysis.FlowSensitive.DataflowEnvironment;
+import :Analysis.FlowSensitive.DataflowLattice;
+import :Analysis.FlowSensitive.Formula;
+import :Analysis.FlowSensitive.StorageLocation;
+import :Analysis.FlowSensitive.Value;
+import :Basic.LLVM;
+
 //===-- DataflowEnvironment.cpp ---------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,33 +34,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/DataflowEnvironment.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/FlowSensitive/ASTOps.h"
-#include "clang/Analysis/FlowSensitive/DataflowAnalysisContext.h"
-#include "clang/Analysis/FlowSensitive/DataflowLattice.h"
-#include "clang/Analysis/FlowSensitive/Formula.h"
-#include "clang/Analysis/FlowSensitive/StorageLocation.h"
-#include "clang/Analysis/FlowSensitive/Value.h"
-#include "clang/Basic/LLVM.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/MapVector.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/ADT/SetVector.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
-#include <memory>
-#include <optional>
-#include <stack>
-#include <utility>
 
 #define DEBUG_TYPE "dataflow"
 

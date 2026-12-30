@@ -1,3 +1,20 @@
+module clang:impl.ScalableStaticAnalysis.Analyses.SSAFAnalysesCommon.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTTypeTraits;
+import :AST.Decl;
+import :AST.DeclObjC;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.ExprCXX;
+import :Basic.SourceManager;
+import :Frontend.SSAFOptions;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor;
+import :impl.ScalableStaticAnalysis.Analyses.SSAFAnalysesCommon;
+
 //===- SSAFAnalysesCommon.cpp ---------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,15 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "SSAFAnalysesCommon.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Frontend/SSAFOptions.h"
-#include "llvm/ADT/SetVector.h"
 
 using namespace clang;
 using namespace ssaf;

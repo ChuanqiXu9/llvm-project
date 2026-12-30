@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.CodeGenOptions.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CodeGenOptions;
+
 //===--- CodeGenOptions.cpp -----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,8 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/CodeGenOptions.h"
-#include "llvm/Support/Path.h"
 
 namespace clang {
 

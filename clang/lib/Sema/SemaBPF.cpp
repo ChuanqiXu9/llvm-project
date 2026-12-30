@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaBPF.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTDiagnostic;
+import :AST.Decl;
+import :AST.Expr;
+import :AST.Type;
+import :Basic.DiagnosticSema;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Sema.ParsedAttr;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaBPF;
+
 //===------ SemaBPF.cpp ---------- BPF target-specific routines -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,19 +29,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaBPF.h"
-#include "clang/AST/ASTDiagnostic.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/Sema.h"
-#include "llvm/ADT/APSInt.h"
-#include <optional>
 
 namespace clang {
 

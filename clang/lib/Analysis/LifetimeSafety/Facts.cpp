@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.LifetimeSafety.Facts.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :Analysis.Analyses.LifetimeSafety.Facts;
+import :Analysis.Analyses.LifetimeSafety.LoanPropagation;
+import :Analysis.Analyses.PostOrderCFGView;
+
 //===- Facts.cpp - Lifetime Analysis Facts Implementation -------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/LifetimeSafety/Facts.h"
-#include "clang/AST/Decl.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LoanPropagation.h"
-#include "clang/Analysis/Analyses/PostOrderCFGView.h"
-#include "llvm/Support/TimeProfiler.h"
 
 namespace clang::lifetimes::internal {
 

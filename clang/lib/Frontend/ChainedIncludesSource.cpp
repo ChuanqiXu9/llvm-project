@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.ChainedIncludesSource.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Builtins;
+import :Basic.TargetInfo;
+import :Frontend.ASTUnit;
+import :Frontend.CompilerInstance;
+import :Frontend.TextDiagnosticPrinter;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorOptions;
+import :Parse.ParseAST;
+import :Sema.MultiplexExternalSemaSource;
+import :Serialization.ASTReader;
+import :Serialization.ASTWriter;
+import :Serialization.InMemoryModuleCache;
+import :Serialization.ModuleCache;
+
 //===- ChainedIncludesSource.cpp - Chained PCHs in Memory -------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,20 +32,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Frontend/ASTUnit.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/TextDiagnosticPrinter.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/Parse/ParseAST.h"
-#include "clang/Sema/MultiplexExternalSemaSource.h"
-#include "clang/Serialization/ASTReader.h"
-#include "clang/Serialization/ASTWriter.h"
-#include "clang/Serialization/InMemoryModuleCache.h"
-#include "clang/Serialization/ModuleCache.h"
-#include "llvm/Support/MemoryBuffer.h"
 
 using namespace clang;
 

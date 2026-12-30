@@ -1,3 +1,82 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGen.CodeGenAction.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.ASTFwd;
+import :AST.BaseSubobject;
+import :AST.CanonicalType;
+import :AST.CharUnits;
+import :AST.DeclCXX;
+import :AST.DeclGroup;
+import :AST.DeclObjC;
+import :AST.DeclOpenMP;
+import :AST.Expr;
+import :AST.ExternalASTSource;
+import :AST.GlobalDecl;
+import :AST.Mangle;
+import :AST.PrettyPrinter;
+import :AST.Type;
+import :AST.TypeOrdering;
+import :AST.VTableBuilder;
+import :Basic.ABI;
+import :Basic.ASTSourceDescriptor;
+import :Basic.AddressSpaces;
+import :Basic.BitmaskEnum;
+import :Basic.CodeGenOptions;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticFrontend;
+import :Basic.FileEntry;
+import :Basic.FileManager;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.LangStandard;
+import :Basic.NoSanitizeList;
+import :Basic.ProfileList;
+import :Basic.Sanitizers;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.StackExhaustionHandler;
+import :Basic.TargetInfo;
+import :Basic.XRayLists;
+import :CodeGen.BackendUtil;
+import :CodeGen.CGFunctionInfo;
+import :CodeGen.CodeGenAction;
+import :CodeGen.ModuleBuilder;
+import :CodeGen.ModuleLinker;
+import :CodeGenUtils.BackendDiagnosticHandler;
+import :Basic.DiagnosticDriver;
+import :Frontend.CompilerInstance;
+import :Frontend.MultiplexConsumer;
+import :Lex.PPCallbacks;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorOptions;
+import :Serialization.ASTWriter;
+import :impl.CodeGen.Address;
+import :impl.CodeGen.BackendConsumer;
+import :impl.CodeGen.CGBuilder;
+import :impl.CodeGen.CGCall;
+import :impl.CodeGen.CGDebugInfo;
+import :impl.CodeGen.CGPointerAuthInfo;
+import :impl.CodeGen.CGVTables;
+import :impl.CodeGen.CGValue;
+import :impl.CodeGen.CodeGenCLOptions;
+import :impl.CodeGen.CodeGenModule;
+import :impl.CodeGen.CodeGenTBAA;
+import :impl.CodeGen.CodeGenTypeCache;
+import :impl.CodeGen.CodeGenTypes;
+import :impl.CodeGen.CoverageMappingGen;
+import :impl.CodeGen.EHScopeStack;
+import :impl.CodeGen.MacroPPCallbacks;
+import :impl.CodeGen.SanitizerHandler;
+import :impl.CodeGen.SanitizerMetadata;
+import :impl.CodeGen.TrapReasonBuilder;
+
 //===--- CodeGenAction.cpp - LLVM Code Generation Frontend Action ---------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,54 +85,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGen/CodeGenAction.h"
-#include "BackendConsumer.h"
-#include "CGCall.h"
-#include "CGDebugInfo.h"
-#include "CodeGenCLOptions.h"
-#include "CodeGenModule.h"
-#include "CoverageMappingGen.h"
-#include "MacroPPCallbacks.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclGroup.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/LangStandard.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/CodeGen/BackendUtil.h"
-#include "clang/CodeGen/ModuleBuilder.h"
-#include "clang/Driver/DriverDiagnostic.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/MultiplexConsumer.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Serialization/ASTWriter.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/Bitcode/BitcodeReader.h"
-#include "llvm/IR/DebugInfo.h"
-#include "llvm/IR/DiagnosticInfo.h"
-#include "llvm/IR/GlobalValue.h"
-#include "llvm/IR/LLVMContext.h"
-#include "llvm/IR/LLVMRemarkStreamer.h"
-#include "llvm/IR/Module.h"
-#include "llvm/IR/PassTimingInfo.h"
-#include "llvm/IR/Verifier.h"
-#include "llvm/IRReader/IRReader.h"
-#include "llvm/LTO/LTOBackend.h"
-#include "llvm/Pass.h"
-#include "llvm/Support/LibraryOptionsContext.h"
-#include "llvm/Support/ManagedStatic.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/Mutex.h"
-#include "llvm/Support/SourceMgr.h"
-#include "llvm/Support/TimeProfiler.h"
-#include "llvm/Support/Timer.h"
-#include "llvm/Support/ToolOutputFile.h"
-#include "llvm/Transforms/Utils/Cloning.h"
 
-#include <optional>
 using namespace clang;
 using namespace llvm;
 

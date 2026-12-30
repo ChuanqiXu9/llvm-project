@@ -1,3 +1,18 @@
+module clang:impl.ScalableStaticAnalysis.Analyses.SharedLexicalRepresentation.SharedLexicalRepresentationFormat.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTTypeTraits;
+import :AST.Decl;
+import :Frontend.SSAFOptions;
+import :ScalableStaticAnalysis.Analyses.SharedLexicalRepresentation.SharedLexicalRepresentation;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.Serialization.JSONFormat;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor;
+import :impl.ScalableStaticAnalysis.Analyses.SSAFAnalysesCommon;
+
 //===- SharedLexicalRepresentationFormat.cpp ------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,16 +21,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "SSAFAnalysesCommon.h"
-#include "clang/ScalableStaticAnalysis/Analyses/SharedLexicalRepresentation/SharedLexicalRepresentation.h"
-#include "clang/ScalableStaticAnalysis/Core/Serialization/JSONFormat.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/JSON.h"
-#include "llvm/Support/Registry.h"
 
-#include <memory>
-#include <utility>
-#include <vector>
 
 using namespace clang;
 using namespace ssaf;

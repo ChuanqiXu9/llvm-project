@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.BodyFarm.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.NestedNameSpecifier;
+import :Analysis.BodyFarm;
+import :Analysis.CodeInjector;
+import :Basic.Builtins;
+import :Basic.OperatorKinds;
+
 //== BodyFarm.cpp  - Factory for conjuring up fake bodies ----------*- C++ -*-//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,20 +29,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/BodyFarm.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/Analysis/CodeInjector.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/Debug.h"
-#include <functional>
-#include <optional>
 
 #define DEBUG_TYPE "body-farm"
 

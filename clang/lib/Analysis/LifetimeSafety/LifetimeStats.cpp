@@ -1,3 +1,10 @@
+module clang:impl.Analysis.LifetimeSafety.LifetimeStats.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.TypeBase;
+import :Analysis.Analyses.LifetimeSafety.LifetimeStats;
+
 //===- LifetimeStats.cpp - Lifetime Safety Statistics -*------------ C++-*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,9 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeStats.h"
-#include "clang/AST/TypeBase.h"
-#include "llvm/Support/raw_ostream.h"
 
 namespace clang::lifetimes {
 void printStats(const LifetimeSafetyStats &Stats) {

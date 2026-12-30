@@ -1,3 +1,11 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.ParsedAttrInfo.tu;
+
+import std.compat;
+import :Basic.ParsedAttrInfo;
+
 //===- ParsedAttrInfo.cpp - Registry for attribute plugins ------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,10 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/ParsedAttrInfo.h"
-#include "clang/Support/Compiler.h"
-#include <list>
-#include <memory>
 
 using namespace clang;
 

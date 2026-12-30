@@ -1,3 +1,10 @@
+module clang:impl.Analysis.PostOrderCFGView.tu;
+
+import std.compat;
+import :Analysis.Analyses.PostOrderCFGView;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.CFG;
+
 //===- PostOrderCFGView.cpp - Post order view of CFG blocks ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,9 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/PostOrderCFGView.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Analysis/CFG.h"
 
 using namespace clang;
 

@@ -1,3 +1,36 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.DeclBase.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTLambda;
+import :AST.ASTMutationListener;
+import :AST.Attr;
+import :AST.AttrIterator;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclContextInternals;
+import :AST.DeclFriend;
+import :AST.DeclObjC;
+import :AST.DeclOpenACC;
+import :AST.DeclOpenMP;
+import :AST.DeclTemplate;
+import :AST.DependentDiagnostic;
+import :AST.ExternalASTSource;
+import :AST.Stmt;
+import :AST.Type;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.Module;
+import :Basic.ObjCRuntime;
+import :Basic.PartialDiagnostic;
+import :Basic.SourceLocation;
+import :Basic.TargetInfo;
+
 //===- DeclBase.cpp - Declaration AST Node Implementation -----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,43 +43,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/AttrIterator.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclContextInternals.h"
-#include "clang/AST/DeclFriend.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclOpenACC.h"
-#include "clang/AST/DeclOpenMP.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DependentDiagnostic.h"
-#include "clang/AST/ExternalASTSource.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/Module.h"
-#include "clang/Basic/ObjCRuntime.h"
-#include "clang/Basic/PartialDiagnostic.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/ADT/PointerIntPair.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/MathExtras.h"
-#include "llvm/Support/VersionTuple.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <string>
-#include <tuple>
-#include <utility>
 
 using namespace clang;
 

@@ -1,3 +1,26 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.UninitializedValues.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.Expr;
+import :AST.OperationKinds;
+import :AST.Stmt;
+import :AST.StmtObjC;
+import :AST.StmtVisitor;
+import :AST.Type;
+import :Analysis.Analyses.UninitializedValues;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.CFG;
+import :Analysis.DomainSpecific.ObjCNoReturn;
+import :Analysis.FlowSensitive.DataflowWorklist;
+import :Basic.LLVM;
+
 //===- UninitializedValues.cpp - Find Uninitialized Values ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,29 +33,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/UninitializedValues.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Analysis/DomainSpecific/ObjCNoReturn.h"
-#include "clang/Analysis/FlowSensitive/DataflowWorklist.h"
-#include "clang/Basic/LLVM.h"
-#include "llvm/ADT/BitVector.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/PackedVector.h"
-#include "llvm/ADT/SmallBitVector.h"
-#include "llvm/ADT/SmallVector.h"
-#include <algorithm>
-#include <cassert>
-#include <optional>
 
 using namespace clang;
 

@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.AttrImpl.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTStructuralEquivalence;
+import :AST.Attr;
+import :AST.Expr;
+import :AST.OpenMPClause;
+import :AST.Type;
+
 //===--- AttrImpl.cpp - Classes for representing attributes -----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,14 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTStructuralEquivalence.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/OpenMPClause.h"
-#include "clang/AST/Type.h"
-#include <optional>
-#include <type_traits>
 using namespace clang;
 
 void LoopHintAttr::printPrettyPragma(raw_ostream &OS,

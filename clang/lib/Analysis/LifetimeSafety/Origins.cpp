@@ -1,3 +1,25 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.LifetimeSafety.Origins.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.RecursiveASTVisitor;
+import :AST.StmtCXX;
+import :AST.TypeBase;
+import :Analysis.Analyses.LifetimeSafety.LifetimeAnnotations;
+import :Analysis.Analyses.LifetimeSafety.LifetimeStats;
+import :Analysis.Analyses.LifetimeSafety.Origins;
+import :Analysis.AnalysisDeclContext;
+
 //===- Origins.cpp - Origin Implementation -----------------------*- C++-*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,21 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/LifetimeSafety/Origins.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/RecursiveASTVisitor.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/TypeBase.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeAnnotations.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeStats.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "llvm/ADT/StringMap.h"
 
 namespace clang::lifetimes::internal {
 namespace {

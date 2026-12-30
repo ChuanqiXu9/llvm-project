@@ -1,3 +1,9 @@
+module clang:impl.DependencyScanning.DependencyScanningService.tu;
+
+import std.compat;
+import llvm.core;
+import :DependencyScanning.DependencyScanningService;
+
 //===- DependencyScanningService.cpp - Scanning Service -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +12,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/DependencyScanning/DependencyScanningService.h"
 
-#include "llvm/Support/Chrono.h"
-#include "llvm/Support/Process.h"
 
 using namespace clang;
 using namespace dependencies;

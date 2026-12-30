@@ -1,9 +1,16 @@
-#include "clang/AST/JSONNodeDumper.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Lex/Lexer.h"
-#include "llvm/ADT/StringExtras.h"
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.JSONNodeDumper.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.JSONNodeDumper;
+import :AST.Type;
+import :Basic.SourceManager;
+import :Basic.Specifiers;
+import :Lex.Lexer;
+
 
 using namespace clang;
 

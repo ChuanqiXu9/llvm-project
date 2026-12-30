@@ -1,3 +1,39 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.Preprocessor.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Builtins;
+import :Basic.FileManager;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.Module;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.TargetInfo;
+import :Lex.CodeCompletionHandler;
+import :Lex.DependencyDirectivesScanner;
+import :Lex.ExternalPreprocessorSource;
+import :Lex.HeaderSearch;
+import :Lex.LexDiagnostic;
+import :Lex.Lexer;
+import :Lex.LiteralSupport;
+import :Lex.MacroArgs;
+import :Lex.MacroInfo;
+import :Lex.ModuleLoader;
+import :Lex.NoTrivialPPDirectiveTracer;
+import :Lex.Pragma;
+import :Lex.PreprocessingRecord;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorLexer;
+import :Lex.PreprocessorOptions;
+import :Lex.ScratchBuffer;
+import :Lex.Token;
+import :Lex.TokenLexer;
+
 //===- Preprocessor.cpp - C Language Family Preprocessor Implementation ---===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -24,55 +60,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/Module.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/CodeCompletionHandler.h"
-#include "clang/Lex/DependencyDirectivesScanner.h"
-#include "clang/Lex/ExternalPreprocessorSource.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/LexDiagnostic.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Lex/LiteralSupport.h"
-#include "clang/Lex/MacroArgs.h"
-#include "clang/Lex/MacroInfo.h"
-#include "clang/Lex/ModuleLoader.h"
-#include "clang/Lex/NoTrivialPPDirectiveTracer.h"
-#include "clang/Lex/Pragma.h"
-#include "clang/Lex/PreprocessingRecord.h"
-#include "clang/Lex/PreprocessorLexer.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/Lex/ScratchBuffer.h"
-#include "clang/Lex/Token.h"
-#include "clang/Lex/TokenLexer.h"
-#include "clang/Support/Compiler.h"
-#include "llvm/ADT/APInt.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Capacity.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/FormatVariadic.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/MemoryBufferRef.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cassert>
-#include <memory>
-#include <optional>
-#include <string>
-#include <utility>
-#include <vector>
 
 using namespace clang;
 

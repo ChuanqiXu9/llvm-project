@@ -1,3 +1,10 @@
+module clang:impl.AST.StmtObjC.tu;
+
+import std.compat;
+import :AST.ASTContext;
+import :AST.Expr;
+import :AST.StmtObjC;
+
 //===--- StmtObjC.cpp - Classes for representing ObjC statements ---------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +17,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/StmtObjC.h"
 
-#include "clang/AST/Expr.h"
-#include "clang/AST/ASTContext.h"
 
 using namespace clang;
 

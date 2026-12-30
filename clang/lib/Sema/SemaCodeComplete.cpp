@@ -1,3 +1,48 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaCodeComplete.tu;
+
+import std.compat;
+import llvm.core;
+import clang.c.index;
+import :AST.ASTConcept;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprConcepts;
+import :AST.ExprObjC;
+import :AST.NestedNameSpecifier;
+import :AST.OperationKinds;
+import :AST.Type;
+import :Basic.AttributeCommonInfo;
+import :Basic.CharInfo;
+import :Basic.ExceptionSpecificationType;
+import :Basic.OperatorKinds;
+import :Basic.Specifiers;
+import :Lex.HeaderSearch;
+import :Lex.HeaderSearchOptions;
+import :Lex.MacroInfo;
+import :Lex.Preprocessor;
+import :Sema.CodeCompleteConsumer;
+import :Sema.DeclSpec;
+import :Sema.Designator;
+import :Sema.HeuristicResolver;
+import :Sema.Lookup;
+import :Sema.Overload;
+import :Sema.ParsedAttr;
+import :Sema.ParsedTemplate;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaCodeCompletion;
+import :Sema.SemaObjC;
+
 //===---------------- SemaCodeComplete.cpp - Code Completion ----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -9,62 +54,7 @@
 //  This file defines the code-completion semantic actions.
 //
 //===----------------------------------------------------------------------===//
-#include "clang/AST/ASTConcept.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprConcepts.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/AttributeCommonInfo.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/ExceptionSpecificationType.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/HeaderSearchOptions.h"
-#include "clang/Lex/MacroInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/CodeCompleteConsumer.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/Designator.h"
-#include "clang/Sema/HeuristicResolver.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Overload.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/ParsedTemplate.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaCodeCompletion.h"
-#include "clang/Sema/SemaObjC.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/SmallBitVector.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/StringSet.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/ADT/Twine.h"
-#include "llvm/ADT/iterator_range.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/Support/raw_ostream.h"
 
-#include <list>
-#include <map>
-#include <optional>
-#include <string>
-#include <vector>
 
 using namespace clang;
 using namespace sema;

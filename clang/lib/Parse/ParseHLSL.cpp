@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseHLSL.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :Basic.AttributeCommonInfo;
+import :Basic.DiagnosticParse;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.SemaHLSL;
+
 //===--- ParseHLSL.cpp - HLSL-specific parsing support --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,13 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/Attr.h"
-#include "clang/Basic/AttributeCommonInfo.h"
-#include "clang/Basic/DiagnosticParse.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/SemaHLSL.h"
-#include <limits>
 
 using namespace clang;
 

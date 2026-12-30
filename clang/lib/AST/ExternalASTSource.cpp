@@ -1,3 +1,14 @@
+module clang:impl.AST.ExternalASTSource.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.DeclarationName;
+import :AST.ExternalASTSource;
+import :Basic.ASTSourceDescriptor;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+
 //===- ExternalASTSource.cpp - Abstract External AST Interface ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,15 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ExternalASTSource.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/Basic/ASTSourceDescriptor.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cstdint>
-#include <optional>
 
 using namespace clang;
 

@@ -1,3 +1,11 @@
+module clang:impl.ScalableStaticAnalysis.Core.Model.EntityLinkage.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.Core.Model.BuildNamespace;
+import :ScalableStaticAnalysis.Core.Model.EntityLinkage;
+import :impl.ScalableStaticAnalysis.Core.ModelStringConversions;
+
 //===- EntityLinkage.cpp --------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +14,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityLinkage.h"
 
-#include "../ModelStringConversions.h"
 
 namespace clang::ssaf {
 

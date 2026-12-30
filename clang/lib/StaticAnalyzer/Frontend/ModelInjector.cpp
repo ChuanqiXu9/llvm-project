@@ -1,3 +1,22 @@
+module clang:impl.StaticAnalyzer.Frontend.ModelInjector.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclObjC;
+import :Analysis.CodeInjector;
+import :Basic.DiagnosticDriver;
+import :Basic.LangStandard;
+import :Basic.Stack;
+import :Frontend.ASTUnit;
+import :Frontend.CompilerInstance;
+import :Frontend.FrontendAction;
+import :Lex.Preprocessor;
+import :Serialization.ASTReader;
+import :StaticAnalyzer.Core.AnalyzerOptions;
+import :StaticAnalyzer.Frontend.FrontendActions;
+import :impl.StaticAnalyzer.Frontend.ModelInjector;
+
 //===-- ModelInjector.cpp ---------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,22 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ModelInjector.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/Basic/DiagnosticDriver.h"
-#include "clang/Basic/LangStandard.h"
-#include "clang/Basic/Stack.h"
-#include "clang/Frontend/ASTUnit.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/FrontendAction.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Serialization/ASTReader.h"
-#include "clang/StaticAnalyzer/Core/AnalyzerOptions.h"
-#include "clang/StaticAnalyzer/Frontend/FrontendActions.h"
-#include "llvm/Support/CrashRecoveryContext.h"
-#include "llvm/Support/FileSystem.h"
-#include <utility>
 
 using namespace clang;
 using namespace ento;

@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaModule.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTMutationListener;
+import :AST.DynamicRecursiveASTVisitor;
+import :Lex.HeaderSearch;
+import :Lex.Preprocessor;
+import :Sema.ParsedAttr;
+import :Sema.SemaInternal;
+
 //===--- SemaModule.cpp - Semantic Analysis for Modules -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,15 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/SemaInternal.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/ADT/StringExtras.h"
 
 using namespace clang;
 using namespace sema;

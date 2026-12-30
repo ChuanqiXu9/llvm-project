@@ -1,3 +1,11 @@
+module clang:impl.CodeGenUtils.TBAAUtils.tu;
+
+import std.compat;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :CodeGenUtils.TBAAUtils;
+
 //===--- TBAAUtils.cpp - Shared TBAA queries ------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGenUtils/TBAAUtils.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
 
 namespace clang::CodeGenUtils {
 

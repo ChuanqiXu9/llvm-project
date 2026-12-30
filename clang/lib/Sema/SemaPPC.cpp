@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaPPC.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.CharUnits;
+import :AST.Decl;
+import :AST.Type;
+import :Basic.DiagnosticFrontend;
+import :Basic.DiagnosticSema;
+import :Basic.SourceLocation;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Sema.Sema;
+import :Sema.SemaPPC;
+
 //===------ SemaPPC.cpp ------ PowerPC target-specific routines -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,20 +30,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaPPC.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/CharUnits.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/Sema.h"
-#include "llvm/ADT/APSInt.h"
-#include "llvm/TargetParser/PPCTargetParser.h"
 
 namespace clang {
 

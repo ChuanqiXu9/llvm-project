@@ -1,3 +1,19 @@
+module clang:impl.ScalableStaticAnalysis.Core.Serialization.JSONFormat.TUSummaryEncoding.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.Core.EntityLinker.EntitySummaryEncoding;
+import :ScalableStaticAnalysis.Core.EntityLinker.TUSummaryEncoding;
+import :ScalableStaticAnalysis.Core.Model.BuildNamespace;
+import :ScalableStaticAnalysis.Core.Model.EntityLinkage;
+import :ScalableStaticAnalysis.Core.Serialization.JSONFormat;
+import :ScalableStaticAnalysis.Core.Support.ErrorBuilder;
+import :ScalableStaticAnalysis.Core.Support.FormatProviders;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisName;
+import :impl.ScalableStaticAnalysis.Core.ModelStringConversions;
+import :impl.ScalableStaticAnalysis.Core.Serialization.JSONFormat.JSONEntitySummaryEncoding;
+import :impl.ScalableStaticAnalysis.Core.Serialization.JSONFormat.JSONFormatImpl;
+
 //===- TUSummaryEncoding.cpp ----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +22,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "JSONFormatImpl.h"
 
-#include "clang/ScalableStaticAnalysis/Core/EntityLinker/TUSummaryEncoding.h"
-#include "llvm/TargetParser/Triple.h"
 
-#include <set>
 
 namespace clang::ssaf {
 

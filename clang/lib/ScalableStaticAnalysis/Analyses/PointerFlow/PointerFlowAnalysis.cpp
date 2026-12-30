@@ -1,3 +1,23 @@
+module clang:impl.ScalableStaticAnalysis.Analyses.PointerFlow.PointerFlowAnalysis.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTTypeTraits;
+import :AST.Decl;
+import :Frontend.SSAFOptions;
+import :ScalableStaticAnalysis.Analyses.PointerFlow.PointerFlow;
+import :ScalableStaticAnalysis.Analyses.PointerFlow.PointerFlowAnalysis;
+import :ScalableStaticAnalysis.Analyses.PointerFlow.PointerFlowFormat;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.Serialization.JSONFormat;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisRegistry;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.DerivedAnalysis;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.SummaryAnalysis;
+import :impl.ScalableStaticAnalysis.Analyses.SSAFAnalysesCommon;
+
 //===- PointerFlowAnalysis.cpp - WPA for PointerFlow ----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,20 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Analyses/PointerFlow/PointerFlowAnalysis.h"
-#include "SSAFAnalysesCommon.h"
-#include "clang/ScalableStaticAnalysis/Analyses/PointerFlow/PointerFlow.h"
-#include "clang/ScalableStaticAnalysis/Analyses/PointerFlow/PointerFlowFormat.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityId.h"
-#include "clang/ScalableStaticAnalysis/Core/Serialization/JSONFormat.h"
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/AnalysisRegistry.h"
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/DerivedAnalysis.h"
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/SummaryAnalysis.h"
-#include "llvm/ADT/STLFunctionalExtras.h"
-#include "llvm/ADT/iterator_range.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/JSON.h"
-#include <memory>
 
 using namespace clang::ssaf;
 using namespace llvm;

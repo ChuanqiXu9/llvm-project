@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.DiagnosticIDs.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.AllDiagnostics;
+import :Basic.DiagnosticCategories;
+import :Basic.DiagnosticIDs;
+import :Basic.LangOptions;
+import :Basic.SourceManager;
+
 //===--- DiagnosticIDs.cpp - Diagnostic IDs Handling ----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,18 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/DiagnosticIDs.h"
-#include "clang/Basic/AllDiagnostics.h"
-#include "clang/Basic/DiagnosticCategories.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringTable.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <map>
-#include <optional>
 using namespace clang;
 
 //===----------------------------------------------------------------------===//

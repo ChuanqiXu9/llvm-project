@@ -1,3 +1,8 @@
+module clang:impl.ScalableStaticAnalysis.Core.Model.EntityIdTable.tu;
+
+import std.compat;
+import :ScalableStaticAnalysis.Core.Model.EntityIdTable;
+
 //===- EntityIdTable.cpp --------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,8 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityIdTable.h"
-#include <cassert>
 
 namespace clang::ssaf {
 

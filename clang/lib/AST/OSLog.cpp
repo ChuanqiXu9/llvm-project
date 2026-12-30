@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.OSLog.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.ExprObjC;
+import :AST.FormatString;
+import :AST.OSLog;
+import :Basic.Builtins;
+
 //===--- OSLog.cpp - OS log format string analysis ------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,14 +27,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/OSLog.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/FormatString.h"
-#include "clang/Basic/Builtins.h"
-#include <optional>
 
 using namespace clang;
 

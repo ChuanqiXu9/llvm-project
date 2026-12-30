@@ -1,3 +1,93 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGen.CGClass.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.ASTContext;
+import :AST.ASTFwd;
+import :AST.Attr;
+import :AST.BaseSubobject;
+import :AST.CXXInheritance;
+import :AST.CanonicalType;
+import :AST.CharUnits;
+import :AST.CurrentSourceLocExprScope;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclOpenMP;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.ExternalASTSource;
+import :AST.GlobalDecl;
+import :AST.Mangle;
+import :AST.PrettyPrinter;
+import :AST.RecordLayout;
+import :AST.StmtCXX;
+import :AST.StmtOpenACC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.Type;
+import :AST.TypeOrdering;
+import :AST.VTableBuilder;
+import :Basic.ABI;
+import :Basic.ASTSourceDescriptor;
+import :Basic.AddressSpaces;
+import :Basic.BitmaskEnum;
+import :Basic.CapturedStmt;
+import :Basic.CodeGenOptions;
+import :Basic.Diagnostic;
+import :Basic.FileEntry;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.NoSanitizeList;
+import :Basic.OpenMPKinds;
+import :Basic.ProfileList;
+import :Basic.Sanitizers;
+import :Basic.SourceLocation;
+import :Basic.StackExhaustionHandler;
+import :Basic.SyncScope;
+import :Basic.TargetInfo;
+import :Basic.XRayLists;
+import :CodeGen.CGFunctionInfo;
+import :CodeGen.CodeGenABITypes;
+import :CodeGen.ModuleLinker;
+import :CodeGenUtils.CallUtils;
+import :CodeGenUtils.ClassUtils;
+import :CodeGenUtils.LoopAttributes;
+import :CodeGenUtils.RecordLayoutUtils;
+import :CodeGenUtils.TargetUtils;
+import :Lex.PreprocessorOptions;
+import :impl.CodeGen.ABIInfo;
+import :impl.CodeGen.ABIInfoImpl;
+import :impl.CodeGen.Address;
+import :impl.CodeGen.CGBlocks;
+import :impl.CodeGen.CGBuilder;
+import :impl.CodeGen.CGCXXABI;
+import :impl.CodeGen.CGCall;
+import :impl.CodeGen.CGDebugInfo;
+import :impl.CodeGen.CGLoopInfo;
+import :impl.CodeGen.CGPointerAuthInfo;
+import :impl.CodeGen.CGRecordLayout;
+import :impl.CodeGen.CGVTables;
+import :impl.CodeGen.CGValue;
+import :impl.CodeGen.CodeGenFunction;
+import :impl.CodeGen.CodeGenModule;
+import :impl.CodeGen.CodeGenTBAA;
+import :impl.CodeGen.CodeGenTypeCache;
+import :impl.CodeGen.CodeGenTypes;
+import :impl.CodeGen.EHScopeStack;
+import :impl.CodeGen.SanitizerHandler;
+import :impl.CodeGen.SanitizerMetadata;
+import :impl.CodeGen.TargetInfo;
+import :impl.CodeGen.TrapReasonBuilder;
+import :impl.CodeGen.VarBypassDetector;
+
 //===--- CGClass.cpp - Emit LLVM Code for C++ classes -----------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,29 +100,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ABIInfoImpl.h"
-#include "CGBlocks.h"
-#include "CGCXXABI.h"
-#include "CGDebugInfo.h"
-#include "CGRecordLayout.h"
-#include "CodeGenFunction.h"
-#include "TargetInfo.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/CharUnits.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/Basic/CodeGenOptions.h"
-#include "clang/CodeGen/CGFunctionInfo.h"
-#include "clang/CodeGenUtils/ClassUtils.h"
-#include "clang/CodeGenUtils/RecordLayoutUtils.h"
-#include "llvm/IR/Intrinsics.h"
-#include "llvm/IR/Metadata.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include "llvm/Transforms/Utils/ModuleUtils.h"
-#include "llvm/Transforms/Utils/SanitizerStats.h"
-#include <optional>
 
 using namespace clang;
 using namespace CodeGen;

@@ -1,3 +1,34 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+#ifdef CLANG_USE_XCSELECT
+#include <xcselect.h> // ::xcselect_host_sdk_path
+#endif
+
+module clang:impl.Driver.ToolChains.Darwin.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import :Basic.AlignedAllocation;
+import :Basic.DarwinSDKInfo;
+import :Basic.LangOptions;
+import :Basic.ObjCRuntime;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.CudaInstallationDetector;
+import :Driver.Driver;
+import :Driver.LazyDetector;
+import :Driver.RocmInstallationDetector;
+import :Driver.SanitizerArgs;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Driver.XRayArgs;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.ARM;
+import :impl.Driver.ToolChains.Darwin;
+
 //===--- Darwin.cpp - Darwin Tool and ToolChain Implementations -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,30 +37,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Darwin.h"
-#include "Arch/ARM.h"
-#include "clang/Basic/AlignedAllocation.h"
-#include "clang/Basic/ObjCRuntime.h"
-#include "clang/Config/config.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/SanitizerArgs.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/ProfileData/InstrProf.h"
-#include "llvm/ProfileData/MemProf.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/Threading.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/Support/xxhash.h"
-#include "llvm/TargetParser/Triple.h"
-#include <cstdlib> // ::getenv
 
-#ifdef CLANG_USE_XCSELECT
-#include <xcselect.h> // ::xcselect_host_sdk_path
-#endif
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

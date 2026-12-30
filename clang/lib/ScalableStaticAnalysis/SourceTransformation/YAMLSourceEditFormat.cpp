@@ -1,3 +1,10 @@
+module clang:impl.ScalableStaticAnalysis.SourceTransformation.YAMLSourceEditFormat.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.SourceTransformation.YAMLSourceEditFormat;
+import :Tooling.ReplacementsYaml;
+
 //===- YAMLSourceEditFormat.cpp -------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/SourceTransformation/YAMLSourceEditFormat.h"
-#include "clang/Tooling/ReplacementsYaml.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/YAMLTraits.h"
-#include "llvm/Support/raw_ostream.h"
 
 using namespace clang;
 using namespace ssaf;

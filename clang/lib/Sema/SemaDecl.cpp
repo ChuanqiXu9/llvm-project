@@ -1,3 +1,65 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaDecl.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.ASTLambda;
+import :AST.CXXInheritance;
+import :AST.CharUnits;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.EvaluatedExprVisitor;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.MangleNumberingContext;
+import :AST.NonTrivialTypeVisitor;
+import :AST.Randstruct;
+import :AST.StmtCXX;
+import :AST.Type;
+import :AST.TypeLoc;
+import :Basic.Builtins;
+import :Basic.HLSLRuntime;
+import :Basic.PartialDiagnostic;
+import :Basic.SourceManager;
+import :Basic.TargetInfo;
+import :Lex.HeaderSearch;
+import :Lex.Lexer;
+import :Lex.ModuleLoader;
+import :Lex.Preprocessor;
+import :Sema.CXXFieldCollector;
+import :Sema.DeclSpec;
+import :Sema.DelayedDiagnostic;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.ParsedTemplate;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.SemaAMDGPU;
+import :Sema.SemaARM;
+import :Sema.SemaBPF;
+import :Sema.SemaCUDA;
+import :Sema.SemaHLSL;
+import :Sema.SemaHexagon;
+import :Sema.SemaInternal;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenACC;
+import :Sema.SemaOpenMP;
+import :Sema.SemaPPC;
+import :Sema.SemaProxy;
+import :Sema.SemaRISCV;
+import :Sema.SemaSYCL;
+import :Sema.SemaSwift;
+import :Sema.SemaWasm;
+import :Sema.Template;
+import :impl.Sema.TypeLocBuilder;
+
 //===--- SemaDecl.cpp - Semantic Analysis for Declarations ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,72 +72,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "TypeLocBuilder.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/CharUnits.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/EvaluatedExprVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/MangleNumberingContext.h"
-#include "clang/AST/NonTrivialTypeVisitor.h"
-#include "clang/AST/Randstruct.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/HLSLRuntime.h"
-#include "clang/Basic/PartialDiagnostic.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/HeaderSearch.h" // TODO: Sema shouldn't depend on Lex
-#include "clang/Lex/Lexer.h" // TODO: Extract static functions to fix layering.
-#include "clang/Lex/ModuleLoader.h" // TODO: Sema shouldn't depend on Lex
-#include "clang/Lex/Preprocessor.h" // Included for isCodeCompletionEnabled()
-#include "clang/Sema/CXXFieldCollector.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/DelayedDiagnostic.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/ParsedTemplate.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/SemaAMDGPU.h"
-#include "clang/Sema/SemaARM.h"
-#include "clang/Sema/SemaBPF.h"
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/Sema/SemaHLSL.h"
-#include "clang/Sema/SemaHexagon.h"
-#include "clang/Sema/SemaInternal.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaOpenACC.h"
-#include "clang/Sema/SemaOpenMP.h"
-#include "clang/Sema/SemaPPC.h"
-#include "clang/Sema/SemaProxy.h"
-#include "clang/Sema/SemaRISCV.h"
-#include "clang/Sema/SemaSYCL.h"
-#include "clang/Sema/SemaSwift.h"
-#include "clang/Sema/SemaWasm.h"
-#include "clang/Sema/Template.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/STLForwardCompat.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include "llvm/TargetParser/Triple.h"
-#include <algorithm>
-#include <cstring>
-#include <optional>
-#include <unordered_map>
 
 using namespace clang;
 using namespace sema;

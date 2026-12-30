@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Core.Serialization.JSONFormat.JSONFormatImpl.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.Core.EntityLinker.EntitySummaryEncoding;
+import :ScalableStaticAnalysis.Core.Model.BuildNamespace;
+import :ScalableStaticAnalysis.Core.Model.EntityLinkage;
+import :ScalableStaticAnalysis.Core.Serialization.JSONFormat;
+import :ScalableStaticAnalysis.Core.Serialization.SerializationFormatRegistry;
+import :ScalableStaticAnalysis.Core.Support.ErrorBuilder;
+import :ScalableStaticAnalysis.Core.Support.FormatProviders;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisName;
+import :impl.ScalableStaticAnalysis.Core.ModelStringConversions;
+import :impl.ScalableStaticAnalysis.Core.Serialization.JSONFormat.JSONEntitySummaryEncoding;
+import :impl.ScalableStaticAnalysis.Core.Serialization.JSONFormat.JSONFormatImpl;
+
 //===- JSONFormatImpl.cpp -------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +25,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "JSONFormatImpl.h"
 
-#include "clang/ScalableStaticAnalysis/Core/Serialization/SerializationFormatRegistry.h"
-#include "llvm/Support/Registry.h"
-#include "llvm/TargetParser/Triple.h"
 
 using namespace clang;
 using namespace ssaf;

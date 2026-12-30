@@ -1,3 +1,17 @@
+module clang:impl.Frontend.Rewrite.HTMLPrint.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.Decl;
+import :Basic.Diagnostic;
+import :Basic.SourceManager;
+import :Lex.Preprocessor;
+import :Rewrite.Core.HTMLRewrite;
+import :Rewrite.Core.Rewriter;
+import :Rewrite.Frontend.ASTConsumers;
+
 //===--- HTMLPrint.cpp - Source code -> HTML pretty-printing --------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,17 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Rewrite/Core/HTMLRewrite.h"
-#include "clang/Rewrite/Core/Rewriter.h"
-#include "clang/Rewrite/Frontend/ASTConsumers.h"
-#include "llvm/ADT/RewriteBuffer.h"
-#include "llvm/Support/raw_ostream.h"
 using namespace clang;
 using llvm::RewriteBuffer;
 

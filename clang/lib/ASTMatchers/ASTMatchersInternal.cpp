@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/ASTMatchers/ASTMatchersMacros.h"
+
+module clang:impl.ASTMatchers.ASTMatchersInternal.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTTypeTraits;
+import :AST.Decl;
+import :AST.DeclTemplate;
+import :AST.ExprConcepts;
+import :AST.ParentMapContext;
+import :AST.PrettyPrinter;
+import :ASTMatchers.ASTMatchers;
+import :ASTMatchers.ASTMatchersInternal;
+import :Basic.LLVM;
+import :Lex.Lexer;
+
 //===- ASTMatchersInternal.cpp - Structural query framework ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,33 +30,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ASTMatchers/ASTMatchersInternal.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTTypeTraits.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/ExprConcepts.h"
-#include "clang/AST/ParentMapContext.h"
-#include "clang/AST/PrettyPrinter.h"
-#include "clang/ASTMatchers/ASTMatchers.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Lex/Lexer.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/IntrusiveRefCntPtr.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Regex.h"
-#include "llvm/Support/WithColor.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <cstddef>
-#include <optional>
-#include <string>
-#include <utility>
-#include <vector>
 
 namespace clang {
 namespace ast_matchers {

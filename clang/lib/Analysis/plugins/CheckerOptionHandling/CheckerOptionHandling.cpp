@@ -1,6 +1,13 @@
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
-#include "clang/StaticAnalyzer/Frontend/CheckerRegistry.h"
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.plugins.CheckerOptionHandling.CheckerOptionHandling.tu;
+
+import std.compat;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Frontend.CheckerRegistry;
+
 
 using namespace clang;
 using namespace ento;

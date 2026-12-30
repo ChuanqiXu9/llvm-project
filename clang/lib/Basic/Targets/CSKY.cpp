@@ -1,3 +1,11 @@
+module clang:impl.Basic.Targets.CSKY.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.MacroBuilder;
+import :Basic.TargetInfo;
+import :impl.Basic.Targets.CSKY;
+
 //===--- CSKY.cpp - Implement CSKY target feature support -----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,7 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "CSKY.h"
 
 using namespace clang;
 using namespace clang::targets;

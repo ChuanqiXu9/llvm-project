@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.WebKit.PtrTypesSemantics.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.CXXInheritance;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.ExprCXX;
+import :AST.StmtVisitor;
+import :Analysis.Analyses.LifetimeSafety.LifetimeAnnotations;
+import :Analysis.DomainSpecific.CocoaConventions;
+import :impl.StaticAnalyzer.Checkers.WebKit.ASTUtils;
+import :impl.StaticAnalyzer.Checkers.WebKit.PtrTypesSemantics;
+
 //=======- PtrTypesSemantics.cpp ---------------------------------*- C++ -*-==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,21 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "PtrTypesSemantics.h"
-#include "ASTUtils.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeAnnotations.h"
-#include "clang/Analysis/DomainSpecific/CocoaConventions.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SetVector.h"
-#include "llvm/ADT/StringSet.h"
-#include <optional>
 
 using namespace clang;
 

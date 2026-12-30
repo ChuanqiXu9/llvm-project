@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGen.ModuleLinker.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :Basic.CodeGenOptions;
+import :CodeGen.ModuleLinker;
+import :CodeGenUtils.BackendDiagnosticHandler;
+import :Frontend.CompilerInstance;
+
 //===--- ModuleLinker.cpp - Shared bitcode link helpers -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,16 +19,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGen/ModuleLinker.h"
 
-#include "clang/Basic/CodeGenOptions.h"
-#include "clang/CodeGenUtils/BackendDiagnosticHandler.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "llvm/ADT/StringSet.h"
-#include "llvm/Bitcode/BitcodeReader.h"
-#include "llvm/IR/Module.h"
-#include "llvm/Linker/Linker.h"
-#include "llvm/Transforms/IPO/Internalize.h"
 
 using namespace clang;
 

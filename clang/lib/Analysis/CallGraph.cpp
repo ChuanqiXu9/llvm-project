@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.CallGraph.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclObjC;
+import :AST.Expr;
+import :AST.ExprObjC;
+import :AST.Stmt;
+import :AST.StmtVisitor;
+import :Analysis.CallGraph;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+
 //===- CallGraph.cpp - AST-based Call graph -------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,26 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/CallGraph.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "llvm/ADT/PostOrderIterator.h"
-#include "llvm/ADT/Statistic.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/DOTGraphTraits.h"
-#include "llvm/Support/GraphWriter.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <memory>
-#include <string>
 
 using namespace clang;
 
@@ -272,14 +270,14 @@ LLVM_DUMP_METHOD void CallGraphNode::dump() const {
   print(llvm::errs());
 }
 
-namespace llvm {
+extern "C++" namespace llvm {
 
 template <>
-struct DOTGraphTraits<const CallGraph*> : public DefaultDOTGraphTraits {
+struct DOTGraphTraits<const clang::CallGraph*> : public DefaultDOTGraphTraits {
   DOTGraphTraits (bool isSimple = false) : DefaultDOTGraphTraits(isSimple) {}
 
-  static std::string getNodeLabel(const CallGraphNode *Node,
-                                  const CallGraph *CG) {
+  static std::string getNodeLabel(const clang::CallGraphNode *Node,
+                                  const clang::CallGraph *CG) {
     if (CG->getRoot() == Node) {
       return "< root >";
     }

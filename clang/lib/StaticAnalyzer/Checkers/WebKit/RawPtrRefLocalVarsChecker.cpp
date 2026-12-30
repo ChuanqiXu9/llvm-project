@@ -1,3 +1,31 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.WebKit.RawPtrRefLocalVarsChecker.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.CXXInheritance;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.ParentMapContext;
+import :AST.StmtObjC;
+import :AST.Type;
+import :Analysis.DomainSpecific.CocoaConventions;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Core.BugReporter.BugReporter;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.Checker;
+import :impl.StaticAnalyzer.Checkers.WebKit.ASTUtils;
+import :impl.StaticAnalyzer.Checkers.WebKit.DiagOutputUtils;
+import :impl.StaticAnalyzer.Checkers.WebKit.PtrTypesSemantics;
+import :impl.StaticAnalyzer.Checkers.WebKit.RawPtrRefSafetyModel;
+
 //=======- UncountedLocalVarsChecker.cpp -------------------------*- C++ -*-==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,24 +34,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ASTUtils.h"
-#include "DiagOutputUtils.h"
-#include "PtrTypesSemantics.h"
-#include "RawPtrRefSafetyModel.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/ParentMapContext.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/Analysis/DomainSpecific/CocoaConventions.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/StaticAnalyzer/Checkers/BuiltinCheckerRegistration.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugReporter.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugType.h"
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include <optional>
 
 using namespace clang;
 using namespace ento;

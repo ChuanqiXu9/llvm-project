@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.NSAPI.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.DeclObjC;
+import :AST.Expr;
+import :AST.NSAPI;
+
 //===--- NSAPI.cpp - NSFoundation APIs ------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,12 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/NSAPI.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/Expr.h"
-#include "llvm/ADT/StringSwitch.h"
-#include <optional>
 
 using namespace clang;
 

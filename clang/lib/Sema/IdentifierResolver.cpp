@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.IdentifierResolver.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclarationName;
+import :Basic.IdentifierTable;
+import :Basic.LangOptions;
+import :Lex.ExternalPreprocessorSource;
+import :Lex.Preprocessor;
+import :Sema.IdentifierResolver;
+import :Sema.Scope;
+
 //===- IdentifierResolver.cpp - Lexical Scope Name lookup -----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,18 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/IdentifierResolver.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Lex/ExternalPreprocessorSource.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Scope.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
-#include <cstdint>
 
 using namespace clang;
 

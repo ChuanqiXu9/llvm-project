@@ -1,3 +1,39 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaHLSL.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclarationName;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.Expr;
+import :AST.HLSLResource;
+import :AST.MatrixUtils;
+import :AST.Type;
+import :AST.TypeBase;
+import :AST.TypeLoc;
+import :Basic.Builtins;
+import :Basic.DiagnosticSema;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+import :Basic.Specifiers;
+import :Basic.TargetInfo;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.ParsedAttr;
+import :Sema.Sema;
+import :Sema.SemaHLSL;
+import :Sema.Template;
+
 //===- SemaHLSL.cpp - Semantic Analysis for HLSL constructs ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -8,52 +44,6 @@
 // This implements Semantic Analysis for HLSL constructs.
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaHLSL.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/HLSLResource.h"
-#include "clang/AST/MatrixUtils.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeBase.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/Template.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/Twine.h"
-#include "llvm/Frontend/HLSL/HLSLBinding.h"
-#include "llvm/Frontend/HLSL/RootSignatureValidations.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/DXILABI.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/FormatVariadic.h"
-#include "llvm/Support/raw_ostream.h"
-#include "llvm/TargetParser/Triple.h"
-#include <algorithm>
-#include <cmath>
-#include <cstddef>
-#include <iterator>
-#include <utility>
 
 using namespace clang;
 using namespace clang::hlsl;

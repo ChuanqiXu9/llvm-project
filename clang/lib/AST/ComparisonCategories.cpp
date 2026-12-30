@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ComparisonCategories.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ComparisonCategories;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.Type;
+
 //===- ComparisonCategories.cpp - Three Way Comparison Data -----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,13 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ComparisonCategories.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Type.h"
-#include "llvm/ADT/SmallVector.h"
-#include <optional>
 
 using namespace clang;
 

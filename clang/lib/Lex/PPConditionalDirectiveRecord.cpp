@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.PPConditionalDirectiveRecord.tu;
+
+import std.compat;
+import llvm.core;
+import :Lex.PPConditionalDirectiveRecord;
+
 //===--- PPConditionalDirectiveRecord.h - Preprocessing Directives-*- C++ -*-=//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,8 +19,6 @@
 //  a record of conditional directive regions.
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Lex/PPConditionalDirectiveRecord.h"
-#include "llvm/Support/Capacity.h"
 
 using namespace clang;
 

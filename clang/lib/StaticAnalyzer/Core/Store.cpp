@@ -1,3 +1,29 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.Store.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.CXXInheritance;
+import :AST.CharUnits;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.Expr;
+import :AST.Type;
+import :Basic.LLVM;
+import :StaticAnalyzer.Core.PathSensitive.BasicValueFactory;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :StaticAnalyzer.Core.PathSensitive.MemRegion;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState;
+import :StaticAnalyzer.Core.PathSensitive.SValBuilder;
+import :StaticAnalyzer.Core.PathSensitive.SVals;
+import :StaticAnalyzer.Core.PathSensitive.Store;
+import :StaticAnalyzer.Core.PathSensitive.StoreRef;
+import :StaticAnalyzer.Core.PathSensitive.SymExpr;
+
 //===- Store.cpp - Interface for maps from Locations to Values ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,33 +36,47 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/Store.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/CharUnits.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/BasicValueFactory.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallEvent.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/MemRegion.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramState.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/SValBuilder.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/SVals.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/StoreRef.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/SymExpr.h"
-#include "llvm/ADT/APSInt.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
-#include <cstdint>
-#include <optional>
 
 using namespace clang;
 using namespace ento;
+
+StoreRef::StoreRef(Store store, StoreManager &smgr)
+    : store(store), mgr(smgr) {
+  if (store)
+    mgr.incrementReferenceCount(store);
+}
+
+StoreRef::StoreRef(const StoreRef &Other)
+    : store(Other.store), mgr(Other.mgr) {
+  if (store)
+    mgr.incrementReferenceCount(store);
+}
+
+StoreRef::~StoreRef() {
+  if (store)
+    mgr.decrementReferenceCount(store);
+}
+
+StoreRef &StoreRef::operator=(StoreRef const &Other) {
+  assert(&Other.mgr == &mgr);
+  if (store != Other.store) {
+    mgr.incrementReferenceCount(Other.store);
+    mgr.decrementReferenceCount(store);
+    store = Other.getStore();
+  }
+  return *this;
+}
+
+StoreRef &StoreRef::operator=(StoreRef &&Other) {
+  assert(&Other.mgr == &mgr);
+  if (store != Other.store) {
+    if (store)
+      mgr.decrementReferenceCount(store);
+    store = Other.store;
+    Other.store = nullptr;
+  }
+  return *this;
+}
 
 StoreManager::StoreManager(ProgramStateManager &stateMgr)
     : svalBuilder(stateMgr.getSValBuilder()), StateMgr(stateMgr),

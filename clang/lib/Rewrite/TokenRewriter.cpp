@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Rewrite.TokenRewriter.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.SourceManager;
+import :Lex.Lexer;
+import :Lex.ScratchBuffer;
+import :Lex.Token;
+import :Rewrite.Core.TokenRewriter;
+
 //===- TokenRewriter.cpp - Token-based code rewriting interface -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,15 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Rewrite/Core/TokenRewriter.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Lex/ScratchBuffer.h"
-#include "clang/Lex/Token.h"
-#include <cassert>
-#include <cstring>
-#include <map>
-#include <utility>
 
 using namespace clang;
 

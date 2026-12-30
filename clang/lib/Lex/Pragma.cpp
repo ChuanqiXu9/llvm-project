@@ -1,3 +1,33 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.Pragma.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CLWarnings;
+import :Basic.Diagnostic;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.Module;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.TokenKinds;
+import :Lex.HeaderSearch;
+import :Lex.LexDiagnostic;
+import :Lex.Lexer;
+import :Lex.LiteralSupport;
+import :Lex.MacroInfo;
+import :Lex.ModuleLoader;
+import :Lex.PPCallbacks;
+import :Lex.Pragma;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorLexer;
+import :Lex.PreprocessorOptions;
+import :Lex.Token;
+import :Lex.TokenLexer;
+
 //===- Pragma.cpp - Pragma registration and handling ----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,44 +41,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/Pragma.h"
-#include "clang/Basic/CLWarnings.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/Module.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/LexDiagnostic.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Lex/LiteralSupport.h"
-#include "clang/Lex/MacroInfo.h"
-#include "clang/Lex/ModuleLoader.h"
-#include "clang/Lex/PPCallbacks.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/PreprocessorLexer.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/Lex/Token.h"
-#include "clang/Lex/TokenLexer.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Timer.h"
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <cstdint>
-#include <optional>
-#include <string>
-#include <thread>
-#include <utility>
-#include <vector>
 
 using namespace clang;
 

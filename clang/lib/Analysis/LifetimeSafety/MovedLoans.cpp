@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.LifetimeSafety.MovedLoans.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.Analyses.LifetimeSafety.Facts;
+import :Analysis.Analyses.LifetimeSafety.LiveOrigins;
+import :Analysis.Analyses.LifetimeSafety.LoanPropagation;
+import :Analysis.Analyses.LifetimeSafety.Loans;
+import :Analysis.Analyses.LifetimeSafety.MovedLoans;
+import :Analysis.Analyses.LifetimeSafety.Utils;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.CFG;
+import :Analysis.FlowSensitive.DataflowWorklist;
+import :impl.Analysis.LifetimeSafety.Dataflow;
+
 //===- MovedLoans.cpp - Moved Loans Analysis --------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,13 +30,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/LifetimeSafety/MovedLoans.h"
-#include "Dataflow.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/Facts.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LiveOrigins.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LoanPropagation.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/Loans.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/Utils.h"
 
 namespace clang::lifetimes::internal {
 namespace {

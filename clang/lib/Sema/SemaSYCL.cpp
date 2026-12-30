@@ -1,3 +1,56 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaSYCL.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprConcepts;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.Mangle;
+import :AST.OpenMPClause;
+import :AST.SYCLKernelInfo;
+import :AST.Stmt;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtOpenACC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.SubobjectVisitor;
+import :AST.TypeLoc;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticParse;
+import :Basic.OpenMPKinds;
+import :Lex.Preprocessor;
+import :Sema.Attr;
+import :Sema.Designator;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Lookup;
+import :Sema.Ownership;
+import :Sema.ParsedAttr;
+import :Sema.ParsedTemplate;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaDiagnostic;
+import :Sema.SemaHLSL;
+import :Sema.SemaInternal;
+import :Sema.SemaObjC;
+import :Sema.SemaOpenACC;
+import :Sema.SemaOpenMP;
+import :Sema.SemaPseudoObject;
+import :Sema.SemaSYCL;
+import :Sema.Template;
+import :impl.Sema.CoroutineStmtBuilder;
+import :impl.Sema.TreeTransform;
+import :impl.Sema.TypeLocBuilder;
+
 //===- SemaSYCL.cpp - Semantic Analysis for SYCL constructs ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -8,16 +61,6 @@
 // This implements Semantic Analysis for SYCL constructs.
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaSYCL.h"
-#include "TreeTransform.h"
-#include "clang/AST/Mangle.h"
-#include "clang/AST/SYCLKernelInfo.h"
-#include "clang/AST/StmtSYCL.h"
-#include "clang/AST/SubobjectVisitor.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Sema/Attr.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/Sema.h"
 
 using namespace clang;
 

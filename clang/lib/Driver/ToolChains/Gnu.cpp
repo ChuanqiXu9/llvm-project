@@ -1,3 +1,32 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h" // for GCC_INSTALL_PREFIX
+
+module clang:impl.Driver.ToolChains.Gnu.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.CudaInstallationDetector;
+import :Driver.Driver;
+import :Driver.LazyDetector;
+import :Driver.MultilibBuilder;
+import :Driver.RocmInstallationDetector;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.ARM;
+import :impl.Driver.ToolChains.Arch.CSKY;
+import :impl.Driver.ToolChains.Arch.LoongArch;
+import :impl.Driver.ToolChains.Arch.Mips;
+import :impl.Driver.ToolChains.Arch.PPC;
+import :impl.Driver.ToolChains.Arch.RISCV;
+import :impl.Driver.ToolChains.Arch.Sparc;
+import :impl.Driver.ToolChains.Arch.SystemZ;
+import :impl.Driver.ToolChains.Gnu;
+
 //===--- Gnu.cpp - Gnu Tool and ToolChain Implementations -------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,31 +35,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Gnu.h"
-#include "Arch/ARM.h"
-#include "Arch/CSKY.h"
-#include "Arch/LoongArch.h"
-#include "Arch/Mips.h"
-#include "Arch/PPC.h"
-#include "Arch/RISCV.h"
-#include "Arch/Sparc.h"
-#include "Arch/SystemZ.h"
-#include "clang/Config/config.h" // for GCC_INSTALL_PREFIX
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/MultilibBuilder.h"
-#include "clang/Driver/Tool.h"
-#include "clang/Driver/ToolChain.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/StringSet.h"
-#include "llvm/ADT/Twine.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Support/CodeGen.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/TargetParser/RISCVISAInfo.h"
-#include <system_error>
 
 using namespace clang::driver;
 using namespace clang::driver::toolchains;

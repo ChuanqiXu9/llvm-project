@@ -1,3 +1,11 @@
+module clang:impl.Basic.SimpleTypoCorrection.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.SimpleTypoCorrection;
+
 //===- SimpleTypoCorrection.cpp - Basic typo correction utility -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,10 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/SimpleTypoCorrection.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "llvm/ADT/StringRef.h"
 
 using namespace clang;
 

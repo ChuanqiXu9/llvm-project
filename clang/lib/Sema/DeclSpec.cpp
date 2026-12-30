@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.DeclSpec.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.LocInfoType;
+import :AST.TypeLoc;
+import :Basic.LangOptions;
+import :Basic.SourceManager;
+import :Basic.Specifiers;
+import :Basic.TargetInfo;
+import :Sema.DeclSpec;
+import :Sema.ParsedTemplate;
+import :Sema.Sema;
+
 //===--- DeclSpec.cpp - Declaration Specifier Semantic Analysis -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,19 +30,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/DeclSpec.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/LocInfoType.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/ParsedTemplate.h"
-#include "clang/Sema/Sema.h"
-#include <cstring>
 using namespace clang;
 
 

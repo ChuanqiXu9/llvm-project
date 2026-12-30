@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.Comment.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Comment;
+import :AST.Decl;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :Basic.CharInfo;
+
 //===--- Comment.cpp - Comment AST node implementation --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,14 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/Comment.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/Basic/CharInfo.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <type_traits>
 
 namespace clang {
 namespace comments {

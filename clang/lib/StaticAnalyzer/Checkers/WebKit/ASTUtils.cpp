@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.WebKit.ASTUtils.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.StmtVisitor;
+import :Analysis.Analyses.LifetimeSafety.LifetimeAnnotations;
+import :impl.StaticAnalyzer.Checkers.WebKit.ASTUtils;
+import :impl.StaticAnalyzer.Checkers.WebKit.PtrTypesSemantics;
+
 //=======- ASTUtils.cpp ------------------------------------------*- C++ -*-==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,17 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ASTUtils.h"
-#include "PtrTypesSemantics.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeAnnotations.h"
-#include <optional>
-#include <utility>
 
 namespace clang {
 

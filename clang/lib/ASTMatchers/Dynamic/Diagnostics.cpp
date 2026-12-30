@@ -1,3 +1,11 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ASTMatchers.Dynamic.Diagnostics.tu;
+
+import std.compat;
+import :ASTMatchers.Dynamic.Diagnostics;
+
 //===--- Diagnostics.cpp - Helper class for error diagnostics ---*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ASTMatchers/Dynamic/Diagnostics.h"
 
 namespace clang {
 namespace ast_matchers {

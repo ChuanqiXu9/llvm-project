@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.MakeSupport.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.MakeSupport;
+
 //===-- MakeSupport.cpp
 //--------------------------------------------------*-===//
 //
@@ -7,10 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/MakeSupport.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/raw_ostream.h"
 
 void clang::quoteMakeTarget(StringRef Target, SmallVectorImpl<char> &Res) {
   for (unsigned i = 0, e = Target.size(); i != e; ++i) {

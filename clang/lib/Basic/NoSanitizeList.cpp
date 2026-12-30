@@ -1,3 +1,12 @@
+module clang:impl.Basic.NoSanitizeList.tu;
+
+import std.compat;
+import :Basic.FileManager;
+import :Basic.NoSanitizeList;
+import :Basic.SanitizerSpecialCaseList;
+import :Basic.Sanitizers;
+import :Basic.SourceManager;
+
 //===--- NoSanitizeList.cpp - Ignored list for sanitizers ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,11 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/NoSanitizeList.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/SanitizerSpecialCaseList.h"
-#include "clang/Basic/Sanitizers.h"
-#include "clang/Basic/SourceManager.h"
 
 using namespace clang;
 

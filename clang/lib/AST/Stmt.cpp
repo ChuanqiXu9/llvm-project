@@ -1,3 +1,33 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.Stmt.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclGroup;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprConcepts;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.Stmt;
+import :AST.StmtCXX;
+import :AST.StmtObjC;
+import :AST.StmtOpenACC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.Type;
+import :Basic.CharInfo;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+import :Basic.TargetInfo;
+import :Lex.Token;
+
 //===- Stmt.cpp - Statement AST Node Implementation -----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,45 +40,10 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/Stmt.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTDiagnostic.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclGroup.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprConcepts.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/ExprOpenMP.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/AST/StmtOpenACC.h"
-#include "clang/AST/StmtOpenMP.h"
-#include "clang/AST/StmtSYCL.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Token.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/MathExtras.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <cstring>
-#include <optional>
-#include <string>
-#include <utility>
 
 using namespace clang;
 
+#define NumStmtBits 9
 #define STMT(CLASS, PARENT)
 #define STMT_RANGE(BASE, FIRST, LAST)
 #define LAST_STMT_RANGE(BASE, FIRST, LAST)                                     \
@@ -69,6 +64,7 @@ static StmtClassNameTable &getStmtInfoTableEntry(Stmt::StmtClass E) {
       StmtClassInfo = [] {
         std::array<StmtClassNameTable, Stmt::lastStmtConstant + 1> Table{};
 #define ABSTRACT_STMT(STMT)
+#define NumStmtBits 9
 #define STMT(CLASS, PARENT)                                                    \
   Table[static_cast<unsigned>(Stmt::CLASS##Class)].Name = #CLASS;              \
   Table[static_cast<unsigned>(Stmt::CLASS##Class)].Size = sizeof(CLASS);
@@ -90,6 +86,7 @@ const char *Stmt::getStmtClassName() const {
 // Check that no statement / expression class is polymorphic. LLVM style RTTI
 // should be used instead. If absolutely needed an exception can still be added
 // here by defining the appropriate macro (but please don't do this).
+#define NumStmtBits 9
 #define STMT(CLASS, PARENT) \
   static_assert(!std::is_polymorphic<CLASS>::value, \
                 #CLASS " should not be polymorphic!");
@@ -98,6 +95,7 @@ const char *Stmt::getStmtClassName() const {
 // Check that no statement / expression class has a non-trival destructor.
 // Statements and expressions are allocated with the BumpPtrAllocator from
 // ASTContext and therefore their destructor is not executed.
+#define NumStmtBits 9
 #define STMT(CLASS, PARENT)                                                    \
   static_assert(std::is_trivially_destructible<CLASS>::value,                  \
                 #CLASS " should be trivially destructible!");

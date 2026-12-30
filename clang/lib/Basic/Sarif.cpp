@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Sarif.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Sarif;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+
 //===-- clang/Basic/Sarif.cpp - SarifDocumentWriter class definition ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -14,19 +25,7 @@
 /// - \ref SarifRule
 /// - \ref SarifResult
 //===----------------------------------------------------------------------===//
-#include "clang/Basic/Sarif.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/ConvertUTF.h"
-#include "llvm/Support/JSON.h"
-#include "llvm/Support/Path.h"
 
-#include <optional>
-#include <string>
-#include <utility>
 
 using namespace clang;
 using namespace llvm;

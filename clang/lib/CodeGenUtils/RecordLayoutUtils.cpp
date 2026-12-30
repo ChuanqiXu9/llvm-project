@@ -1,3 +1,10 @@
+module clang:impl.CodeGenUtils.RecordLayoutUtils.tu;
+
+import std.compat;
+import :AST.RecordLayout;
+import :Basic.TargetInfo;
+import :CodeGenUtils.RecordLayoutUtils;
+
 //===--- RecordLayoutUtils.cpp - Shared record layout queries -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGenUtils/RecordLayoutUtils.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/Basic/TargetInfo.h"
 
 namespace clang::CodeGenUtils {
 

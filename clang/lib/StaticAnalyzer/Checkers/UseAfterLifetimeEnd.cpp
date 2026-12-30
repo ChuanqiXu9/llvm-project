@@ -1,7 +1,15 @@
-#include "LifetimeModeling.h"
-#include "clang/StaticAnalyzer/Checkers/BuiltinCheckerRegistration.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugReporterVisitors.h"
-#include "clang/StaticAnalyzer/Core/Checker.h"
+module clang:impl.StaticAnalyzer.Checkers.UseAfterLifetimeEnd.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Core.BugReporter.BugReporterVisitors;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Core.PathSensitive.MemRegion;
+import :StaticAnalyzer.Core.PathSensitive.SVals;
+import :impl.StaticAnalyzer.Checkers.LifetimeModeling;
+
 
 using namespace clang;
 using namespace ento;

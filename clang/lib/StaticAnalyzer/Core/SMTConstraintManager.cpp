@@ -1,3 +1,8 @@
+module clang:impl.StaticAnalyzer.Core.SMTConstraintManager.tu;
+
+import std.compat;
+import :StaticAnalyzer.Core.PathSensitive.SMTConstraintManager;
+
 //== SMTConstraintManager.cpp -----------------------------------*- C++ -*--==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/SMTConstraintManager.h"
 
 using namespace clang;
 using namespace ento;

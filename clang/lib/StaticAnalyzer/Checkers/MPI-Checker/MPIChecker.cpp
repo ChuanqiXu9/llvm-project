@@ -1,3 +1,17 @@
+module clang:impl.StaticAnalyzer.Checkers.MPI_Checker.MPIChecker.tu;
+
+import std.compat;
+import llvm.core;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Checkers.MPIFunctionClassifier;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Core.PathSensitive.DynamicExtent;
+import :impl.StaticAnalyzer.Checkers.MPI_Checker.MPIBugReporter;
+import :impl.StaticAnalyzer.Checkers.MPI_Checker.MPIChecker;
+import :impl.StaticAnalyzer.Checkers.MPI_Checker.MPITypes;
+
 //===-- MPIChecker.cpp - Checker Entry Point Class --------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -14,9 +28,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "MPIChecker.h"
-#include "clang/StaticAnalyzer/Checkers/BuiltinCheckerRegistration.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/DynamicExtent.h"
 
 namespace clang {
 namespace ento {

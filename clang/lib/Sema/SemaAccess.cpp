@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaAccess.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.CXXInheritance;
+import :AST.DeclCXX;
+import :AST.DeclFriend;
+import :AST.DeclObjC;
+import :AST.DependentDiagnostic;
+import :AST.ExprCXX;
+import :Basic.Specifiers;
+import :Sema.DelayedDiagnostic;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.Template;
+import :Sema.TemplateDeduction;
+
 //===---- SemaAccess.cpp - C++ Access Control -------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,20 +31,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclFriend.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DependentDiagnostic.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Sema/DelayedDiagnostic.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Template.h"
-#include "clang/Sema/TemplateDeduction.h"
-#include "llvm/ADT/ScopeExit.h"
 
 using namespace clang;
 using namespace sema;

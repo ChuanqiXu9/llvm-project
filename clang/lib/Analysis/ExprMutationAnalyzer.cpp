@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/ASTMatchers/ASTMatchersMacros.h"
+
+module clang:impl.Analysis.ExprMutationAnalyzer.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Expr;
+import :AST.OperationKinds;
+import :AST.Stmt;
+import :ASTMatchers.ASTMatchFinder;
+import :ASTMatchers.ASTMatchers;
+import :Analysis.Analyses.ExprMutationAnalyzer;
+
 //===---------- ExprMutationAnalyzer.cpp ----------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,14 +20,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Analysis/Analyses/ExprMutationAnalyzer.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/AST/Stmt.h"
-#include "clang/ASTMatchers/ASTMatchFinder.h"
-#include "clang/ASTMatchers/ASTMatchers.h"
-#include "clang/ASTMatchers/ASTMatchersMacros.h"
-#include "llvm/ADT/STLExtras.h"
 
 namespace clang {
 using namespace ast_matchers;

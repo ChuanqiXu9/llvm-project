@@ -1,3 +1,11 @@
+module clang:impl.Basic.XRayLists.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.FileManager;
+import :Basic.SourceManager;
+import :Basic.XRayLists;
+
 //===-- XRayLists.cpp - XRay automatic-attribution ------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/XRayLists.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/Support/SpecialCaseList.h"
 
 using namespace clang;
 

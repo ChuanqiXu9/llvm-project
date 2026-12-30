@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.MacroArgs.tu;
+
+import std.compat;
+import llvm.core;
+import :Lex.LexDiagnostic;
+import :Lex.MacroArgs;
+import :Lex.MacroInfo;
+import :Lex.Preprocessor;
+
 //===--- MacroArgs.cpp - Formal argument info for Macros ------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/MacroArgs.h"
-#include "clang/Lex/LexDiagnostic.h"
-#include "clang/Lex/MacroInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include <algorithm>
 
 using namespace clang;
 

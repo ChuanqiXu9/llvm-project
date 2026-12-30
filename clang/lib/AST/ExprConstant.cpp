@@ -1,3 +1,61 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ExprConstant.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.APValue;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.ASTLambda;
+import :AST.Attr;
+import :AST.CXXInheritance;
+import :AST.CharUnits;
+import :AST.ComparisonCategories;
+import :AST.CurrentSourceLocExprScope;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.InferAlloc;
+import :AST.OSLog;
+import :AST.OptionalDiagnostic;
+import :AST.RecordLayout;
+import :AST.Reflection;
+import :AST.SemaProxy;
+import :AST.Stmt;
+import :AST.StmtVisitor;
+import :AST.Type;
+import :AST.TypeBase;
+import :AST.TypeLoc;
+import :Basic.BuiltinTraits;
+import :Basic.Builtins;
+import :Basic.DiagnosticSema;
+import :Basic.SourceLocation;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :impl.AST.ByteCode.Block;
+import :impl.AST.ByteCode.Context;
+import :impl.AST.ByteCode.DeclOrExpr;
+import :impl.AST.ByteCode.Descriptor;
+import :impl.AST.ByteCode.EvalSettings;
+import :impl.AST.ByteCode.FixedPoint;
+import :impl.AST.ByteCode.Frame;
+import :impl.AST.ByteCode.FrameAllocator;
+import :impl.AST.ByteCode.Function;
+import :impl.AST.ByteCode.InitMap;
+import :impl.AST.ByteCode.IntegralAP;
+import :impl.AST.ByteCode.InterpStack;
+import :impl.AST.ByteCode.MemberPointer;
+import :impl.AST.ByteCode.Pointer;
+import :impl.AST.ByteCode.PrimType;
+import :impl.AST.ByteCode.Primitives;
+import :impl.AST.ByteCode.Reflect;
+import :impl.AST.ByteCode.Source;
+import :impl.AST.ByteCode.State;
+import :impl.AST.ExprConstShared;
+
 //===--- ExprConstant.cpp - Expression Constant Evaluator -----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -32,50 +90,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ByteCode/Context.h"
-#include "ByteCode/EvalSettings.h"
-#include "ByteCode/Frame.h"
-#include "ByteCode/State.h"
-#include "ExprConstShared.h"
-#include "clang/AST/APValue.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTLambda.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/CharUnits.h"
-#include "clang/AST/ComparisonCategories.h"
-#include "clang/AST/CurrentSourceLocExprScope.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/InferAlloc.h"
-#include "clang/AST/OSLog.h"
-#include "clang/AST/OptionalDiagnostic.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/Reflection.h"
-#include "clang/AST/SemaProxy.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/ADT/APFixedPoint.h"
-#include "llvm/ADT/Sequence.h"
-#include "llvm/ADT/SmallBitVector.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/bit.h"
-#include "llvm/Support/CRC.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/Debug.h"
-#include "llvm/Support/MathExtras.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include "llvm/Support/SipHash.h"
-#include "llvm/Support/TimeProfiler.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cstring>
-#include <functional>
-#include <limits>
-#include <optional>
 
 #define DEBUG_TYPE "exprconstant"
 
@@ -710,7 +724,7 @@ namespace {
   };
 }
 
-namespace llvm {
+extern "C++" namespace llvm {
 template<> struct DenseMapInfo<ObjectUnderConstruction> {
   using Base = DenseMapInfo<APValue::LValueBase>;
   static unsigned getHashValue(const ObjectUnderConstruction &Object) {

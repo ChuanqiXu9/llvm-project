@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.LoopWidening.tu;
+
+import std.compat;
+import llvm.core;
+import :ASTMatchers.ASTMatchFinder;
+import :StaticAnalyzer.Core.PathSensitive.ExplodedGraph;
+import :StaticAnalyzer.Core.PathSensitive.LoopWidening;
+
 //===--- LoopWidening.cpp - Widen loops -------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -13,9 +24,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/LoopWidening.h"
-#include "clang/ASTMatchers/ASTMatchFinder.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ExplodedGraph.h"
 
 using namespace clang;
 using namespace ento;

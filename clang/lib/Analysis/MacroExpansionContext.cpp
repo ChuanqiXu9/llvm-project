@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.MacroExpansionContext.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.MacroExpansionContext;
+
 //===- MacroExpansionContext.cpp - Macro expansion information --*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/MacroExpansionContext.h"
-#include "llvm/Support/Debug.h"
-#include <optional>
 
 #define DEBUG_TYPE "macro-expansion-context"
 

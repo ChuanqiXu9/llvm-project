@@ -1,3 +1,31 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/ASTMatchers/ASTMatchersMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.Models.UncheckedOptionalAccessModel.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.Stmt;
+import :AST.Type;
+import :ASTMatchers.ASTMatchers;
+import :Analysis.CFG;
+import :Analysis.FlowSensitive.CFGMatchSwitch;
+import :Analysis.FlowSensitive.DataflowEnvironment;
+import :Analysis.FlowSensitive.Formula;
+import :Analysis.FlowSensitive.Models.UncheckedOptionalAccessModel;
+import :Analysis.FlowSensitive.RecordOps;
+import :Analysis.FlowSensitive.SmartPointerAccessorCaching;
+import :Analysis.FlowSensitive.StorageLocation;
+import :Analysis.FlowSensitive.Value;
+import :Basic.OperatorKinds;
+import :Basic.SourceLocation;
+import :impl.Analysis.FlowSensitive.Models.GtestModelHelpers;
+
 //===-- UncheckedOptionalAccessModel.cpp ------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,31 +39,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/Models/UncheckedOptionalAccessModel.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/Type.h"
-#include "clang/ASTMatchers/ASTMatchers.h"
-#include "clang/ASTMatchers/ASTMatchersMacros.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Analysis/FlowSensitive/CFGMatchSwitch.h"
-#include "clang/Analysis/FlowSensitive/DataflowEnvironment.h"
-#include "clang/Analysis/FlowSensitive/Formula.h"
-#include "clang/Analysis/FlowSensitive/RecordOps.h"
-#include "clang/Analysis/FlowSensitive/SmartPointerAccessorCaching.h"
-#include "clang/Analysis/FlowSensitive/StorageLocation.h"
-#include "clang/Analysis/FlowSensitive/Value.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "clang/Basic/SourceLocation.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
-#include <optional>
 
-#include "GtestModelHelpers.h"
 
 namespace clang {
 namespace dataflow {

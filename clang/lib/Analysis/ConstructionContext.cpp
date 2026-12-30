@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.ConstructionContext.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ExprObjC;
+import :Analysis.ConstructionContext;
+
 //===- ConstructionContext.cpp - CFG constructor information --------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -13,8 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/ConstructionContext.h"
-#include "clang/AST/ExprObjC.h"
 
 using namespace clang;
 

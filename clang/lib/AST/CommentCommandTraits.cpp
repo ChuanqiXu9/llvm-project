@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.CommentCommandTraits.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.CommentCommandTraits;
+
 //===--- CommentCommandTraits.cpp - Comment command properties --*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,8 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/CommentCommandTraits.h"
-#include <cassert>
 
 namespace clang {
 namespace comments {

@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaHexagon.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Sema.ParsedAttr;
+import :Sema.Sema;
+import :Sema.SemaHexagon;
+
 //===------ SemaHexagon.cpp ------ Hexagon target-specific routines -------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,15 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaHexagon.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/Sema.h"
-#include "llvm/ADT/STLExtras.h"
-#include <cstdint>
-#include <iterator>
 
 namespace clang {
 

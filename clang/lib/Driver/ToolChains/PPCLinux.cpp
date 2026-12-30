@@ -1,3 +1,19 @@
+module clang:impl.Driver.ToolChains.PPCLinux.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CudaInstallationDetector;
+import :Driver.Driver;
+import :Driver.LazyDetector;
+import :Driver.RocmInstallationDetector;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.Gnu;
+import :impl.Driver.ToolChains.Linux;
+import :impl.Driver.ToolChains.PPCLinux;
+
 //===-- PPCLinux.cpp - PowerPC ToolChain Implementations --------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "PPCLinux.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Options/Options.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Path.h"
 
 using namespace clang::driver;
 using namespace clang::driver::toolchains;

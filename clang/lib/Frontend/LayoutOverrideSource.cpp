@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.LayoutOverrideSource.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.Type;
+import :Basic.CharInfo;
+import :Frontend.LayoutOverrideSource;
+
 //===--- LayoutOverrideSource.cpp --Override Record Layouts ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,14 +18,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Frontend/LayoutOverrideSource.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/CharInfo.h"
-#include "llvm/Support/raw_ostream.h"
-#include <fstream>
-#include <string>
 
 using namespace clang;
 

@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.CommentParser.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Comment;
+import :AST.CommentCommandTraits;
+import :AST.CommentParser;
+import :AST.CommentSema;
+import :Basic.CharInfo;
+import :Basic.DiagnosticComment;
+import :Basic.SourceManager;
+
 //===--- CommentParser.cpp - Doxygen comment parser -----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,14 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/CommentParser.h"
-#include "clang/AST/Comment.h"
-#include "clang/AST/CommentCommandTraits.h"
-#include "clang/AST/CommentSema.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/DiagnosticComment.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/Support/ErrorHandling.h"
 
 namespace clang {
 

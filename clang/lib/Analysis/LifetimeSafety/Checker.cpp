@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.LifetimeSafety.Checker.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.Expr;
+import :Analysis.Analyses.LifetimeSafety.Checker;
+import :Analysis.Analyses.LifetimeSafety.Facts;
+import :Analysis.Analyses.LifetimeSafety.LifetimeAnnotations;
+import :Analysis.Analyses.LifetimeSafety.LiveOrigins;
+import :Analysis.Analyses.LifetimeSafety.LoanPropagation;
+import :Analysis.Analyses.LifetimeSafety.Loans;
+import :Analysis.Analyses.PostOrderCFGView;
+import :Analysis.AnalysisDeclContext;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+
 //===- Checker.cpp - C++ Lifetime Safety Checker ----------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,25 +32,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/LifetimeSafety/Checker.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Expr.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/Facts.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeAnnotations.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LiveOrigins.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LoanPropagation.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/Loans.h"
-#include "clang/Analysis/Analyses/PostOrderCFGView.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/MapVector.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/TimeProfiler.h"
-#include <optional>
 
 namespace clang::lifetimes::internal {
 

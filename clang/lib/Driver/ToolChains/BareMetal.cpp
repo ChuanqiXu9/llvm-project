@@ -1,3 +1,25 @@
+module clang:impl.Driver.ToolChains.BareMetal.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.CudaInstallationDetector;
+import :Driver.Driver;
+import :Driver.InputInfo;
+import :Driver.LazyDetector;
+import :Driver.MultilibBuilder;
+import :Driver.RocmInstallationDetector;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.AArch64;
+import :impl.Driver.ToolChains.Arch.ARM;
+import :impl.Driver.ToolChains.Arch.RISCV;
+import :impl.Driver.ToolChains.BareMetal;
+import :impl.Driver.ToolChains.Gnu;
+
 //===-- BareMetal.cpp - Bare Metal ToolChain --------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,22 +28,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "BareMetal.h"
 
-#include "Gnu.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/InputInfo.h"
 
-#include "Arch/AArch64.h"
-#include "Arch/ARM.h"
-#include "Arch/RISCV.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/MultilibBuilder.h"
-#include "clang/Options/Options.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/VirtualFileSystem.h"
 
 using namespace llvm::opt;
 using namespace clang;

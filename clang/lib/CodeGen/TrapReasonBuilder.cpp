@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGen.TrapReasonBuilder.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Diagnostic;
+import :impl.CodeGen.TrapReasonBuilder;
+
 //===----------------------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,7 +20,6 @@
 /// This file implements TrapReasonBuilder and related classes.
 ///
 //===----------------------------------------------------------------------===//
-#include "TrapReasonBuilder.h"
 
 namespace clang {
 namespace CodeGen {

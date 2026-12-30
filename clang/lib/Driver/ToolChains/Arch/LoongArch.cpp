@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.Arch.LoongArch.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticDriver;
+import :Driver.CommonArgs;
+import :Driver.Driver;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.LoongArch;
+
 //===--- LoongArch.cpp - LoongArch Helpers for Tools ------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "LoongArch.h"
-#include "clang/Basic/DiagnosticDriver.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Options/Options.h"
-#include "llvm/TargetParser/Host.h"
-#include "llvm/TargetParser/LoongArchTargetParser.h"
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

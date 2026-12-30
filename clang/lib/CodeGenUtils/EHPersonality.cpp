@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGenUtils.EHPersonality.tu;
+
+import std.compat;
+import :AST.Decl;
+import :Basic.CodeGenOptions;
+import :Basic.LangOptions;
+import :Basic.TargetInfo;
+import :CodeGenUtils.EHPersonality;
+
 //===--- EHPersonality.cpp - Shared EH personality descriptions -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGenUtils/EHPersonality.h"
-#include "clang/AST/Decl.h"
-#include "clang/Basic/CodeGenOptions.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/TargetInfo.h"
 
 namespace clang::CodeGenUtils {
 

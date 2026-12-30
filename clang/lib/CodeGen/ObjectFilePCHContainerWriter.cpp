@@ -1,3 +1,69 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGen.ObjectFilePCHContainerWriter.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import llvm.ir;
+import :AST.ASTContext;
+import :AST.ASTFwd;
+import :AST.BaseSubobject;
+import :AST.CanonicalType;
+import :AST.CharUnits;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclOpenMP;
+import :AST.Expr;
+import :AST.ExternalASTSource;
+import :AST.GlobalDecl;
+import :AST.Mangle;
+import :AST.PrettyPrinter;
+import :AST.RecursiveASTVisitor;
+import :AST.Type;
+import :AST.TypeOrdering;
+import :AST.VTableBuilder;
+import :Basic.ABI;
+import :Basic.ASTSourceDescriptor;
+import :Basic.AddressSpaces;
+import :Basic.BitmaskEnum;
+import :Basic.CodeGenOptions;
+import :Basic.Diagnostic;
+import :Basic.FileEntry;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.NoSanitizeList;
+import :Basic.ProfileList;
+import :Basic.Sanitizers;
+import :Basic.SourceLocation;
+import :Basic.StackExhaustionHandler;
+import :Basic.TargetInfo;
+import :Basic.XRayLists;
+import :CodeGen.BackendUtil;
+import :CodeGen.CGFunctionInfo;
+import :CodeGen.ModuleLinker;
+import :CodeGen.ObjectFilePCHContainerWriter;
+import :Frontend.CompilerInstance;
+import :Lex.HeaderSearch;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorOptions;
+import :impl.CodeGen.Address;
+import :impl.CodeGen.CGBuilder;
+import :impl.CodeGen.CGCall;
+import :impl.CodeGen.CGDebugInfo;
+import :impl.CodeGen.CGPointerAuthInfo;
+import :impl.CodeGen.CGVTables;
+import :impl.CodeGen.CGValue;
+import :impl.CodeGen.CodeGenModule;
+import :impl.CodeGen.CodeGenTBAA;
+import :impl.CodeGen.CodeGenTypeCache;
+import :impl.CodeGen.CodeGenTypes;
+import :impl.CodeGen.EHScopeStack;
+import :impl.CodeGen.SanitizerHandler;
+import :impl.CodeGen.SanitizerMetadata;
+import :impl.CodeGen.TrapReasonBuilder;
+
 //===--- ObjectFilePCHContainerWriter.cpp -----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,30 +72,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGen/ObjectFilePCHContainerWriter.h"
-#include "CGDebugInfo.h"
-#include "CodeGenModule.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/RecursiveASTVisitor.h"
-#include "clang/Basic/CodeGenOptions.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/CodeGen/BackendUtil.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/Preprocessor.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/IR/Constants.h"
-#include "llvm/IR/DataLayout.h"
-#include "llvm/IR/LLVMContext.h"
-#include "llvm/IR/Module.h"
-#include "llvm/MC/TargetRegistry.h"
-#include "llvm/Object/COFF.h"
-#include "llvm/Support/Path.h"
-#include <memory>
-#include <utility>
 
 using namespace clang;
 

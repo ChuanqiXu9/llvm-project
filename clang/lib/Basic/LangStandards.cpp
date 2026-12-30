@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+
+module clang:impl.Basic.LangStandards.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.LangStandard;
+
 //===--- LangStandards.cpp - Language Standard Definitions ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/LangStandard.h"
-#include "clang/Config/config.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/TargetParser/Triple.h"
 using namespace clang;
 
 StringRef clang::languageToString(Language L) {

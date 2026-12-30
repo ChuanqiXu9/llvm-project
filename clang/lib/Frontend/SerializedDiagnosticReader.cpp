@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.SerializedDiagnosticReader.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.FileManager;
+import :Basic.FileSystemOptions;
+import :Frontend.SerializedDiagnosticReader;
+import :Frontend.SerializedDiagnostics;
+
 //===- SerializedDiagnosticReader.cpp - Reads diagnostics -----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,19 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/SerializedDiagnosticReader.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/FileSystemOptions.h"
-#include "clang/Frontend/SerializedDiagnostics.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/Bitstream/BitstreamReader.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/ErrorOr.h"
-#include "llvm/Support/ManagedStatic.h"
-#include <cstdint>
-#include <optional>
-#include <system_error>
 
 using namespace clang;
 using namespace serialized_diags;

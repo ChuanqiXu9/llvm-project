@@ -1,3 +1,10 @@
+module clang:impl.Frontend.FrontendOptions.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.LangStandard;
+import :Frontend.FrontendOptions;
+
 //===- FrontendOptions.cpp ------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/FrontendOptions.h"
-#include "clang/Basic/LangStandard.h"
-#include "llvm/ADT/StringSwitch.h"
 
 using namespace clang;
 

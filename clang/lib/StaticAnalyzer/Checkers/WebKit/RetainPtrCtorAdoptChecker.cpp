@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.WebKit.RetainPtrCtorAdoptChecker.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DynamicRecursiveASTVisitor;
+import :Analysis.DomainSpecific.CocoaConventions;
+import :Analysis.RetainSummaryManager;
+import :Basic.SourceManager;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Core.BugReporter.BugReporter;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.Checker;
+import :impl.StaticAnalyzer.Checkers.WebKit.ASTUtils;
+import :impl.StaticAnalyzer.Checkers.WebKit.PtrTypesSemantics;
+
 //=======- RetainPtrCtorAdoptChecker.cpp -------------------------*- C++ -*-==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,18 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ASTUtils.h"
-#include "PtrTypesSemantics.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/Analysis/DomainSpecific/CocoaConventions.h"
-#include "clang/Analysis/RetainSummaryManager.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/StaticAnalyzer/Checkers/BuiltinCheckerRegistration.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugReporter.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugType.h"
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "llvm/ADT/DenseSet.h"
-#include <optional>
 
 using namespace clang;
 using namespace ento;

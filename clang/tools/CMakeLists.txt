@@ -1,7 +1,9 @@
 create_subdirectory_options(CLANG TOOL)
 
-add_clang_subdirectory(diagtool)
 add_clang_subdirectory(driver)
+
+if(NOT CLANG_NATIVE_MODULES_CORE_ONLY)
+add_clang_subdirectory(diagtool)
 if(CLANG_ENABLE_CIR)
   add_clang_subdirectory(cir-offload-merge)
   add_clang_subdirectory(cir-opt)
@@ -58,3 +60,4 @@ add_llvm_external_project(clang-tools-extra extra)
 add_clang_subdirectory(libclang)
 
 add_clang_subdirectory(offload-arch)
+endif()

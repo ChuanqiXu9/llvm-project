@@ -1,3 +1,26 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaRISCV.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :Basic.Builtins;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Sema.Attr;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.ParsedAttr;
+import :Sema.RISCVIntrinsicManager;
+import :Sema.Sema;
+import :Sema.SemaRISCV;
+import :Support.RISCVVIntrinsicUtils;
+
 //===------ SemaRISCV.cpp ------- RISC-V target-specific routines ---------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,27 +33,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaRISCV.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Attr.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/RISCVIntrinsicManager.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Support/RISCVVIntrinsicUtils.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/TargetParser/RISCVISAInfo.h"
-#include "llvm/TargetParser/RISCVTargetParser.h"
-#include <optional>
-#include <string>
-#include <vector>
 
 using namespace llvm;
 using namespace clang;

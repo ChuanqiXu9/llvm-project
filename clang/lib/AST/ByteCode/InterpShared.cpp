@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+#include "ByteCodeMacros.h"
+
+module clang:impl.AST.ByteCode.InterpShared.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :Basic.LLVM;
+import :impl.AST.ByteCode.InterpShared;
+
 //===--- InterpShared.cpp ---------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "InterpShared.h"
-#include "clang/AST/Attr.h"
-#include "llvm/ADT/BitVector.h"
 
 namespace clang {
 namespace interp {

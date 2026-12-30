@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaSwift.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclBase;
+import :Basic.AttributeCommonInfo;
+import :Basic.DiagnosticSema;
+import :Basic.Specifiers;
+import :Sema.Attr;
+import :Sema.ParsedAttr;
+import :Sema.Sema;
+import :Sema.SemaObjC;
+import :Sema.SemaSwift;
+
 //===------ SemaSwift.cpp ------ Swift language-specific routines ---------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,15 +27,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaSwift.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/Basic/AttributeCommonInfo.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Sema/Attr.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaObjC.h"
 
 namespace clang {
 SemaSwift::SemaSwift(Sema &S) : SemaBase(S) {}

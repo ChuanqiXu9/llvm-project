@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.SARIFDiagnosticPrinter.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticOptions;
+import :Basic.Sarif;
+import :Frontend.DiagnosticRenderer;
+import :Frontend.SARIFDiagnostic;
+import :Frontend.SARIFDiagnosticPrinter;
+import :Lex.Lexer;
+
 //===------- SARIFDiagnosticPrinter.cpp - Diagnostic Printer---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,15 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/SARIFDiagnosticPrinter.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Basic/Sarif.h"
-#include "clang/Frontend/DiagnosticRenderer.h"
-#include "clang/Frontend/SARIFDiagnostic.h"
-#include "clang/Lex/Lexer.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/JSON.h"
-#include "llvm/Support/raw_ostream.h"
 
 namespace clang {
 

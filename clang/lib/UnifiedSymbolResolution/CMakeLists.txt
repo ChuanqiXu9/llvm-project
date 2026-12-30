@@ -2,8 +2,18 @@ set(LLVM_LINK_COMPONENTS
   Support
   )
 
+file(GLOB_RECURSE CLANGUNIFIEDSYMBOLRESOLUTION_PUB_MODULES_0 CONFIGURE_DEPENDS "${CLANG_SOURCE_DIR}/include/clang/UnifiedSymbolResolution/*.cppm")
+file(GLOB_RECURSE CLANGUNIFIEDSYMBOLRESOLUTION_PRIV_MODULES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cppm")
+
 add_clang_library(clangUnifiedSymbolResolution
-  USRGeneration.cpp
+
+  MODULE_SOURCES
+  ${CLANGUNIFIEDSYMBOLRESOLUTION_PUB_MODULES_0}
+  ${CLANGUNIFIEDSYMBOLRESOLUTION_PRIV_MODULES}
+  ${CMAKE_CURRENT_SOURCE_DIR}/USRGeneration.cpp
+
+  LLVM_MODULES
+  clang_llvm_core_module
 
   DEPENDS
   omp_gen
@@ -12,4 +22,5 @@ add_clang_library(clangUnifiedSymbolResolution
   clangAST
   clangBasic
   clangLex
+  
   )

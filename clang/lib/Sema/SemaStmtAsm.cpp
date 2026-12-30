@@ -1,3 +1,25 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaStmtAsm.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import :AST.ExprCXX;
+import :AST.RecordLayout;
+import :AST.TypeLoc;
+import :Basic.DiagnosticLex;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Lex.TextEncoding;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.Ownership;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.SemaBPF;
+
 //===--- SemaStmtAsm.cpp - Semantic Analysis for Asm Statements -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,25 +32,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Basic/DiagnosticLex.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/TextEncoding.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Ownership.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/SemaBPF.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringSet.h"
-#include "llvm/MC/MCParser/MCAsmParser.h"
-#include "llvm/Support/TextEncoding.h"
-#include <optional>
 using namespace clang;
 using namespace sema;
 

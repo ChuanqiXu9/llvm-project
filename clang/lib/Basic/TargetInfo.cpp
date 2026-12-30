@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.TargetInfo.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :Basic.AddressSpaces;
+import :Basic.CharInfo;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticFrontend;
+import :Basic.LangOptions;
+import :Basic.TargetInfo;
+
 //===--- TargetInfo.cpp - Information about Target machine ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,19 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Basic/AddressSpaces.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/LangOptions.h"
-#include "llvm/ADT/APFloat.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/IR/DerivedTypes.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/TargetParser/Triple.h"
-#include <cstdlib>
 using namespace clang;
 
 static constexpr LangASMap DefaultAddrSpaceMap;

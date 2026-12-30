@@ -1,3 +1,10 @@
+module clang:impl.AST.DataCollection.tu;
+
+import std.compat;
+import :AST.DataCollection;
+import :Basic.SourceManager;
+import :Lex.Lexer;
+
 //===-- DataCollection.cpp --------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/DataCollection.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/Lexer.h"
 
 namespace clang {
 namespace data_collection {

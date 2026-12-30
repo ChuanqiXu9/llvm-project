@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.SourceTransformation.SARIFTransformationReportFormat.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Sarif;
+import :Basic.Version;
+import :ScalableStaticAnalysis.SourceTransformation.SARIFTransformationReportFormat;
+
 //===- SARIFTransformationReportFormat.cpp --------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,15 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/SourceTransformation/SARIFTransformationReportFormat.h"
-#include "clang/Basic/Sarif.h"
-#include "clang/Basic/Version.h"
-#include "llvm/ADT/StringMap.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/FormatVariadic.h"
-#include "llvm/Support/JSON.h"
-#include "llvm/Support/raw_ostream.h"
 
 using namespace clang;
 using namespace ssaf;

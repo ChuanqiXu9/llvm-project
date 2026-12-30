@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Serialization.ModuleFile.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclarationName;
+import :Basic.LLVM;
+import :Serialization.ASTBitCodes;
+import :Serialization.ContinuousRangeMap;
+import :Serialization.ModuleFile;
+import :impl.Serialization.ASTReaderInternals;
+import :impl.Serialization.MultiOnDiskHashTable;
+
 //===- ModuleFile.cpp - Module description --------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,12 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Serialization/ModuleFile.h"
-#include "ASTReaderInternals.h"
-#include "clang/Serialization/ContinuousRangeMap.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/raw_ostream.h"
 
 using namespace clang;
 using namespace serialization;

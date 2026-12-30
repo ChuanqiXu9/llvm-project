@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Targets.SPIR.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.AddressSpaces;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticFrontend;
+import :Basic.LangOptions;
+import :Basic.MacroBuilder;
+import :Basic.TargetBuiltins;
+import :Basic.TargetID;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :impl.Basic.TargetDefines;
+import :impl.Basic.Targets;
+import :impl.Basic.Targets.AMDGPU;
+import :impl.Basic.Targets.SPIR;
+
 //===--- SPIR.cpp - Implement SPIR and SPIR-V target feature support ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,11 +31,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "SPIR.h"
-#include "AMDGPU.h"
-#include "clang/Basic/MacroBuilder.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "llvm/TargetParser/AMDGPUTargetParser.h"
 
 using namespace clang;
 using namespace clang::targets;

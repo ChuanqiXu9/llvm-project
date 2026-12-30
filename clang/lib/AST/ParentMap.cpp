@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ParentMap.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.Expr;
+import :AST.ParentMap;
+import :AST.StmtObjC;
+
 //===--- ParentMap.cpp - Mappings from Stmts to their Parents ---*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,11 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ParentMap.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/StmtObjC.h"
-#include "llvm/ADT/DenseMap.h"
 
 using namespace clang;
 

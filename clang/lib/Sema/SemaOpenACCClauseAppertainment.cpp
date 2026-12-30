@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaOpenACCClauseAppertainment.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticSema;
+import :Sema.SemaOpenACC;
+
 //===----------------------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,11 +21,7 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Sema/SemaOpenACC.h"
 
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/bit.h"
 
 using namespace clang;
 
@@ -29,7 +35,7 @@ class AccClauseSet {
   static_assert(static_cast<unsigned>(OpenACCClauseKind::Invalid) < 64);
   uint64_t Data;
 
-  void setBit(OpenACCClauseKind C) {
+  constexpr void setBit(OpenACCClauseKind C) {
     Data |= static_cast<uint64_t>(1) << static_cast<uint64_t>(C);
   }
 

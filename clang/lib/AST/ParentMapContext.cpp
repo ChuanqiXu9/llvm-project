@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ParentMapContext.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.Expr;
+import :AST.ParentMapContext;
+import :AST.RecursiveASTVisitor;
+import :AST.TemplateBase;
+
 //===- ParentMapContext.cpp - Map of parents using DynTypedNode -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,12 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ParentMapContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/RecursiveASTVisitor.h"
-#include "clang/AST/TemplateBase.h"
-#include "llvm/ADT/SmallPtrSet.h"
 
 using namespace clang;
 

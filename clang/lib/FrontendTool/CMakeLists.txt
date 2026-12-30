@@ -37,14 +37,25 @@ if(CLANG_ENABLE_STATIC_ANALYZER)
     )
 endif()
 
+file(GLOB_RECURSE CLANGFRONTENDTOOL_PUB_MODULES_0 CONFIGURE_DEPENDS "${CLANG_SOURCE_DIR}/include/clang/FrontendTool/*.cppm")
+file(GLOB_RECURSE CLANGFRONTENDTOOL_PRIV_MODULES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cppm")
+
 add_clang_library(clangFrontendTool
-  ExecuteCompilerInvocation.cpp
+
+  MODULE_SOURCES
+  ${CLANGFRONTENDTOOL_PUB_MODULES_0}
+  ${CLANGFRONTENDTOOL_PRIV_MODULES}
+  ${CMAKE_CURRENT_SOURCE_DIR}/ExecuteCompilerInvocation.cpp
+
+  LLVM_MODULES
+  clang_llvm_core_module
 
   DEPENDS
   ClangDriverOptions
 
   LINK_LIBS
   ${link_libs}
+  
   )
 
 if(CLANG_ENABLE_CIR)

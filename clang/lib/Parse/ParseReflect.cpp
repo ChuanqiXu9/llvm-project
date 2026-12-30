@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseReflect.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.LocInfoType;
+import :Basic.DiagnosticParse;
+import :Parse.Parser;
+import :Sema.EnterExpressionEvaluationContext;
+
 //===--- ParseReflect.cpp - C++26 Reflection Parsing ---------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/LocInfoType.h"
-#include "clang/Basic/DiagnosticParse.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
 using namespace clang;
 
 ExprResult Parser::ParseCXXReflectExpression() {

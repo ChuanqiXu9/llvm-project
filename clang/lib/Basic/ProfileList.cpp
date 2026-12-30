@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.ProfileList.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.FileManager;
+import :Basic.ProfileList;
+import :Basic.SourceManager;
+
 //===--- ProfileList.h - ProfileList filter ---------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,12 +22,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/ProfileList.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/Support/SpecialCaseList.h"
 
-#include <optional>
 
 using namespace clang;
 

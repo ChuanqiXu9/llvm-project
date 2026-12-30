@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.SelectorLocationsKind.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Expr;
+import :AST.SelectorLocationsKind;
+
 //===--- SelectorLocationsKind.cpp - Kind of selector locations -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,8 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/SelectorLocationsKind.h"
-#include "clang/AST/Expr.h"
 
 using namespace clang;
 

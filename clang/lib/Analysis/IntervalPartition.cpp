@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.IntervalPartition.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.Analyses.IntervalPartition;
+import :Analysis.CFG;
+
 //===- IntervalPartition.cpp - CFG Partitioning into Intervals --*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,13 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/IntervalPartition.h"
-#include "clang/Analysis/CFG.h"
-#include "llvm/ADT/BitVector.h"
-#include "llvm/ADT/STLExtras.h"
-#include <optional>
-#include <queue>
-#include <vector>
 
 namespace clang {
 

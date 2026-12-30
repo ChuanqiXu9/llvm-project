@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaARM.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticSema;
+import :Basic.TargetBuiltins;
+import :Basic.TargetInfo;
+import :Sema.Initialization;
+import :Sema.ParsedAttr;
+import :Sema.Sema;
+import :Sema.SemaARM;
+
 //===------ SemaARM.cpp ---------- ARM target-specific routines -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,14 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaARM.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/Sema.h"
-#include "llvm/Support/AArch64MemoryHints.h"
 
 namespace clang {
 

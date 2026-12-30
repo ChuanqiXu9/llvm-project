@@ -1,3 +1,33 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.ThreadSafety.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclGroup;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.OperationKinds;
+import :AST.Stmt;
+import :AST.StmtVisitor;
+import :AST.Type;
+import :Analysis.Analyses.PostOrderCFGView;
+import :Analysis.Analyses.ThreadSafety;
+import :Analysis.Analyses.ThreadSafetyCommon;
+import :Analysis.Analyses.ThreadSafetyTIL;
+import :Analysis.Analyses.ThreadSafetyUtil;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.CFG;
+import :Basic.Builtins;
+import :Basic.LLVM;
+import :Basic.OperatorKinds;
+import :Basic.SourceLocation;
+import :Basic.Specifiers;
+
 //===- ThreadSafety.cpp ---------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -14,47 +44,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/ThreadSafety.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclGroup.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/OperationKinds.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/Analyses/PostOrderCFGView.h"
-#include "clang/Analysis/Analyses/ThreadSafetyCommon.h"
-#include "clang/Analysis/Analyses/ThreadSafetyTIL.h"
-#include "clang/Analysis/Analyses/ThreadSafetyUtil.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Specifiers.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/ImmutableMap.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Allocator.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/TrailingObjects.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <functional>
-#include <iterator>
-#include <memory>
-#include <optional>
-#include <string>
-#include <utility>
-#include <vector>
 
 using namespace clang;
 using namespace threadSafety;

@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGenUtils.ItaniumCXXABIUtils.tu;
+
+import std.compat;
+import :AST.CXXInheritance;
+import :AST.RecordLayout;
+import :CodeGenUtils.ItaniumCXXABIUtils;
+
 //===--- ItaniumCXXABIUtils.cpp - Shared Itanium C++ ABI queries ----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGenUtils/ItaniumCXXABIUtils.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/RecordLayout.h"
 
 namespace clang::CodeGenUtils {
 

@@ -1,3 +1,8 @@
+module clang:impl.Basic.ASTSourceDescriptor.tu;
+
+import std.compat;
+import :Basic.ASTSourceDescriptor;
+
 //===- ASTSourceDescriptor.cpp -------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,7 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/ASTSourceDescriptor.h"
 
 namespace clang {
 

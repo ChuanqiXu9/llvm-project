@@ -1,3 +1,19 @@
+module clang:impl.ScalableStaticAnalysis.Core.Serialization.JSONFormat.WPASuite.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.Core.EntityLinker.EntitySummaryEncoding;
+import :ScalableStaticAnalysis.Core.Model.BuildNamespace;
+import :ScalableStaticAnalysis.Core.Model.EntityLinkage;
+import :ScalableStaticAnalysis.Core.Serialization.JSONFormat;
+import :ScalableStaticAnalysis.Core.Support.ErrorBuilder;
+import :ScalableStaticAnalysis.Core.Support.FormatProviders;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisName;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.WPASuite;
+import :impl.ScalableStaticAnalysis.Core.ModelStringConversions;
+import :impl.ScalableStaticAnalysis.Core.Serialization.JSONFormat.JSONEntitySummaryEncoding;
+import :impl.ScalableStaticAnalysis.Core.Serialization.JSONFormat.JSONFormatImpl;
+
 //===- WPASuite.cpp -------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +22,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "JSONFormatImpl.h"
 
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/WPASuite.h"
 
 namespace clang::ssaf {
 

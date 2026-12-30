@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.StandaloneDiagnostic.tu;
+
+import std.compat;
+import llvm.core;
+import :Frontend.StandaloneDiagnostic;
+import :Lex.Lexer;
+
 //===--- StandaloneDiagnostic.h - Serializable Diagnostic ------------- ---===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,8 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/StandaloneDiagnostic.h"
-#include "clang/Lex/Lexer.h"
 
 namespace clang {
 

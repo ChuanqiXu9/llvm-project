@@ -1,3 +1,8 @@
+module clang:impl.ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisName.tu;
+
+import std.compat;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisName;
+
 //===- AnalysisName.cpp ---------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/AnalysisName.h"
 
 using namespace clang::ssaf;
 

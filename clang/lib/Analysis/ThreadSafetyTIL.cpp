@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.ThreadSafetyTIL.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.Analyses.ThreadSafetyTIL;
+import :Basic.LLVM;
+
 //===- ThreadSafetyTIL.cpp ------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/ThreadSafetyTIL.h"
-#include "clang/Basic/LLVM.h"
-#include <cassert>
-#include <cstddef>
 
 using namespace clang;
 using namespace threadSafety;

@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.SourceLocation.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.LLVM;
+import :Basic.PrettyStackTrace;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+
 //===- SourceLocation.cpp - Compact identifier for Source Files -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,17 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/PrettyStackTrace.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/ADT/DenseMapInfo.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <string>
-#include <utility>
 
 using namespace clang;
 
@@ -52,9 +53,11 @@ unsigned SourceLocation::getHashValue() const {
   return llvm::DenseMapInfo<UIntTy>::getHashValue(ID);
 }
 
+extern "C++" {
 void llvm::FoldingSetTrait<SourceLocation>::Profile(
     const SourceLocation &X, llvm::FoldingSetNodeID &ID) {
   ID.AddInteger(X.ID);
+}
 }
 
 void SourceLocation::print(raw_ostream &OS, const SourceManager &SM)const{

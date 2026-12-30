@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ASTMatchers.Dynamic.VariantValue.tu;
+
+import std.compat;
+import llvm.core;
+import :ASTMatchers.Dynamic.VariantValue;
+import :Basic.LLVM;
+
 //===--- VariantValue.cpp - Polymorphic value type --------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,9 +21,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/ASTMatchers/Dynamic/VariantValue.h"
-#include "clang/Basic/LLVM.h"
-#include <optional>
 
 namespace clang {
 namespace ast_matchers {

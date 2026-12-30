@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FixitUtil.tu;
+
+import std.compat;
+import llvm.core;
+import :ASTMatchers.ASTMatchers;
+import :Analysis.Support.FixitUtil;
+
 //===- FixitUtil.cpp ------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,8 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Support/FixitUtil.h"
-#include "clang/ASTMatchers/ASTMatchers.h"
 
 using namespace llvm;
 using namespace clang;

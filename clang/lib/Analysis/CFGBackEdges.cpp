@@ -1,3 +1,10 @@
+module clang:impl.Analysis.CFGBackEdges.tu;
+
+import std.compat;
+import llvm.core;
+import :Analysis.CFG;
+import :Analysis.CFGBackEdges;
+
 //===- CFGBackEdges.cpp - Finds back edges in Clang CFGs ------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +13,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include <stack>
-#include <utility>
-#include <vector>
 
-#include "clang/Analysis/CFG.h"
-#include "clang/Analysis/CFGBackEdges.h"
-#include "llvm/ADT/DenseMap.h"
 
 namespace clang {
 

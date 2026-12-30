@@ -1,3 +1,21 @@
+module clang:impl.Analysis.LifetimeSafety.LifetimeAnnotations.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.IgnoreExpr;
+import :AST.Type;
+import :AST.TypeLoc;
+import :Analysis.Analyses.LifetimeSafety.LifetimeAnnotations;
+import :Analysis.AnyCall;
+import :Basic.OperatorKinds;
+
 //===- LifetimeAnnotations.cpp -  -*--------------- C++------------------*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,20 +23,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeAnnotations.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/IgnoreExpr.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Analysis/AnyCall.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "llvm/ADT/StringSet.h"
 
 namespace clang::lifetimes {
 

@@ -1,3 +1,13 @@
+module clang:impl.ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor.tu;
+
+import std.compat;
+import :AST.Decl;
+import :AST.DeclBase;
+import :ScalableStaticAnalysis.Core.ASTEntityMapping;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryBuilder;
+import :ScalableStaticAnalysis.Core.TUSummary.TUSummaryExtractor;
+
 //===- TUSummaryExtractor.cpp ---------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/TUSummaryExtractor.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/ScalableStaticAnalysis/Core/ASTEntityMapping.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityId.h"
-#include "clang/ScalableStaticAnalysis/Core/TUSummary/TUSummaryBuilder.h"
-#include <optional>
 
 using namespace clang;
 using namespace ssaf;

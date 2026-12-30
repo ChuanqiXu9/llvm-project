@@ -1,3 +1,28 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Frontend.SourceTransformationFrontendAction.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :Basic.DiagnosticFrontend;
+import :Frontend.CompilerInstance;
+import :Frontend.MultiplexConsumer;
+import :Frontend.SSAFOptions;
+import :ScalableStaticAnalysis.Core.Serialization.SerializationFormat;
+import :ScalableStaticAnalysis.Core.Serialization.SerializationFormatRegistry;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.WPASuite;
+import :ScalableStaticAnalysis.Frontend.SourceTransformationFrontendAction;
+import :ScalableStaticAnalysis.SourceTransformation.SARIFTransformationReportFormat;
+import :ScalableStaticAnalysis.SourceTransformation.SourceEditEmitter;
+import :ScalableStaticAnalysis.SourceTransformation.Transformation;
+import :ScalableStaticAnalysis.SourceTransformation.TransformationRegistry;
+import :ScalableStaticAnalysis.SourceTransformation.TransformationReportEmitter;
+import :ScalableStaticAnalysis.SourceTransformation.YAMLSourceEditFormat;
+import :Tooling.Core.Replacement;
+
 //===- SourceTransformationFrontendAction.cpp -----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,30 +31,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Frontend/SourceTransformationFrontendAction.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/MultiplexConsumer.h"
-#include "clang/Frontend/SSAFOptions.h"
-#include "clang/ScalableStaticAnalysis/Core/Serialization/SerializationFormat.h"
-#include "clang/ScalableStaticAnalysis/Core/Serialization/SerializationFormatRegistry.h"
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/WPASuite.h"
-#include "clang/ScalableStaticAnalysis/SourceTransformation/SARIFTransformationReportFormat.h"
-#include "clang/ScalableStaticAnalysis/SourceTransformation/SourceEditEmitter.h"
-#include "clang/ScalableStaticAnalysis/SourceTransformation/Transformation.h"
-#include "clang/ScalableStaticAnalysis/SourceTransformation/TransformationRegistry.h"
-#include "clang/ScalableStaticAnalysis/SourceTransformation/TransformationReportEmitter.h"
-#include "clang/ScalableStaticAnalysis/SourceTransformation/YAMLSourceEditFormat.h"
-#include "clang/Tooling/Core/Replacement.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/IOSandbox.h"
-#include "llvm/Support/Path.h"
-#include <memory>
-#include <string>
-#include <utility>
-#include <vector>
 
 using namespace clang;
 using namespace ssaf;

@@ -1,3 +1,37 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaLookup.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.CXXInheritance;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclLookups;
+import :AST.DeclObjC;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :Basic.Builtins;
+import :Basic.LangOptions;
+import :Basic.TargetInfo;
+import :Lex.HeaderSearch;
+import :Lex.ModuleLoader;
+import :Lex.Preprocessor;
+import :Sema.DeclSpec;
+import :Sema.Lookup;
+import :Sema.Overload;
+import :Sema.RISCVIntrinsicManager;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaInternal;
+import :Sema.SemaRISCV;
+import :Sema.TemplateDeduction;
+import :Sema.TypoCorrection;
+
 //===--------------------- SemaLookup.cpp - Name Lookup  ------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,46 +45,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclLookups.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/ModuleLoader.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Overload.h"
-#include "clang/Sema/RISCVIntrinsicManager.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaInternal.h"
-#include "clang/Sema/SemaRISCV.h"
-#include "clang/Sema/TemplateDeduction.h"
-#include "clang/Sema/TypoCorrection.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/STLForwardCompat.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/TinyPtrVector.h"
-#include "llvm/ADT/edit_distance.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <algorithm>
-#include <iterator>
-#include <list>
-#include <optional>
-#include <set>
-#include <utility>
-#include <vector>
 
 #include "OpenCLBuiltins.inc"
 

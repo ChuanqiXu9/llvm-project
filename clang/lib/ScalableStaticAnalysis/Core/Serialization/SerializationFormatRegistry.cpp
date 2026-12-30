@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Core.Serialization.SerializationFormatRegistry.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.Core.Serialization.SerializationFormatRegistry;
+
 //===- SerializationFormatRegistry.cpp ------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,8 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/Serialization/SerializationFormatRegistry.h"
-#include <memory>
 
 using namespace clang;
 using namespace ssaf;

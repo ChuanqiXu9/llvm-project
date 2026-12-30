@@ -2,13 +2,24 @@ set(LLVM_LINK_COMPONENTS
   Support
   )
 
+file(GLOB_RECURSE CLANGEDIT_PUB_MODULES_0 CONFIGURE_DEPENDS "${CLANG_SOURCE_DIR}/include/clang/Edit/*.cppm")
+file(GLOB_RECURSE CLANGEDIT_PRIV_MODULES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cppm")
+
 add_clang_library(clangEdit
-  Commit.cpp
-  EditedSource.cpp
-  RewriteObjCFoundationAPI.cpp
+
+  MODULE_SOURCES
+  ${CLANGEDIT_PUB_MODULES_0}
+  ${CLANGEDIT_PRIV_MODULES}
+  ${CMAKE_CURRENT_SOURCE_DIR}/Commit.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/EditedSource.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/RewriteObjCFoundationAPI.cpp
+
+  LLVM_MODULES
+  clang_llvm_core_module
 
   LINK_LIBS
   clangAST
   clangBasic
   clangLex
+  
   )

@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.OffloadArch.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.OffloadArch;
+
 //===----------------------------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,14 +14,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Basic/OffloadArch.h"
 
-#include "llvm/ADT/StringRef.h"
-#include "llvm/TargetParser/AMDGPUTargetParser.h"
-#include "llvm/TargetParser/IntelGPUTargetParser.h"
-#include "llvm/TargetParser/NVPTXTargetParser.h"
-#include "llvm/TargetParser/Triple.h"
-#include <cassert>
 
 namespace clang {
 

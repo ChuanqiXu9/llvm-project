@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.TemplateName.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.DependenceFlags;
+import :AST.PrettyPrinter;
+import :AST.TemplateBase;
+import :AST.TemplateName;
+import :Basic.Diagnostic;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.OperatorKinds;
+
 //===- TemplateName.cpp - C++ Template Name Representation ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,24 +30,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DependenceFlags.h"
-#include "clang/AST/PrettyPrinter.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/OperatorKinds.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <optional>
-#include <string>
 
 using namespace clang;
 

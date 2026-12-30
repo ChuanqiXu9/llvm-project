@@ -1,3 +1,32 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.FlowSensitive.Models.UncheckedStatusOrAccessModel.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.TypeBase;
+import :ASTMatchers.ASTMatchFinder;
+import :ASTMatchers.ASTMatchers;
+import :ASTMatchers.ASTMatchersInternal;
+import :Analysis.CFG;
+import :Analysis.FlowSensitive.CFGMatchSwitch;
+import :Analysis.FlowSensitive.DataflowAnalysis;
+import :Analysis.FlowSensitive.DataflowEnvironment;
+import :Analysis.FlowSensitive.MatchSwitch;
+import :Analysis.FlowSensitive.Models.UncheckedStatusOrAccessModel;
+import :Analysis.FlowSensitive.RecordOps;
+import :Analysis.FlowSensitive.SmartPointerAccessorCaching;
+import :Analysis.FlowSensitive.StorageLocation;
+import :Analysis.FlowSensitive.Value;
+import :Basic.LLVM;
+import :Basic.SourceLocation;
+import :impl.Analysis.FlowSensitive.Models.GtestModelHelpers;
+
 //===- UncheckedStatusOrAccessModel.cpp -----------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,33 +35,9 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/Models/UncheckedStatusOrAccessModel.h"
 
-#include <cassert>
-#include <utility>
 
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/TypeBase.h"
-#include "clang/ASTMatchers/ASTMatchFinder.h"
-#include "clang/ASTMatchers/ASTMatchers.h"
-#include "clang/ASTMatchers/ASTMatchersInternal.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Analysis/FlowSensitive/CFGMatchSwitch.h"
-#include "clang/Analysis/FlowSensitive/DataflowAnalysis.h"
-#include "clang/Analysis/FlowSensitive/DataflowEnvironment.h"
-#include "clang/Analysis/FlowSensitive/MatchSwitch.h"
-#include "clang/Analysis/FlowSensitive/RecordOps.h"
-#include "clang/Analysis/FlowSensitive/SmartPointerAccessorCaching.h"
-#include "clang/Analysis/FlowSensitive/StorageLocation.h"
-#include "clang/Analysis/FlowSensitive/Value.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SourceLocation.h"
-#include "llvm/ADT/StringMap.h"
 
-#include "GtestModelHelpers.h"
 
 namespace clang::dataflow::statusor_model {
 namespace {

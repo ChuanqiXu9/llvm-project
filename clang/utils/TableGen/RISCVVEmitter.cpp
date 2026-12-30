@@ -14,7 +14,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Support/RISCVVIntrinsicUtils.h"
+module;
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringMap.h"
@@ -24,6 +24,9 @@
 #include "llvm/TableGen/Record.h"
 #include "llvm/TableGen/StringToOffsetTable.h"
 #include <optional>
+
+module clang:impl.TableGen.RISCVVEmitter.tu;
+import :Support.RISCVVIntrinsicUtils;
 
 using namespace llvm;
 using namespace clang::RISCV;
@@ -903,7 +906,7 @@ void RVVEmitter::createSema(raw_ostream &OS) {
   OS << "#endif\n";
 }
 
-namespace clang {
+extern "C++" namespace clang {
 void EmitRVVHeader(const RecordKeeper &Records, raw_ostream &OS) {
   RVVEmitter(Records).createHeader(OS);
 }

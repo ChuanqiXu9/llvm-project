@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.LifetimeSafety.LifetimeSafety.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.Expr;
+import :AST.Type;
+import :Analysis.Analyses.LifetimeSafety.Checker;
+import :Analysis.Analyses.LifetimeSafety.Facts;
+import :Analysis.Analyses.LifetimeSafety.FactsGenerator;
+import :Analysis.Analyses.LifetimeSafety.LifetimeSafety;
+import :Analysis.Analyses.LifetimeSafety.LifetimeStats;
+import :Analysis.Analyses.LifetimeSafety.LiveOrigins;
+import :Analysis.Analyses.LifetimeSafety.LoanPropagation;
+import :Analysis.Analyses.LifetimeSafety.Origins;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.CFG;
+
 //===- LifetimeSafety.cpp - C++ Lifetime Safety Analysis -*--------- C++-*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,23 +32,6 @@
 // analysis, and checking) to detect lifetime safety violations in C++ code.
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeSafety.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/Checker.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/Facts.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/FactsGenerator.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeStats.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LiveOrigins.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LoanPropagation.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/Origins.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Analysis/CFG.h"
-#include "llvm/Support/Debug.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/TimeProfiler.h"
-#include <memory>
 
 namespace clang::lifetimes {
 namespace internal {

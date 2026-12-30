@@ -1,3 +1,10 @@
+module clang:impl.Driver.ToolChains.TCE.tu;
+
+import std.compat;
+import :Driver.Driver;
+import :Driver.ToolChain;
+import :impl.Driver.ToolChains.TCE;
+
 //===--- TCE.cpp - TCE ToolChain Implementations ----------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "TCE.h"
 
 using namespace clang::driver;
 using namespace clang::driver::toolchains;

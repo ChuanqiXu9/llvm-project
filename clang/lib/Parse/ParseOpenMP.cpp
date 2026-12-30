@@ -1,3 +1,25 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseOpenMP.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.ASTContext;
+import :AST.OpenMPClause;
+import :Basic.DiagnosticParse;
+import :Basic.OpenMPKinds;
+import :Basic.TargetInfo;
+import :Basic.TokenKinds;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Scope;
+import :Sema.SemaAMDGPU;
+import :Sema.SemaCodeCompletion;
+import :Sema.SemaOpenMP;
+
 //===--- ParseOpenMP.cpp - OpenMP directives parsing ----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,25 +32,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/OpenMPClause.h"
-#include "clang/Basic/DiagnosticParse.h"
-#include "clang/Basic/OpenMPKinds.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/SemaAMDGPU.h"
-#include "clang/Sema/SemaCodeCompletion.h"
-#include "clang/Sema/SemaOpenMP.h"
-#include "llvm/ADT/SmallBitVector.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Frontend/OpenMP/DirectiveNameParser.h"
-#include "llvm/Frontend/OpenMP/OMPAssume.h"
-#include "llvm/Frontend/OpenMP/OMPContext.h"
-#include <optional>
 
 using namespace clang;
 using namespace llvm::omp;

@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.HLSL.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.Job;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :impl.Driver.ToolChains.HLSL;
+
 //===--- HLSL.cpp - HLSL ToolChain Implementations --------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "HLSL.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/Job.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/TargetParser/Triple.h"
-#include <regex>
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

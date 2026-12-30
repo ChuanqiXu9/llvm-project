@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ExprObjC.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.ComputeDependence;
+import :AST.ExprObjC;
+import :AST.SelectorLocationsKind;
+import :AST.Type;
+import :AST.TypeLoc;
+
 //===- ExprObjC.cpp - (ObjC) Expression AST Node Implementation -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,16 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/ComputeDependence.h"
-#include "clang/AST/SelectorLocationsKind.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <cassert>
-#include <cstdint>
 
 using namespace clang;
 

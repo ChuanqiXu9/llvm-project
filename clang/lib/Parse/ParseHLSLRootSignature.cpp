@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseHLSLRootSignature.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :Lex.LiteralSupport;
+import :Parse.ParseHLSLRootSignature;
+import :Parse.Parser;
+import :Sema.Sema;
+
 //=== ParseHLSLRootSignature.cpp - Parse Root Signature -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,11 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Parse/ParseHLSLRootSignature.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/Lex/LiteralSupport.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Sema/Sema.h"
 
 using namespace llvm::hlsl::rootsig;
 

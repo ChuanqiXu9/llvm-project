@@ -1,3 +1,14 @@
+module clang:impl.Driver.ToolChains.SYCL.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CommonArgs;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :impl.Driver.ToolChains.SPIRV;
+import :impl.Driver.ToolChains.SYCL;
+
 //===--- SYCL.cpp - SYCL Tool and ToolChain Implementations -----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,11 +16,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "SYCL.h"
-#include "SPIRV.h"
-#include "clang/Driver/CommonArgs.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/VirtualFileSystem.h"
 
 using namespace clang::driver;
 using namespace clang::driver::toolchains;

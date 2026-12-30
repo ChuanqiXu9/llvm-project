@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.CreateASTUnitFromArgs.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CreateASTUnitFromArgs;
+import :Driver.CreateInvocationFromArgs;
+import :Frontend.CompilerInvocation;
+import :Lex.PreprocessorOptions;
+import :Serialization.ModuleCache;
+
 //===--- CreateASTUnitFromArgs.h - Create an ASTUnit from Args ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Driver/CreateASTUnitFromArgs.h"
-#include "clang/Driver/CreateInvocationFromArgs.h"
-#include "clang/Frontend/CompilerInvocation.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/Serialization/ModuleCache.h"
-#include "llvm/Support/CrashRecoveryContext.h"
 
 using namespace clang;
 

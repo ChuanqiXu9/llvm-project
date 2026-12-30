@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.ModuleMapFile.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Diagnostic;
+import :Basic.LangOptions;
+import :Basic.Module;
+import :Basic.SourceManager;
+import :Lex.LexDiagnostic;
+import :Lex.Lexer;
+import :Lex.ModuleMap;
+import :Lex.ModuleMapFile;
+
 //===- ModuleMapFile.cpp - ------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,16 +27,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/ModuleMapFile.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/Module.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/LexDiagnostic.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Lex/ModuleMap.h"
-#include "llvm/ADT/STLExtras.h"
-#include <optional>
 
 using namespace clang;
 using namespace modulemap;

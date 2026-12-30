@@ -1,3 +1,35 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Frontend.AnalysisConsumer.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DynamicRecursiveASTVisitor;
+import :Analysis.Analyses.LiveVariables;
+import :Analysis.CFG;
+import :Analysis.CallGraph;
+import :Analysis.CodeInjector;
+import :Analysis.MacroExpansionContext;
+import :Analysis.PathDiagnostic;
+import :Basic.SourceManager;
+import :CrossTU.CrossTranslationUnit;
+import :Frontend.CompilerInstance;
+import :Lex.Preprocessor;
+import :Rewrite.Core.Rewriter;
+import :StaticAnalyzer.Core.AnalyzerOptions;
+import :StaticAnalyzer.Core.BugReporter.BugReporter;
+import :StaticAnalyzer.Core.CheckerManager;
+import :StaticAnalyzer.Core.PathDiagnosticConsumers;
+import :StaticAnalyzer.Core.PathSensitive.AnalysisManager;
+import :StaticAnalyzer.Core.PathSensitive.EntryPointStats;
+import :StaticAnalyzer.Core.PathSensitive.ExprEngine;
+import :StaticAnalyzer.Frontend.AnalysisConsumer;
+import :impl.StaticAnalyzer.Frontend.ModelInjector;
+
 //===--- AnalysisConsumer.cpp - ASTConsumer for running Analyses ----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,38 +42,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Frontend/AnalysisConsumer.h"
-#include "ModelInjector.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/Analysis/Analyses/LiveVariables.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Analysis/CallGraph.h"
-#include "clang/Analysis/CodeInjector.h"
-#include "clang/Analysis/MacroExpansionContext.h"
-#include "clang/Analysis/PathDiagnostic.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/CrossTU/CrossTranslationUnit.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Rewrite/Core/Rewriter.h"
-#include "clang/StaticAnalyzer/Core/AnalyzerOptions.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugReporter.h"
-#include "clang/StaticAnalyzer/Core/CheckerManager.h"
-#include "clang/StaticAnalyzer/Core/PathDiagnosticConsumers.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/AnalysisManager.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/EntryPointStats.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ExprEngine.h"
-#include "llvm/ADT/PostOrderIterator.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/Support/TimeProfiler.h"
-#include "llvm/Support/Timer.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cmath>
-#include <memory>
-#include <utility>
 
 using namespace clang;
 using namespace ento;

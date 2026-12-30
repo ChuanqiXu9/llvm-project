@@ -1,3 +1,10 @@
+module clang:impl.Frontend.MultiplexConsumer.tu;
+
+import std.compat;
+import :AST.ASTMutationListener;
+import :AST.DeclGroup;
+import :Frontend.MultiplexConsumer;
+
 //===- MultiplexConsumer.cpp - AST Consumer for PCH Generation --*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,9 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/MultiplexConsumer.h"
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/DeclGroup.h"
 
 using namespace clang;
 

@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.TextEncoding.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.TargetInfo;
+import :Lex.TextEncoding;
+
 //===--- TextEncoding.cpp -------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/TextEncoding.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/Support/TextEncoding.h"
 
 using namespace clang;
 

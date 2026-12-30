@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Checkers.GenericTaintChecker.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :Basic.SourceManager;
+import :StaticAnalyzer.Checkers.BuiltinCheckerRegistration;
+import :StaticAnalyzer.Checkers.Taint;
+import :StaticAnalyzer.Core.BugReporter.BugType;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.CheckerManager;
+import :StaticAnalyzer.Core.PathSensitive.CallDescription;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Core.PathSensitive.ProgramStateTrait;
+import :impl.StaticAnalyzer.Checkers.Yaml;
+
 //== GenericTaintChecker.cpp ----------------------------------- -*- C++ -*--=//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -14,26 +34,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Yaml.h"
-#include "clang/AST/Attr.h"
-#include "clang/StaticAnalyzer/Checkers/BuiltinCheckerRegistration.h"
-#include "clang/StaticAnalyzer/Checkers/Taint.h"
-#include "clang/StaticAnalyzer/Core/BugReporter/BugType.h"
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "clang/StaticAnalyzer/Core/CheckerManager.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallDescription.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallEvent.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramStateTrait.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/YAMLTraits.h"
 
-#include <limits>
-#include <memory>
-#include <optional>
-#include <utility>
-#include <vector>
 
 #define DEBUG_TYPE "taint-checker"
 
@@ -420,7 +421,7 @@ LLVM_YAML_IS_SEQUENCE_VECTOR(TaintConfiguration::Sink)
 LLVM_YAML_IS_SEQUENCE_VECTOR(TaintConfiguration::Filter)
 LLVM_YAML_IS_SEQUENCE_VECTOR(TaintConfiguration::Propagation)
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace yaml {
 template <> struct MappingTraits<TaintConfiguration> {
   static void mapping(IO &IO, TaintConfiguration &Config) {

@@ -1,3 +1,13 @@
+module clang:impl.Sema.SemaAVR.tu;
+
+import std.compat;
+import :AST.DeclBase;
+import :Basic.DiagnosticSema;
+import :Sema.Attr;
+import :Sema.ParsedAttr;
+import :Sema.Sema;
+import :Sema.SemaAVR;
+
 //===------ SemaAVR.cpp ---------- AVR target-specific routines -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,12 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaAVR.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Sema/Attr.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/Sema.h"
 
 namespace clang {
 SemaAVR::SemaAVR(Sema &S) : SemaBase(S) {}

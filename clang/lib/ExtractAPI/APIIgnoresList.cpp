@@ -1,3 +1,10 @@
+module clang:impl.ExtractAPI.APIIgnoresList.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.FileManager;
+import :ExtractAPI.APIIgnoresList;
+
 //===- ExtractAPI/APIIgnoresList.cpp -------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,10 +19,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/ExtractAPI/APIIgnoresList.h"
-#include "clang/Basic/FileManager.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/Error.h"
 
 using namespace clang;
 using namespace clang::extractapi;

@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.DynamicRecursiveASTVisitor.tu;
+
+import std.compat;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.RecursiveASTVisitor;
+
 //=== DynamicRecursiveASTVisitor.cpp - Dynamic AST Visitor Implementation -===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,8 +19,6 @@
 // RecursiveASTVisitor.
 //
 //===----------------------------------------------------------------------===//
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/RecursiveASTVisitor.h"
 
 using namespace clang;
 

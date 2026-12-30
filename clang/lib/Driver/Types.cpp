@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.Types.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.Driver;
+import :Driver.Types;
+
 //===--- Types.cpp - Driver input & temporary type information ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Driver/Types.h"
-#include "clang/Driver/Driver.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringSwitch.h"
-#include <cassert>
-#include <cstring>
 
 using namespace clang::driver;
 using namespace clang::driver::types;

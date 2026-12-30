@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.StmtOpenACC.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ExprCXX;
+import :AST.StmtCXX;
+import :AST.StmtOpenACC;
+
 //===--- StmtOpenACC.cpp - Classes for OpenACC Constructs -----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/StmtOpenACC.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/StmtCXX.h"
 
 using namespace clang;
 

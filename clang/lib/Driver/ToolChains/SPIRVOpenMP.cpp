@@ -1,3 +1,12 @@
+module clang:impl.Driver.ToolChains.SPIRVOpenMP.tu;
+
+import std.compat;
+import :Driver.CommonArgs;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :impl.Driver.ToolChains.SPIRV;
+import :impl.Driver.ToolChains.SPIRVOpenMP;
+
 //==- SPIRVOpenMP.cpp - SPIR-V OpenMP Tool Implementations --------*- C++ -*==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,8 +14,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //==------------------------------------------------------------------------==//
-#include "SPIRVOpenMP.h"
-#include "clang/Driver/CommonArgs.h"
 
 using namespace clang::driver;
 using namespace clang::driver::toolchains;

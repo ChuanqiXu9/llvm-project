@@ -1,3 +1,94 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGen.CGHLSLRuntime.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.ASTContext;
+import :AST.ASTFwd;
+import :AST.Attr;
+import :AST.BaseSubobject;
+import :AST.CanonicalType;
+import :AST.CharUnits;
+import :AST.CurrentSourceLocExprScope;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclOpenMP;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.ExternalASTSource;
+import :AST.GlobalDecl;
+import :AST.HLSLResource;
+import :AST.Mangle;
+import :AST.MatrixUtils;
+import :AST.PrettyPrinter;
+import :AST.RecursiveASTVisitor;
+import :AST.StmtOpenACC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.Type;
+import :AST.TypeBase;
+import :AST.TypeOrdering;
+import :AST.VTableBuilder;
+import :Basic.ABI;
+import :Basic.ASTSourceDescriptor;
+import :Basic.AddressSpaces;
+import :Basic.BitmaskEnum;
+import :Basic.Builtins;
+import :Basic.CapturedStmt;
+import :Basic.CodeGenOptions;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticDriver;
+import :Basic.DiagnosticFrontend;
+import :Basic.FileEntry;
+import :Basic.HLSLRuntime;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.NoSanitizeList;
+import :Basic.OpenMPKinds;
+import :Basic.ProfileList;
+import :Basic.Sanitizers;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.StackExhaustionHandler;
+import :Basic.SyncScope;
+import :Basic.TargetInfo;
+import :Basic.TargetOptions;
+import :Basic.XRayLists;
+import :CodeGen.CGFunctionInfo;
+import :CodeGen.ModuleLinker;
+import :CodeGenUtils.CallUtils;
+import :CodeGenUtils.LoopAttributes;
+import :CodeGenUtils.TargetUtils;
+import :Lex.PreprocessorOptions;
+import :impl.CodeGen.Address;
+import :impl.CodeGen.CGBuilder;
+import :impl.CodeGen.CGCall;
+import :impl.CodeGen.CGDebugInfo;
+import :impl.CodeGen.CGHLSLRuntime;
+import :impl.CodeGen.CGLoopInfo;
+import :impl.CodeGen.CGPointerAuthInfo;
+import :impl.CodeGen.CGRecordLayout;
+import :impl.CodeGen.CGVTables;
+import :impl.CodeGen.CGValue;
+import :impl.CodeGen.CodeGenFunction;
+import :impl.CodeGen.CodeGenModule;
+import :impl.CodeGen.CodeGenTBAA;
+import :impl.CodeGen.CodeGenTypeCache;
+import :impl.CodeGen.CodeGenTypes;
+import :impl.CodeGen.EHScopeStack;
+import :impl.CodeGen.HLSLBufferLayoutBuilder;
+import :impl.CodeGen.SanitizerHandler;
+import :impl.CodeGen.SanitizerMetadata;
+import :impl.CodeGen.TargetInfo;
+import :impl.CodeGen.TrapReasonBuilder;
+import :impl.CodeGen.VarBypassDetector;
+
 //===----- CGHLSLRuntime.cpp - Interface to HLSL Runtimes -----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,53 +103,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "CGHLSLRuntime.h"
-#include "CGDebugInfo.h"
-#include "CGRecordLayout.h"
-#include "CodeGenFunction.h"
-#include "CodeGenModule.h"
-#include "HLSLBufferLayoutBuilder.h"
-#include "TargetInfo.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/HLSLResource.h"
-#include "clang/AST/MatrixUtils.h"
-#include "clang/AST/RecursiveASTVisitor.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/DiagnosticDriver.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetOptions.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/Enum.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Frontend/HLSL/HLSLResource.h"
-#include "llvm/Frontend/HLSL/HLSLUtils.h"
-#include "llvm/Frontend/HLSL/RootSignatureMetadata.h"
-#include "llvm/Frontend/HLSL/SemanticSignaturePacking.h"
-#include "llvm/IR/Constants.h"
-#include "llvm/IR/DerivedTypes.h"
-#include "llvm/IR/GlobalVariable.h"
-#include "llvm/IR/IntrinsicInst.h"
-#include "llvm/IR/LLVMContext.h"
-#include "llvm/IR/Metadata.h"
-#include "llvm/IR/Module.h"
-#include "llvm/IR/Type.h"
-#include "llvm/IR/Value.h"
-#include "llvm/Support/Alignment.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/FormatVariadic.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Transforms/Utils/ModuleUtils.h"
-#include <array>
-#include <cstdint>
-#include <optional>
 
 using namespace clang;
 using namespace CodeGen;

@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaExceptionSpec.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTMutationListener;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.StmtObjC;
+import :AST.StmtSYCL;
+import :AST.TypeLoc;
+import :Basic.Diagnostic;
+import :Basic.SourceManager;
+import :Lex.Preprocessor;
+import :Sema.SemaInternal;
+
 //===--- SemaExceptionSpec.cpp - C++ Exception Specifications ---*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,18 +28,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTMutationListener.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/AST/StmtSYCL.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/SemaInternal.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include <optional>
 
 namespace clang {
 

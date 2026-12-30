@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.ExplodedGraph.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Expr;
+import :AST.ExprObjC;
+import :AST.ParentMap;
+import :AST.Stmt;
+import :Analysis.ProgramPoint;
+import :Analysis.Support.BumpVector;
+import :Basic.LLVM;
+import :StaticAnalyzer.Core.PathSensitive.CallEvent;
+import :StaticAnalyzer.Core.PathSensitive.ExplodedGraph;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState_Fwd;
+
 //===- ExplodedGraph.cpp - Local, Path-Sens. "Exploded Graph" -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,23 +30,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/ExplodedGraph.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/ParentMap.h"
-#include "clang/AST/Stmt.h"
-#include "clang/Analysis/ProgramPoint.h"
-#include "clang/Analysis/Support/BumpVector.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallEvent.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramState.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramState_Fwd.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/ADT/PointerUnion.h"
-#include <cassert>
-#include <memory>
-#include <optional>
 
 using namespace clang;
 using namespace ento;
@@ -551,6 +553,8 @@ ExplodedGraph::trim(ArrayRef<const NodeTy *> Sinks,
   return G;
 }
 
+extern "C++" {
+
 llvm::GraphTraits<ExplodedGraph *>::nodes_iterator
 llvm::GraphTraits<ExplodedGraph *>::nodes_begin(const GraphTy G) {
   return df_begin(G);
@@ -560,3 +564,5 @@ llvm::GraphTraits<ExplodedGraph *>::nodes_iterator
 llvm::GraphTraits<ExplodedGraph *>::nodes_end(const GraphTy G) {
   return df_end(G);
 }
+
+} // extern "C++"

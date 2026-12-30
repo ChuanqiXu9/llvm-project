@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Serialization.TemplateArgumentHasher.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.APValue;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.DeclarationName;
+import :AST.TemplateBase;
+import :AST.TypeVisitor;
+import :Basic.IdentifierTable;
+import :impl.Serialization.TemplateArgumentHasher;
+
 //===- TemplateArgumentHasher.cpp - Hash Template Arguments -----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,16 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "TemplateArgumentHasher.h"
-#include "clang/AST/APValue.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/TypeVisitor.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/Support/TimeProfiler.h"
 
 using namespace clang;
 

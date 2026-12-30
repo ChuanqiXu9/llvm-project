@@ -1,3 +1,48 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+
+module clang:impl.Frontend.CompilerInvocation.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import llvm.ir;
+import :Basic.Builtins;
+import :Basic.CharInfo;
+import :Basic.CodeGenOptions;
+import :Basic.CommentOptions;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticDriver;
+import :Basic.DiagnosticFrontend;
+import :Basic.DiagnosticOptions;
+import :Basic.FileSystemOptions;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.LangStandard;
+import :Basic.ObjCRuntime;
+import :Basic.Sanitizers;
+import :Basic.SourceLocation;
+import :Basic.TargetOptions;
+import :Basic.Version;
+import :Basic.XRayInstr;
+import :Frontend.CommandLineSourceLoc;
+import :Frontend.CompilerInvocation;
+import :Frontend.DependencyOutputOptions;
+import :Frontend.FrontendOptions;
+import :Frontend.MigratorOptions;
+import :Frontend.PreprocessorOutputOptions;
+import :Frontend.SSAFOptions;
+import :Frontend.TextDiagnosticBuffer;
+import :Frontend.Utils;
+import :Lex.HeaderSearchOptions;
+import :Lex.PreprocessorOptions;
+import :Options.Options;
+import :Serialization.ASTBitCodes;
+import :Serialization.ModuleFileExtension;
+import :StaticAnalyzer.Core.AnalyzerOptions;
+import :impl.Frontend.TestModuleFileExtension;
+
 //===- CompilerInvocation.cpp ---------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,94 +51,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/CompilerInvocation.h"
-#include "TestModuleFileExtension.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/CodeGenOptions.h"
-#include "clang/Basic/CommentOptions.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticDriver.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Basic/FileSystemOptions.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/LangStandard.h"
-#include "clang/Basic/ObjCRuntime.h"
-#include "clang/Basic/Sanitizers.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/TargetOptions.h"
-#include "clang/Basic/Version.h"
-#include "clang/Basic/XRayInstr.h"
-#include "clang/Config/config.h"
-#include "clang/Frontend/CommandLineSourceLoc.h"
-#include "clang/Frontend/DependencyOutputOptions.h"
-#include "clang/Frontend/FrontendOptions.h"
-#include "clang/Frontend/MigratorOptions.h"
-#include "clang/Frontend/PreprocessorOutputOptions.h"
-#include "clang/Frontend/SSAFOptions.h"
-#include "clang/Frontend/TextDiagnosticBuffer.h"
-#include "clang/Frontend/Utils.h"
-#include "clang/Lex/HeaderSearchOptions.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/Options/Options.h"
-#include "clang/Serialization/ASTBitCodes.h"
-#include "clang/Serialization/ModuleFileExtension.h"
-#include "clang/StaticAnalyzer/Core/AnalyzerOptions.h"
-#include "llvm/ADT/APInt.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/CachedHashString.h"
-#include "llvm/ADT/FloatingPointMode.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/ADT/Twine.h"
-#include "llvm/Config/llvm-config.h"
-#include "llvm/Frontend/Debug/Options.h"
-#include "llvm/IR/DebugInfoMetadata.h"
-#include "llvm/Linker/Linker.h"
-#include "llvm/MC/MCTargetOptions.h"
-#include "llvm/Option/Arg.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Option/OptSpecifier.h"
-#include "llvm/Option/OptTable.h"
-#include "llvm/Option/Option.h"
-#include "llvm/ProfileData/InstrProfReader.h"
-#include "llvm/Remarks/HotnessThresholdParser.h"
-#include "llvm/Support/CodeGen.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/ErrorOr.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/HashBuilder.h"
-#include "llvm/Support/MathExtras.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/Process.h"
-#include "llvm/Support/Regex.h"
-#include "llvm/Support/VersionTuple.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/Support/raw_ostream.h"
-#include "llvm/Target/TargetOptions.h"
-#include "llvm/TargetParser/Host.h"
-#include "llvm/TargetParser/Triple.h"
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <cstring>
-#include <ctime>
-#include <fstream>
-#include <limits>
-#include <memory>
-#include <optional>
-#include <string>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <vector>
 
 using namespace clang;
 using namespace options;

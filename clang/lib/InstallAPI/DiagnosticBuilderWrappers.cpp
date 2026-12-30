@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.InstallAPI.DiagnosticBuilderWrappers.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import :Basic.Diagnostic;
+import :InstallAPI.DylibVerifier;
+import :impl.InstallAPI.DiagnosticBuilderWrappers;
+
 //===- DiagnosticBuilderWrappers.cpp ----------------------------*- C++-*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,14 +18,10 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "DiagnosticBuilderWrappers.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/raw_ostream.h"
-#include "llvm/TextAPI/Platform.h"
 
 using clang::DiagnosticBuilder;
 
-namespace llvm {
+extern "C++" namespace llvm {
 namespace MachO {
 const DiagnosticBuilder &operator<<(const DiagnosticBuilder &DB,
                                     const Architecture &Arch) {

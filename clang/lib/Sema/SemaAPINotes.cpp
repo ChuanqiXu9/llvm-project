@@ -1,3 +1,25 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaAPINotes.tu;
+
+import std.compat;
+import llvm.core;
+import :APINotes.APINotesReader;
+import :APINotes.Types;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.TypeLoc;
+import :Analysis.Analyses.LifetimeSafety.LifetimeAnnotations;
+import :Basic.SourceLocation;
+import :Lex.Lexer;
+import :Sema.SemaObjC;
+import :Sema.SemaSwift;
+import :impl.Sema.SemaAPINotesInternal;
+import :impl.Sema.TypeLocBuilder;
+
 //===--- SemaAPINotes.cpp - API Notes Handling ----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,20 +32,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "SemaAPINotesInternal.h"
-#include "TypeLocBuilder.h"
-#include "clang/APINotes/APINotesReader.h"
-#include "clang/APINotes/Types.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeAnnotations.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/Sema/SemaObjC.h"
-#include "clang/Sema/SemaSwift.h"
-#include <stack>
 
 using namespace clang;
 

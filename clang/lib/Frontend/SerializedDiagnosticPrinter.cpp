@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.SerializedDiagnosticPrinter.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticFrontend;
+import :Basic.DiagnosticOptions;
+import :Basic.SourceManager;
+import :Frontend.DiagnosticRenderer;
+import :Frontend.SerializedDiagnosticPrinter;
+import :Frontend.SerializedDiagnosticReader;
+import :Frontend.SerializedDiagnostics;
+import :Frontend.TextDiagnosticPrinter;
+import :Lex.Lexer;
+
 //===--- SerializedDiagnosticPrinter.cpp - Serializer for diagnostics -----===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,22 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/SerializedDiagnosticPrinter.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Frontend/DiagnosticRenderer.h"
-#include "clang/Frontend/SerializedDiagnosticReader.h"
-#include "clang/Frontend/SerializedDiagnostics.h"
-#include "clang/Frontend/TextDiagnosticPrinter.h"
-#include "clang/Lex/Lexer.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Bitstream/BitCodes.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/raw_ostream.h"
-#include <utility>
 
 using namespace clang;
 using namespace clang::serialized_diags;

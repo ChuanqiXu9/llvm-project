@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h"
+
+module clang:impl.Options.OptionUtils.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticDriver;
+import :Basic.Version;
+import :Options.OptionUtils;
+import :Options.Options;
+
 //===--- OptionUtils.cpp - Utilities for command line arguments -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,15 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Options/OptionUtils.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticDriver.h"
-#include "clang/Basic/Version.h"
-#include "clang/Config/config.h"
-#include "clang/Options/Options.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Path.h"
 
 using namespace clang;
 using namespace llvm::opt;

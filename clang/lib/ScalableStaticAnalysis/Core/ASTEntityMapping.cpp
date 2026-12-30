@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Core.ASTEntityMapping.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :ScalableStaticAnalysis.Core.ASTEntityMapping;
+import :ScalableStaticAnalysis.Core.EntityLinker.EntityLinker;
+import :ScalableStaticAnalysis.Core.Model.BuildNamespace;
+import :UnifiedSymbolResolution.USRGeneration;
+
 //===- ASTMapping.cpp - AST to SSAF Entity mapping ------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,13 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/ASTEntityMapping.h"
-#include "clang/AST/Decl.h"
-#include "clang/ScalableStaticAnalysis/Core/EntityLinker/EntityLinker.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/BuildNamespace.h"
-#include "clang/UnifiedSymbolResolution/USRGeneration.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/Support/ErrorHandling.h"
 
 namespace clang::ssaf {
 

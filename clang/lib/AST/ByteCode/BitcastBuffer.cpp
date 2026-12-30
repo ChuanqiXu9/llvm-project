@@ -1,3 +1,13 @@
+module;
+#include "LLVMMacros.h"
+#include "ByteCodeMacros.h"
+
+module clang:impl.AST.ByteCode.BitcastBuffer.tu;
+
+import std.compat;
+import llvm.core;
+import :impl.AST.ByteCode.BitcastBuffer;
+
 //===-------------------- Bitcastbuffer.cpp ---------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -5,8 +15,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-#include "BitcastBuffer.h"
-#include "llvm/ADT/STLExtras.h"
 
 using namespace clang;
 using namespace clang::interp;

@@ -1,3 +1,27 @@
+module;
+#include "LLVMMacros.h"
+#include "ByteCodeMacros.h"
+
+module clang:impl.AST.ByteCode.DynamicAllocator.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ASTDiagnostic;
+import :AST.Decl;
+import :AST.Expr;
+import :AST.OptionalDiagnostic;
+import :AST.TypeBase;
+import :Basic.BuiltinTraits;
+import :impl.AST.ByteCode.Block;
+import :impl.AST.ByteCode.DeclOrExpr;
+import :impl.AST.ByteCode.Descriptor;
+import :impl.AST.ByteCode.DynamicAllocator;
+import :impl.AST.ByteCode.InitMap;
+import :impl.AST.ByteCode.PrimType;
+import :impl.AST.ByteCode.State;
+import :impl.AST.ExprConstShared;
+
 //==-------- DynamicAllocator.cpp - Dynamic allocations ----------*- C++ -*-==//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +30,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "DynamicAllocator.h"
 
 using namespace clang;
 using namespace clang::interp;

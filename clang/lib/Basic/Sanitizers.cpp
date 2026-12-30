@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.Sanitizers.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Sanitizers;
+
 //===- Sanitizers.cpp - C Language Family Language Options ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,14 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/Sanitizers.h"
-#include "llvm/ADT/Hashing.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/Format.h"
-#include "llvm/Support/raw_ostream.h"
-#include <algorithm>
-#include <cmath>
-#include <optional>
 
 using namespace clang;
 

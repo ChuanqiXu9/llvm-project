@@ -1,3 +1,11 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.LexHLSLRootSignature.tu;
+
+import std.compat;
+import :Lex.LexHLSLRootSignature;
+
 //=== LexHLSLRootSignature.cpp - Lex Root Signature -----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/LexHLSLRootSignature.h"
 
 namespace clang {
 namespace hlsl {

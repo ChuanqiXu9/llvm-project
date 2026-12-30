@@ -1,3 +1,10 @@
+module clang:impl.CodeGenUtils.ClassUtils.tu;
+
+import std.compat;
+import :AST.Attr;
+import :AST.EvaluatedExprVisitor;
+import :CodeGenUtils.ClassUtils;
+
 //===--- ClassUtils.cpp - Shared C++ class emission queries ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGenUtils/ClassUtils.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/EvaluatedExprVisitor.h"
 
 namespace clang::CodeGenUtils {
 namespace {

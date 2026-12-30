@@ -1,3 +1,15 @@
+module clang:impl.Sema.HeuristicResolver.tu;
+
+import std.compat;
+import :AST.ASTContext;
+import :AST.CXXInheritance;
+import :AST.DeclTemplate;
+import :AST.ExprCXX;
+import :AST.TemplateBase;
+import :AST.TemplateName;
+import :AST.Type;
+import :Sema.HeuristicResolver;
+
 //===--- HeuristicResolver.cpp ---------------------------*- C++-*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,14 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/HeuristicResolver.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/Type.h"
 
 namespace clang {
 

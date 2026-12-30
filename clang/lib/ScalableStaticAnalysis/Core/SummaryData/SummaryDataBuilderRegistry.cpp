@@ -1,3 +1,11 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Core.SummaryData.SummaryDataBuilderRegistry.tu;
+
+import std.compat;
+import :ScalableStaticAnalysis.Core.SummaryData.SummaryDataBuilderRegistry;
+
 //===- SummaryDataBuilderRegistry.cpp -------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/SummaryData/SummaryDataBuilderRegistry.h"
 
 using namespace clang;
 using namespace ssaf;

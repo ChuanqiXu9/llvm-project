@@ -1,3 +1,11 @@
+module clang:impl.Analysis.FlowSensitive.Models.ChromiumCheckModel.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :Analysis.FlowSensitive.Models.ChromiumCheckModel;
+
 //===-- ChromiumCheckModel.cpp ----------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/FlowSensitive/Models/ChromiumCheckModel.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "llvm/ADT/DenseSet.h"
 
 namespace clang {
 namespace dataflow {

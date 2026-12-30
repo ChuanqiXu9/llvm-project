@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ASTMatchers.Dynamic.Parser.tu;
+
+import std.compat;
+import llvm.core;
+import :ASTMatchers.ASTMatchersInternal;
+import :ASTMatchers.Dynamic.Diagnostics;
+import :ASTMatchers.Dynamic.Parser;
+import :ASTMatchers.Dynamic.Registry;
+import :Basic.CharInfo;
+
 //===- Parser.cpp - Matcher expression parser -----------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,22 +24,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/ASTMatchers/Dynamic/Parser.h"
-#include "clang/ASTMatchers/ASTMatchersInternal.h"
-#include "clang/ASTMatchers/Dynamic/Diagnostics.h"
-#include "clang/ASTMatchers/Dynamic/Registry.h"
-#include "clang/Basic/CharInfo.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/ManagedStatic.h"
-#include <cassert>
-#include <cerrno>
-#include <cstddef>
-#include <cstdlib>
-#include <optional>
-#include <string>
-#include <utility>
-#include <vector>
 
 namespace clang {
 namespace ast_matchers {

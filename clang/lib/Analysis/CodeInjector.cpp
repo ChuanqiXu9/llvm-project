@@ -1,3 +1,8 @@
+module clang:impl.Analysis.CodeInjector.tu;
+
+import std.compat;
+import :Analysis.CodeInjector;
+
 //===-- CodeInjector.cpp ----------------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/CodeInjector.h"
 
 using namespace clang;
 

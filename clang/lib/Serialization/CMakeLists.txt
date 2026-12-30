@@ -7,28 +7,35 @@ set(LLVM_LINK_COMPONENTS
   )
 
 
-add_clang_library(clangSerialization
-  ASTCommon.cpp
-  ASTReader.cpp
-  ASTReaderDecl.cpp
-  ASTReaderStmt.cpp
-  ASTWriter.cpp
-  ASTWriterDecl.cpp
-  ASTWriterStmt.cpp
-  GeneratePCH.cpp
-  GlobalModuleIndex.cpp
-  InMemoryModuleCache.cpp
-  ModuleCache.cpp
-  ModuleFile.cpp
-  ModuleFileExtension.cpp
-  ModuleManager.cpp
-  PCHContainerOperations.cpp
-  ObjectFilePCHContainerReader.cpp
-  TemplateArgumentHasher.cpp
+file(GLOB_RECURSE CLANGSERIALIZATION_PUB_MODULES_0 CONFIGURE_DEPENDS "${CLANG_SOURCE_DIR}/include/clang/Serialization/*.cppm")
+file(GLOB_RECURSE CLANGSERIALIZATION_PRIV_MODULES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cppm")
 
-  ADDITIONAL_HEADERS
-  ASTCommon.h
-  ASTReaderInternals.h
+add_clang_library(clangSerialization
+
+  MODULE_SOURCES
+  ${CLANGSERIALIZATION_PUB_MODULES_0}
+  ${CLANGSERIALIZATION_PRIV_MODULES}
+  ${CMAKE_CURRENT_SOURCE_DIR}/ASTCommon.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/ASTReader.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/ASTReaderDecl.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/ASTReaderStmt.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/ASTWriter.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/ASTWriterDecl.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/ASTWriterStmt.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/GeneratePCH.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/GlobalModuleIndex.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/InMemoryModuleCache.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/ModuleCache.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/ModuleFile.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/ModuleFileExtension.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/ModuleManager.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/PCHContainerOperations.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/ObjectFilePCHContainerReader.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/TemplateArgumentHasher.cpp
+
+  LLVM_MODULES
+  clang_llvm_core_module
+  clang_llvm_mc_module
 
   LINK_LIBS
   clangAST
@@ -39,4 +46,5 @@ add_clang_library(clangSerialization
   DEPENDS
   omp_gen
   ClangDriverOptions
+  
   )

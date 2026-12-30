@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaOpenACC.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.DeclOpenACC;
+import :AST.StmtOpenACC;
+import :Basic.DiagnosticSema;
+import :Basic.OpenACCKinds;
+import :Basic.SourceManager;
+import :Sema.Initialization;
+import :Sema.Scope;
+import :Sema.Sema;
+import :Sema.SemaOpenACC;
+
 //===--- SemaOpenACC.cpp - Semantic Analysis for OpenACC constructs -------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,18 +29,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaOpenACC.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/DeclOpenACC.h"
-#include "clang/AST/StmtOpenACC.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/OpenACCKinds.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/Sema.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/Support/Casting.h"
 
 using namespace clang;
 

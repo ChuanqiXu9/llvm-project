@@ -1,3 +1,8 @@
+module clang:impl.Frontend.ChainedDiagnosticConsumer.tu;
+
+import std.compat;
+import :Frontend.ChainedDiagnosticConsumer;
+
 //===- ChainedDiagnosticConsumer.cpp - Chain Diagnostic Clients -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/ChainedDiagnosticConsumer.h"
 
 using namespace clang;
 

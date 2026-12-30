@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.HIPSPV.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.mc;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.Driver;
+import :Driver.InputInfo;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.HIPSPV;
+import :impl.Driver.ToolChains.HIPUtility;
+import :impl.Driver.ToolChains.SPIRV;
+
 //===--- HIPSPV.cpp - HIPSPV ToolChain Implementation -----------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,16 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "HIPSPV.h"
-#include "HIPUtility.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Compilation.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Driver/InputInfo.h"
-#include "clang/Options/Options.h"
-#include "llvm/MC/TargetRegistry.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Path.h"
 
 using namespace clang::driver;
 using namespace clang::driver::toolchains;

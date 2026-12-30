@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.CommentSema.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.CommentCommandTraits;
+import :AST.CommentSema;
+import :AST.Decl;
+import :AST.DeclTemplate;
+import :Basic.DiagnosticComment;
+import :Basic.LLVM;
+import :Basic.SimpleTypoCorrection;
+import :Basic.SourceManager;
+import :Lex.Preprocessor;
+
 //===--- CommentSema.cpp - Doxygen comment semantic analysis --------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,17 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/CommentSema.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/CommentCommandTraits.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/Basic/DiagnosticComment.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/SimpleTypoCorrection.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/Preprocessor.h"
-#include "llvm/ADT/StringSwitch.h"
 
 namespace clang {
 namespace comments {

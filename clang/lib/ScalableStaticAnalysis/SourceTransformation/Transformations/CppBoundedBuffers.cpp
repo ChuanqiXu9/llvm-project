@@ -1,3 +1,32 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.SourceTransformation.Transformations.CppBoundedBuffers.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.Type;
+import :AST.TypeLoc;
+import :Basic.LangOptions;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Frontend.SSAFOptions;
+import :Lex.Lexer;
+import :ScalableStaticAnalysis.Analyses.EntityPointerLevel.EntityPointerLevel;
+import :ScalableStaticAnalysis.Analyses.UnsafeBufferUsage.UnsafeBufferUsageAnalysis;
+import :ScalableStaticAnalysis.Core.ASTEntityMapping;
+import :ScalableStaticAnalysis.Core.Model.EntityId;
+import :ScalableStaticAnalysis.Core.Model.EntityIdTable;
+import :ScalableStaticAnalysis.Core.Model.EntityName;
+import :ScalableStaticAnalysis.SourceTransformation.TransformationRegistry;
+import :ScalableStaticAnalysis.SourceTransformation.Transformations.CppBoundedBuffers;
+import :Tooling.Core.Replacement;
+
 //===- CppBoundedBuffers.cpp ----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,33 +35,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/SourceTransformation/Transformations/CppBoundedBuffers.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Frontend/SSAFOptions.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/ScalableStaticAnalysis/Analyses/EntityPointerLevel/EntityPointerLevel.h"
-#include "clang/ScalableStaticAnalysis/Analyses/UnsafeBufferUsage/UnsafeBufferUsageAnalysis.h"
-#include "clang/ScalableStaticAnalysis/Core/ASTEntityMapping.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityId.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityIdTable.h"
-#include "clang/ScalableStaticAnalysis/Core/Model/EntityName.h"
-#include "clang/ScalableStaticAnalysis/SourceTransformation/TransformationRegistry.h"
-#include "clang/Tooling/Core/Replacement.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
-#include <cassert>
-#include <map>
-#include <optional>
-#include <string>
 
 using namespace clang;
 using namespace clang::ssaf;

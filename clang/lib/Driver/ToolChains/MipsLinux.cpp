@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.MipsLinux.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CudaInstallationDetector;
+import :Driver.Driver;
+import :Driver.LazyDetector;
+import :Driver.RocmInstallationDetector;
+import :Driver.SyclInstallationDetector;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.Mips;
+import :impl.Driver.ToolChains.Gnu;
+import :impl.Driver.ToolChains.Linux;
+import :impl.Driver.ToolChains.MipsLinux;
+
 //===-- MipsLinux.cpp - Mips ToolChain Implementations ----------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "MipsLinux.h"
-#include "Arch/Mips.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Options/Options.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Path.h"
 
 using namespace clang::driver;
 using namespace clang::driver::toolchains;

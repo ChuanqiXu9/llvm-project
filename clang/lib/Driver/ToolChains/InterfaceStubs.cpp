@@ -1,3 +1,13 @@
+module clang:impl.Driver.ToolChains.InterfaceStubs.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.CommonArgs;
+import :Driver.Compilation;
+import :Driver.Tool;
+import :Driver.ToolChain;
+import :impl.Driver.ToolChains.InterfaceStubs;
+
 //===---  InterfaceStubs.cpp - Base InterfaceStubs Implementations C++  ---===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +16,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "InterfaceStubs.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Compilation.h"
-#include "llvm/Support/Path.h"
 
 namespace clang {
 namespace driver {

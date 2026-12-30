@@ -1,3 +1,8 @@
+module clang:impl.Basic.CharInfo.tu;
+
+import std.compat;
+import :Basic.CharInfo;
+
 //===--- CharInfo.cpp - Static Data for Classifying ASCII Characters ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/CharInfo.h"
 
 using namespace clang::charinfo;
 

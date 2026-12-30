@@ -1,3 +1,11 @@
+module clang:impl.Driver.ToolChains.Arch.CSKY.tu;
+
+import std.compat;
+import llvm.core;
+import :Driver.Driver;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.CSKY;
+
 //===--- CSKY.cpp - CSKY Helpers for Tools --------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +14,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "CSKY.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Options/Options.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/TargetParser/CSKYTargetParser.h"
-#include "llvm/TargetParser/Host.h"
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

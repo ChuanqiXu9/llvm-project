@@ -1,3 +1,25 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaCUDA.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Decl;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.EvaluatedExprVisitor;
+import :AST.ExprCXX;
+import :Basic.Cuda;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Sema.Lookup;
+import :Sema.Overload;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaCUDA;
+import :Sema.Template;
+
 //===--- SemaCUDA.cpp - Semantic Analysis for CUDA constructs -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,22 +32,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/EvaluatedExprVisitor.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/Basic/Cuda.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Overload.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/Template.h"
-#include "llvm/ADT/SmallVector.h"
-#include <optional>
 using namespace clang;
 
 SemaCUDA::SemaCUDA(Sema &S) : SemaBase(S) {}

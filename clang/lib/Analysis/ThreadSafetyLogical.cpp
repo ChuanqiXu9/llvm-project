@@ -1,3 +1,8 @@
+module clang:impl.Analysis.ThreadSafetyLogical.tu;
+
+import std.compat;
+import :Analysis.Analyses.ThreadSafetyLogical;
+
 //===- ThreadSafetyLogical.cpp ---------------------------------*- C++ --*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -9,7 +14,6 @@
 // that are used as part of fact-checking capability expressions.
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/ThreadSafetyLogical.h"
 
 using namespace llvm;
 using namespace clang::threadSafety::lexpr;

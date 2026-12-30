@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Edit.RewriteObjCFoundationAPI.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.NSAPI;
+import :AST.ParentMap;
+import :Edit.Commit;
+import :Edit.Rewriters;
+import :Lex.Lexer;
+
 //===--- RewriteObjCFoundationAPI.cpp - Foundation API Rewriter -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,15 +26,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Edit/Rewriters.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/NSAPI.h"
-#include "clang/AST/ParentMap.h"
-#include "clang/Edit/Commit.h"
-#include "clang/Lex/Lexer.h"
-#include <optional>
 
 using namespace clang;
 using namespace edit;

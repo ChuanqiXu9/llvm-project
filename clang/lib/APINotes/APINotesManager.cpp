@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.APINotes.APINotesManager.tu;
+
+import std.compat;
+import llvm.core;
+import :APINotes.APINotesManager;
+import :APINotes.APINotesReader;
+import :APINotes.APINotesYAMLCompiler;
+import :Basic.Diagnostic;
+import :Basic.FileManager;
+import :Basic.LangOptions;
+import :Basic.Module;
+import :Basic.SourceManager;
+import :Basic.SourceMgrAdapter;
+
 //===--- APINotesManager.cpp - Manage API Notes Files ---------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,23 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/APINotes/APINotesManager.h"
-#include "clang/APINotes/APINotesReader.h"
-#include "clang/APINotes/APINotesYAMLCompiler.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/Module.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/SourceMgrAdapter.h"
-#include "llvm/ADT/APInt.h"
-#include "llvm/ADT/SetVector.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/Statistic.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/PrettyStackTrace.h"
 
 using namespace clang;
 using namespace api_notes;

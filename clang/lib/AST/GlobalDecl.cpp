@@ -1,3 +1,12 @@
+module clang:impl.AST.GlobalDecl.tu;
+
+import std.compat;
+import :AST.Attr;
+import :AST.DeclOpenACC;
+import :AST.DeclOpenMP;
+import :AST.DeclTemplate;
+import :AST.GlobalDecl;
+
 //===--- GlobalDecl.cpp - Global declaration holder -------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,12 +21,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/GlobalDecl.h"
 
-#include "clang/AST/Attr.h"
-#include "clang/AST/DeclOpenACC.h"
-#include "clang/AST/DeclOpenMP.h"
-#include "clang/AST/DeclTemplate.h"
 
 using namespace clang;
 

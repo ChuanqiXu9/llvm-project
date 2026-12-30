@@ -1,3 +1,9 @@
+module clang:impl.Sema.MultiplexExternalSemaSource.tu;
+
+import std.compat;
+import :Sema.Lookup;
+import :Sema.MultiplexExternalSemaSource;
+
 //===--- MultiplexExternalSemaSource.cpp  ---------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -9,8 +15,6 @@
 // This file implements the event dispatching to the subscribed clients.
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Sema/MultiplexExternalSemaSource.h"
-#include "clang/Sema/Lookup.h"
 
 using namespace clang;
 

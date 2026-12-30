@@ -1,3 +1,10 @@
+module clang:impl.CodeGenUtils.StmtUtils.tu;
+
+import std.compat;
+import :AST.ASTContext;
+import :AST.Expr;
+import :CodeGenUtils.StmtUtils;
+
 //===--- StmtUtils.cpp - Shared statement emission queries ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/CodeGenUtils/StmtUtils.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Expr.h"
 
 namespace clang::CodeGenUtils {
 

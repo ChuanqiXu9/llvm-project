@@ -1,3 +1,36 @@
+module;
+#include "LLVMMacros.h"
+#if defined(__x86_64__) || defined(__i386__)
+#include <nmmintrin.h>
+#endif
+#ifdef __SSE2__
+#include <emmintrin.h>
+#endif
+#ifdef __ALTIVEC__
+#include <altivec.h>
+#endif
+
+module clang:impl.Lex.Lexer.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CharInfo;
+import :Basic.Diagnostic;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.TokenKinds;
+import :Lex.LexDiagnostic;
+import :Lex.Lexer;
+import :Lex.LiteralSupport;
+import :Lex.MultipleIncludeOpt;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorOptions;
+import :Lex.Token;
+import :impl.Lex.UnicodeCharSets;
+
 //===- Lexer.cpp - C Language Family Lexer --------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,46 +43,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/Lexer.h"
-#include "UnicodeCharSets.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TokenKinds.h"
-#include "clang/Lex/LexDiagnostic.h"
-#include "clang/Lex/LiteralSupport.h"
-#include "clang/Lex/MultipleIncludeOpt.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/Lex/Token.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/Compiler.h"
-#include "llvm/Support/ConvertUTF.h"
-#include "llvm/Support/MemoryBufferRef.h"
-#include "llvm/Support/NativeFormatting.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include "llvm/Support/Unicode.h"
-#include "llvm/Support/UnicodeCharRanges.h"
 
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <limits>
-#include <optional>
-#include <string>
 
-#if LLVM_IS_X86
-#include <nmmintrin.h>
-#endif
 
 using namespace clang;
 
@@ -2923,9 +2918,7 @@ static bool isEndOfBlockCommentWithEscapedNewLine(const char *CurPtr, Lexer *L,
 }
 
 #ifdef __SSE2__
-#include <emmintrin.h>
 #elif __ALTIVEC__
-#include <altivec.h>
 #undef bool
 #endif
 

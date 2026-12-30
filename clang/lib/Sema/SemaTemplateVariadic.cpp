@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaTemplateVariadic.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.Expr;
+import :AST.ExprObjC;
+import :AST.TypeLoc;
+import :Sema.Lookup;
+import :Sema.ParsedAttr;
+import :Sema.ParsedTemplate;
+import :Sema.ScopeInfo;
+import :Sema.Sema;
+import :Sema.SemaInternal;
+import :Sema.Template;
+import :impl.Sema.TypeLocBuilder;
+
 //===------- SemaTemplateVariadic.cpp - C++ Variadic Templates ------------===/
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -8,20 +29,6 @@
 //  This file implements semantic analysis for C++0x variadic templates.
 //===----------------------------------------------------------------------===/
 
-#include "TypeLocBuilder.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/ParsedAttr.h"
-#include "clang/Sema/ParsedTemplate.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaInternal.h"
-#include "clang/Sema/Template.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include <optional>
 
 using namespace clang;
 

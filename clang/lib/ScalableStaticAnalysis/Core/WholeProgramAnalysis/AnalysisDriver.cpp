@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisDriver.tu;
+
+import std.compat;
+import llvm.core;
+import :ScalableStaticAnalysis.Core.Support.ErrorBuilder;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisDriver;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.AnalysisRegistry;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.DerivedAnalysis;
+import :ScalableStaticAnalysis.Core.WholeProgramAnalysis.SummaryAnalysis;
+
 //===- AnalysisDriver.cpp -------------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,16 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/AnalysisDriver.h"
-#include "clang/ScalableStaticAnalysis/Core/Support/ErrorBuilder.h"
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/AnalysisRegistry.h"
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/DerivedAnalysis.h"
-#include "clang/ScalableStaticAnalysis/Core/WholeProgramAnalysis/SummaryAnalysis.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/ErrorHandling.h"
-#include <map>
-#include <vector>
 
 using namespace clang;
 using namespace ssaf;

@@ -1,3 +1,25 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParsePragma.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :Basic.DiagnosticParse;
+import :Basic.PragmaKinds;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Lex.Token;
+import :Parse.LoopHint;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.EnterExpressionEvaluationContext;
+import :Sema.Scope;
+import :Sema.SemaCUDA;
+import :Sema.SemaCodeCompletion;
+import :Sema.SemaRISCV;
+
 //===--- ParsePragma.cpp - Language specific pragma parsing ---------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,24 +32,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/Basic/DiagnosticParse.h"
-#include "clang/Basic/PragmaKinds.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/Token.h"
-#include "clang/Parse/LoopHint.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/SemaCUDA.h"
-#include "clang/Sema/SemaCodeCompletion.h"
-#include "clang/Sema/SemaRISCV.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/ScopeExit.h"
-#include "llvm/ADT/StringSwitch.h"
-#include <optional>
 using namespace clang;
 
 namespace {

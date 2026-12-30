@@ -1,6 +1,10 @@
-#include "clang/Sema/SemaBase.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaCUDA.h"
+module clang:impl.Sema.SemaBase.tu;
+
+import std.compat;
+import :Sema.Sema;
+import :Sema.SemaBase;
+import :Sema.SemaCUDA;
+
 
 namespace clang {
 

@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+#include "ByteCodeMacros.h"
+
+module clang:impl.AST.ByteCode.Source.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclBase;
+import :AST.Expr;
+import :AST.Stmt;
+import :impl.AST.ByteCode.PrimType;
+import :impl.AST.ByteCode.Source;
+
 //===--- Source.cpp - Source expression tracking ----------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,8 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Source.h"
-#include "clang/AST/Expr.h"
 
 using namespace clang;
 using namespace clang::interp;

@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ItaniumCXXABI.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.DeclCXX;
+import :AST.Mangle;
+import :AST.MangleNumberingContext;
+import :AST.RecordLayout;
+import :AST.Type;
+import :Basic.TargetInfo;
+import :impl.AST.CXXABI;
+
 //===------- ItaniumCXXABI.cpp - AST support for the Itanium C++ ABI ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -16,15 +32,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "CXXABI.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Mangle.h"
-#include "clang/AST/MangleNumberingContext.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/TargetInfo.h"
-#include "llvm/ADT/iterator.h"
 
 using namespace clang;
 
@@ -72,7 +79,7 @@ struct DecompositionDeclName {
 };
 }
 
-namespace llvm {
+extern "C++" namespace llvm {
 template<>
 struct DenseMapInfo<DecompositionDeclName> {
   using ArrayInfo = llvm::DenseMapInfo<ArrayRef<const BindingDecl*>>;

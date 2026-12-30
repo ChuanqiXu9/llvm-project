@@ -1,3 +1,90 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.CodeGen.MicrosoftCXXABI.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :AST.ASTContext;
+import :AST.ASTFwd;
+import :AST.Attr;
+import :AST.BaseSubobject;
+import :AST.CXXInheritance;
+import :AST.CanonicalType;
+import :AST.CharUnits;
+import :AST.CurrentSourceLocExprScope;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclObjC;
+import :AST.DeclOpenMP;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.ExprOpenMP;
+import :AST.ExternalASTSource;
+import :AST.GlobalDecl;
+import :AST.Mangle;
+import :AST.PrettyPrinter;
+import :AST.StmtCXX;
+import :AST.StmtOpenACC;
+import :AST.StmtOpenMP;
+import :AST.StmtSYCL;
+import :AST.Type;
+import :AST.TypeOrdering;
+import :AST.VTableBuilder;
+import :Basic.ABI;
+import :Basic.ASTSourceDescriptor;
+import :Basic.AddressSpaces;
+import :Basic.BitmaskEnum;
+import :Basic.CapturedStmt;
+import :Basic.CodeGenOptions;
+import :Basic.Diagnostic;
+import :Basic.DiagnosticFrontend;
+import :Basic.FileEntry;
+import :Basic.LLVM;
+import :Basic.LangOptions;
+import :Basic.NoSanitizeList;
+import :Basic.OpenMPKinds;
+import :Basic.ProfileList;
+import :Basic.Sanitizers;
+import :Basic.SourceLocation;
+import :Basic.StackExhaustionHandler;
+import :Basic.SyncScope;
+import :Basic.TargetInfo;
+import :Basic.XRayLists;
+import :CodeGen.CGFunctionInfo;
+import :CodeGen.CodeGenABITypes;
+import :CodeGen.ConstantInitBuilder;
+import :CodeGen.ModuleLinker;
+import :CodeGenUtils.CallUtils;
+import :CodeGenUtils.EHPersonality;
+import :CodeGenUtils.LoopAttributes;
+import :CodeGenUtils.TargetUtils;
+import :Lex.PreprocessorOptions;
+import :impl.CodeGen.ABIInfo;
+import :impl.CodeGen.Address;
+import :impl.CodeGen.CGBuilder;
+import :impl.CodeGen.CGCXXABI;
+import :impl.CodeGen.CGCall;
+import :impl.CodeGen.CGCleanup;
+import :impl.CodeGen.CGDebugInfo;
+import :impl.CodeGen.CGLoopInfo;
+import :impl.CodeGen.CGPointerAuthInfo;
+import :impl.CodeGen.CGVTables;
+import :impl.CodeGen.CGValue;
+import :impl.CodeGen.CodeGenFunction;
+import :impl.CodeGen.CodeGenModule;
+import :impl.CodeGen.CodeGenTBAA;
+import :impl.CodeGen.CodeGenTypeCache;
+import :impl.CodeGen.CodeGenTypes;
+import :impl.CodeGen.EHScopeStack;
+import :impl.CodeGen.SanitizerHandler;
+import :impl.CodeGen.SanitizerMetadata;
+import :impl.CodeGen.TargetInfo;
+import :impl.CodeGen.TrapReasonBuilder;
+import :impl.CodeGen.VarBypassDetector;
+
 //===--- MicrosoftCXXABI.cpp - Emit LLVM Code from ASTs for a Module ------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -13,25 +100,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "ABIInfo.h"
-#include "CGCXXABI.h"
-#include "CGCleanup.h"
-#include "CGDebugInfo.h"
-#include "CGVTables.h"
-#include "CodeGenModule.h"
-#include "CodeGenTypes.h"
-#include "TargetInfo.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/CXXInheritance.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/AST/VTableBuilder.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/CodeGen/ConstantInitBuilder.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/StringSet.h"
-#include "llvm/IR/Intrinsics.h"
 
 using namespace clang;
 using namespace CodeGen;

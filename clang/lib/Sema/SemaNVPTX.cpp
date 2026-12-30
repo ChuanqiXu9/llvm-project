@@ -1,3 +1,10 @@
+module clang:impl.Sema.SemaNVPTX.tu;
+
+import std.compat;
+import :Basic.TargetBuiltins;
+import :Sema.Sema;
+import :Sema.SemaNVPTX;
+
 //===------ SemaNVPTX.cpp ------- NVPTX target-specific routines ----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,9 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaNVPTX.h"
-#include "clang/Basic/TargetBuiltins.h"
-#include "clang/Sema/Sema.h"
 
 namespace clang {
 

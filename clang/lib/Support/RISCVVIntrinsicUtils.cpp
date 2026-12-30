@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Support.RISCVVIntrinsicUtils.tu;
+
+import std.compat;
+import llvm.core;
+import :Support.RISCVVIntrinsicUtils;
+
 //===- RISCVVIntrinsicUtils.cpp - RISC-V Vector Intrinsic Utils -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,13 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Support/RISCVVIntrinsicUtils.h"
-#include "llvm/ADT/ArrayRef.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/Twine.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/raw_ostream.h"
-#include <optional>
 
 using namespace llvm;
 

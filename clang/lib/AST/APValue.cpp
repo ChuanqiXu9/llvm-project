@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.APValue.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.APValue;
+import :AST.ASTContext;
+import :AST.ASTFwd;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.Type;
+import :impl.AST.Linkage;
+
 //===--- APValue.cpp - Union class for APFloat/APSInt/Complex -------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,15 +27,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/APValue.h"
-#include "Linkage.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/Type.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/raw_ostream.h"
 using namespace clang;
 
 static bool visitAPValue(const APValue &Value,
@@ -253,6 +261,7 @@ llvm::hash_code hash_value(const APValue::LValueBase &Base) {
 }
 }
 
+extern "C++" {
 unsigned llvm::DenseMapInfo<clang::APValue::LValueBase>::getHashValue(
     const clang::APValue::LValueBase &Base) {
   return hash_value(Base);
@@ -262,6 +271,7 @@ bool llvm::DenseMapInfo<clang::APValue::LValueBase>::isEqual(
     const clang::APValue::LValueBase &LHS,
     const clang::APValue::LValueBase &RHS) {
   return LHS == RHS;
+}
 }
 
 struct APValue::LV : LVBase {

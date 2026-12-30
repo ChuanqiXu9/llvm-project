@@ -1,3 +1,21 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ExtractAPI.DeclarationFragments.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTFwd;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.TemplateBase;
+import :AST.TemplateName;
+import :AST.Type;
+import :AST.TypeLoc;
+import :ExtractAPI.DeclarationFragments;
+import :ExtractAPI.TypedefUnderlyingTypeResolver;
+import :UnifiedSymbolResolution.USRGeneration;
+
 //===- ExtractAPI/DeclarationFragments.cpp ----------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,20 +29,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/ExtractAPI/DeclarationFragments.h"
-#include "clang/AST/ASTFwd.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/TemplateName.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/ExtractAPI/TypedefUnderlyingTypeResolver.h"
-#include "clang/UnifiedSymbolResolution/USRGeneration.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/raw_ostream.h"
-#include <optional>
 
 using namespace clang::extractapi;
 using namespace llvm;

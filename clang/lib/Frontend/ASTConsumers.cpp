@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.ASTConsumers.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.PrettyPrinter;
+import :AST.RecordLayout;
+import :AST.RecursiveASTVisitor;
+import :Basic.Diagnostic;
+import :Basic.SourceManager;
+import :Frontend.ASTConsumers;
+
 //===--- ASTConsumers.cpp - ASTConsumer implementations -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,19 +27,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/ASTConsumers.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/PrettyPrinter.h"
-#include "clang/AST/RecordLayout.h"
-#include "clang/AST/RecursiveASTVisitor.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/SourceManager.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/GlobPattern.h"
-#include "llvm/Support/Timer.h"
-#include "llvm/Support/raw_ostream.h"
 using namespace clang;
 
 //===----------------------------------------------------------------------===//

@@ -1,3 +1,18 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.StaticAnalyzer.Core.CheckerHelpers.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.Expr;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :StaticAnalyzer.Core.PathSensitive.APSIntType;
+import :StaticAnalyzer.Core.PathSensitive.CheckerHelpers;
+import :StaticAnalyzer.Core.PathSensitive.ProgramState;
+
 //===---- CheckerHelpers.cpp - Helper functions for checkers ----*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,17 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerHelpers.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Expr.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/APSIntType.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/ProgramState.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVectorExtras.h"
-#include <iterator>
-#include <optional>
 
 namespace clang {
 

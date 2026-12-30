@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.CheckExprLifetime.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.Expr;
+import :AST.Type;
+import :Analysis.Analyses.LifetimeSafety.LifetimeAnnotations;
+import :Basic.DiagnosticSema;
+import :Sema.Initialization;
+import :Sema.Sema;
+import :impl.Sema.CheckExprLifetime;
+
 //===--- CheckExprLifetime.cpp --------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,15 +22,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "CheckExprLifetime.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/Type.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeAnnotations.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Sema.h"
-#include "llvm/ADT/PointerIntPair.h"
 
 namespace clang::sema {
 using lifetimes::isGslOwnerType;

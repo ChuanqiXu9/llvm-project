@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+#include "ByteCodeMacros.h"
+
+module clang:impl.AST.ByteCode.Floating.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.APValue;
+import :AST.ComparisonCategories;
+import :impl.AST.ByteCode.Floating;
+import :impl.AST.ByteCode.Primitives;
+
 //===---- Floating.cpp - Support for floating point values ------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "Floating.h"
 
 namespace clang {
 namespace interp {

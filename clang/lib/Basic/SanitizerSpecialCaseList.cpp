@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Basic.SanitizerSpecialCaseList.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.SanitizerSpecialCaseList;
+
 //===--- SanitizerSpecialCaseList.cpp - SCL for sanitizers ----------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,8 +19,6 @@
 // SanitizerMask.
 //
 //===----------------------------------------------------------------------===//
-#include "clang/Basic/SanitizerSpecialCaseList.h"
-#include "llvm/ADT/STLExtras.h"
 
 using namespace clang;
 

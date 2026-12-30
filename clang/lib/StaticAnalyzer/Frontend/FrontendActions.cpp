@@ -1,3 +1,10 @@
+module clang:impl.StaticAnalyzer.Frontend.FrontendActions.tu;
+
+import std.compat;
+import :StaticAnalyzer.Frontend.AnalysisConsumer;
+import :StaticAnalyzer.Frontend.FrontendActions;
+import :StaticAnalyzer.Frontend.ModelConsumer;
+
 //===--- FrontendActions.cpp ----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Frontend/FrontendActions.h"
-#include "clang/StaticAnalyzer/Frontend/AnalysisConsumer.h"
-#include "clang/StaticAnalyzer/Frontend/ModelConsumer.h"
 using namespace clang;
 using namespace ento;
 

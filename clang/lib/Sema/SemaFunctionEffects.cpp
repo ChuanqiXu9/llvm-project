@@ -1,3 +1,20 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaFunctionEffects.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.ExprObjC;
+import :AST.Stmt;
+import :AST.StmtObjC;
+import :AST.Type;
+import :Basic.SourceManager;
+import :Sema.SemaInternal;
+
 //=== SemaFunctionEffects.cpp - Sema handling of function effects ---------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,15 +27,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/StmtObjC.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Sema/SemaInternal.h"
 
 #define DEBUG_TYPE "effectanalysis"
 

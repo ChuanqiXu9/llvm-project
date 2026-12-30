@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.ProgramPoint.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.ProgramPoint;
+import :Basic.JsonSupport;
+
 //==- ProgramPoint.cpp - Program Points for Path-Sensitive Analysis -*- C++ -*-/
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,10 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/ProgramPoint.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Basic/JsonSupport.h"
 
 using namespace clang;
 

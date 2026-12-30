@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.AttrDocTable.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+
 //===--- AttrDocTable.cpp - implements Attr::getDocumentation() -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,8 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/Attr.h"
-#include "llvm/ADT/StringRef.h"
 
 llvm::StringRef clang::Attr::getDocumentation(clang::attr::Kind K) {
   static constexpr struct {

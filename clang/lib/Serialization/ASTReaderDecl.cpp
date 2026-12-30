@@ -1,3 +1,56 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Serialization.ASTReaderDecl.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConcept;
+import :AST.ASTContext;
+import :AST.ASTStructuralEquivalence;
+import :AST.Attr;
+import :AST.AttrIterator;
+import :AST.Decl;
+import :AST.DeclBase;
+import :AST.DeclCXX;
+import :AST.DeclFriend;
+import :AST.DeclObjC;
+import :AST.DeclOpenMP;
+import :AST.DeclTemplate;
+import :AST.DeclVisitor;
+import :AST.DeclarationName;
+import :AST.Expr;
+import :AST.ExternalASTSource;
+import :AST.LambdaCapture;
+import :AST.NestedNameSpecifier;
+import :AST.OpenMPClause;
+import :AST.Redeclarable;
+import :AST.Stmt;
+import :AST.TemplateBase;
+import :AST.Type;
+import :AST.UnresolvedSet;
+import :Basic.AttrKinds;
+import :Basic.DiagnosticSema;
+import :Basic.ExceptionSpecificationType;
+import :Basic.IdentifierTable;
+import :Basic.LLVM;
+import :Basic.Lambda;
+import :Basic.LangOptions;
+import :Basic.Linkage;
+import :Basic.Module;
+import :Basic.PragmaKinds;
+import :Basic.SourceLocation;
+import :Basic.Specifiers;
+import :Sema.IdentifierResolver;
+import :Serialization.ASTBitCodes;
+import :Serialization.ASTRecordReader;
+import :Serialization.ContinuousRangeMap;
+import :Serialization.ModuleFile;
+import :impl.AST.ByteCode.Context;
+import :impl.Serialization.ASTCommon;
+import :impl.Serialization.ASTReaderInternals;
+import :impl.Serialization.MultiOnDiskHashTable;
+
 //===- ASTReaderDecl.cpp - Decl Deserialization ---------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,64 +64,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "../AST/ByteCode/Context.h"
-#include "ASTCommon.h"
-#include "ASTReaderInternals.h"
-#include "clang/AST/ASTConcept.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ASTStructuralEquivalence.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/AttrIterator.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclFriend.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/DeclOpenMP.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/DeclVisitor.h"
-#include "clang/AST/DeclarationName.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExternalASTSource.h"
-#include "clang/AST/LambdaCapture.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/OpenMPClause.h"
-#include "clang/AST/Redeclarable.h"
-#include "clang/AST/Stmt.h"
-#include "clang/AST/TemplateBase.h"
-#include "clang/AST/Type.h"
-#include "clang/AST/UnresolvedSet.h"
-#include "clang/Basic/AttrKinds.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Basic/ExceptionSpecificationType.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/LLVM.h"
-#include "clang/Basic/Lambda.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Basic/Linkage.h"
-#include "clang/Basic/Module.h"
-#include "clang/Basic/PragmaKinds.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/Specifiers.h"
-#include "clang/Sema/IdentifierResolver.h"
-#include "clang/Serialization/ASTBitCodes.h"
-#include "clang/Serialization/ASTRecordReader.h"
-#include "clang/Serialization/ContinuousRangeMap.h"
-#include "clang/Serialization/ModuleFile.h"
-#include "llvm/ADT/DenseMap.h"
-#include "llvm/ADT/FoldingSet.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/iterator_range.h"
-#include "llvm/Bitstream/BitstreamReader.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/SaveAndRestore.h"
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <cstring>
-#include <string>
-#include <utility>
 
 using namespace clang;
 using namespace serialization;

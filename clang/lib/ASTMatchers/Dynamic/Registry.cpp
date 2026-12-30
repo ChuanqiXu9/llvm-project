@@ -1,3 +1,23 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ASTMatchers.Dynamic.Registry.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTTypeTraits;
+import :AST.OperationKinds;
+import :ASTMatchers.ASTMatchers;
+import :ASTMatchers.ASTMatchersInternal;
+import :ASTMatchers.Dynamic.Diagnostics;
+import :ASTMatchers.Dynamic.Registry;
+import :ASTMatchers.Dynamic.VariantValue;
+import :Basic.AttrKinds;
+import :Basic.BuiltinTraits;
+import :Basic.LLVM;
+import :Basic.OpenMPKinds;
+import :impl.ASTMatchers.Dynamic.Marshallers;
+
 //===- Registry.cpp - Matcher registry ------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,23 +31,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ASTMatchers/Dynamic/Registry.h"
-#include "Marshallers.h"
-#include "clang/AST/ASTTypeTraits.h"
-#include "clang/ASTMatchers/ASTMatchers.h"
-#include "clang/ASTMatchers/Dynamic/Diagnostics.h"
-#include "clang/ASTMatchers/Dynamic/VariantValue.h"
-#include "llvm/ADT/StringMap.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/ManagedStatic.h"
-#include "llvm/Support/raw_ostream.h"
-#include <cassert>
-#include <memory>
-#include <optional>
-#include <set>
-#include <string>
-#include <utility>
-#include <vector>
 
 namespace clang {
 namespace ast_matchers {

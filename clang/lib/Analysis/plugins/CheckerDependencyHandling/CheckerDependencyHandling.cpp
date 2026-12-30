@@ -1,6 +1,13 @@
-#include "clang/StaticAnalyzer/Core/Checker.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
-#include "clang/StaticAnalyzer/Frontend/CheckerRegistry.h"
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.plugins.CheckerDependencyHandling.CheckerDependencyHandling.tu;
+
+import std.compat;
+import :StaticAnalyzer.Core.Checker;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+import :StaticAnalyzer.Frontend.CheckerRegistry;
+
 
 // This barebones plugin is used by clang/test/Analysis/checker-plugins.c
 // to test dependency handling among checkers loaded from plugins.

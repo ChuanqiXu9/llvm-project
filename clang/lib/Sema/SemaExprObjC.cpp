@@ -1,3 +1,28 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaExprObjC.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Availability;
+import :AST.DeclObjC;
+import :AST.ExprObjC;
+import :AST.StmtVisitor;
+import :AST.TypeLoc;
+import :Analysis.DomainSpecific.CocoaConventions;
+import :Basic.Builtins;
+import :Basic.TargetInfo;
+import :Edit.Commit;
+import :Edit.Rewriters;
+import :Lex.Preprocessor;
+import :Sema.Initialization;
+import :Sema.Lookup;
+import :Sema.Scope;
+import :Sema.ScopeInfo;
+import :Sema.SemaObjC;
+
 //===--- SemaExprObjC.cpp - Semantic Analysis for ObjC Expressions --------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,25 +35,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Availability.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/StmtVisitor.h"
-#include "clang/AST/TypeLoc.h"
-#include "clang/Analysis/DomainSpecific/CocoaConventions.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Edit/Commit.h"
-#include "clang/Edit/Rewriters.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Initialization.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/ScopeInfo.h"
-#include "clang/Sema/SemaObjC.h"
-#include "llvm/Support/ConvertUTF.h"
-#include <optional>
 
 using namespace clang;
 using namespace sema;

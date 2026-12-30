@@ -1,3 +1,10 @@
+module clang:impl.ScalableStaticAnalysis.Core.SummaryData.LUSummaryConsumer.tu;
+
+import std.compat;
+import :ScalableStaticAnalysis.Core.SummaryData.LUSummaryConsumer;
+import :ScalableStaticAnalysis.Core.SummaryData.SummaryDataBuilderRegistry;
+import :ScalableStaticAnalysis.Core.Support.ErrorBuilder;
+
 //===- LUSummaryConsumer.cpp ----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,9 +13,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/ScalableStaticAnalysis/Core/SummaryData/LUSummaryConsumer.h"
-#include "clang/ScalableStaticAnalysis/Core/SummaryData/SummaryDataBuilderRegistry.h"
-#include "clang/ScalableStaticAnalysis/Core/Support/ErrorBuilder.h"
 
 using namespace clang;
 using namespace ssaf;

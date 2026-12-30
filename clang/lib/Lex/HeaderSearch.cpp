@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.HeaderSearch.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.Diagnostic;
+import :Basic.FileManager;
+import :Basic.IdentifierTable;
+import :Basic.Module;
+import :Basic.SourceManager;
+import :Lex.DirectoryLookup;
+import :Lex.ExternalPreprocessorSource;
+import :Lex.HeaderMap;
+import :Lex.HeaderSearch;
+import :Lex.HeaderSearchOptions;
+import :Lex.LexDiagnostic;
+import :Lex.ModuleMap;
+import :Lex.Preprocessor;
+
 //===- HeaderSearch.cpp - Resolve Header File Locations -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,41 +31,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/IdentifierTable.h"
-#include "clang/Basic/Module.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/DirectoryLookup.h"
-#include "clang/Lex/ExternalPreprocessorSource.h"
-#include "clang/Lex/HeaderMap.h"
-#include "clang/Lex/HeaderSearchOptions.h"
-#include "clang/Lex/LexDiagnostic.h"
-#include "clang/Lex/ModuleMap.h"
-#include "clang/Lex/Preprocessor.h"
-#include "llvm/ADT/APInt.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/Statistic.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Allocator.h"
-#include "llvm/Support/Capacity.h"
-#include "llvm/Support/Errc.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/VirtualFileSystem.h"
-#include "llvm/Support/xxhash.h"
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <cstdio>
-#include <cstring>
-#include <string>
-#include <system_error>
-#include <utility>
 
 using namespace clang;
 

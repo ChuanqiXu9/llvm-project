@@ -1,3 +1,17 @@
+module;
+#include "LLVMMacros.h"
+#include "clang/Config/config.h" // C_INCLUDE_DIRS
+
+module clang:impl.Lex.InitHeaderSearch.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.FileManager;
+import :Basic.LangOptions;
+import :Lex.HeaderMap;
+import :Lex.HeaderSearch;
+import :Lex.HeaderSearchOptions;
+
 //===--- InitHeaderSearch.cpp - Initialize header search paths ------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,20 +24,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/LangOptions.h"
-#include "clang/Config/config.h" // C_INCLUDE_DIRS
-#include "clang/Lex/HeaderMap.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/HeaderSearchOptions.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/StringExtras.h"
-#include "llvm/ADT/Twine.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/raw_ostream.h"
-#include "llvm/TargetParser/Triple.h"
-#include <optional>
 
 using namespace clang;
 using namespace clang::frontend;

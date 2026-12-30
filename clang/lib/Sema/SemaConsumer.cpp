@@ -1,3 +1,8 @@
+module clang:impl.Sema.SemaConsumer.tu;
+
+import std.compat;
+import :Sema.SemaConsumer;
+
 //===-- SemaConsumer.cpp - Abstract interface for AST semantics -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,7 +11,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaConsumer.h"
 
 using namespace clang;
 

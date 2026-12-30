@@ -1,3 +1,10 @@
+module clang:impl.StaticAnalyzer.Core.CheckerContext.tu;
+
+import std.compat;
+import :Lex.Lexer;
+import :StaticAnalyzer.Core.PathSensitive.CallDescription;
+import :StaticAnalyzer.Core.PathSensitive.CheckerContext;
+
 //== CheckerContext.cpp - Context info for path-sensitive checkers-----------=//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,9 +18,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
-#include "clang/Lex/Lexer.h"
-#include "clang/StaticAnalyzer/Core/PathSensitive/CallDescription.h"
 
 using namespace clang;
 using namespace ento;

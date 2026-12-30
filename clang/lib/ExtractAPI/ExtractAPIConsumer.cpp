@@ -1,3 +1,35 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.ExtractAPI.ExtractAPIConsumer.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConcept;
+import :AST.ASTConsumer;
+import :AST.ASTContext;
+import :AST.DeclObjC;
+import :Basic.DiagnosticFrontend;
+import :Basic.FileEntry;
+import :Basic.SourceLocation;
+import :Basic.SourceManager;
+import :Basic.TargetInfo;
+import :ExtractAPI.API;
+import :ExtractAPI.APIIgnoresList;
+import :ExtractAPI.ExtractAPIVisitor;
+import :ExtractAPI.FrontendActions;
+import :ExtractAPI.Serialization.SymbolGraphSerializer;
+import :Frontend.ASTConsumers;
+import :Frontend.CompilerInstance;
+import :Frontend.FrontendOptions;
+import :Frontend.MultiplexConsumer;
+import :InstallAPI.HeaderFile;
+import :Lex.MacroInfo;
+import :Lex.PPCallbacks;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorOptions;
+import :UnifiedSymbolResolution.USRGeneration;
+
 //===- ExtractAPI/ExtractAPIConsumer.cpp ------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,44 +44,6 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTConcept.h"
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/DeclObjC.h"
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/FileEntry.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/ExtractAPI/API.h"
-#include "clang/ExtractAPI/APIIgnoresList.h"
-#include "clang/ExtractAPI/ExtractAPIVisitor.h"
-#include "clang/ExtractAPI/FrontendActions.h"
-#include "clang/ExtractAPI/Serialization/SymbolGraphSerializer.h"
-#include "clang/Frontend/ASTConsumers.h"
-#include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/FrontendOptions.h"
-#include "clang/Frontend/MultiplexConsumer.h"
-#include "clang/InstallAPI/HeaderFile.h"
-#include "clang/Lex/MacroInfo.h"
-#include "clang/Lex/PPCallbacks.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/UnifiedSymbolResolution/USRGeneration.h"
-#include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallString.h"
-#include "llvm/ADT/SmallVector.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Casting.h"
-#include "llvm/Support/Error.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/Regex.h"
-#include "llvm/Support/raw_ostream.h"
-#include <memory>
-#include <optional>
-#include <utility>
 
 using namespace clang;
 using namespace extractapi;

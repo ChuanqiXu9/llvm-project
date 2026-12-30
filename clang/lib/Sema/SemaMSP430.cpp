@@ -1,3 +1,14 @@
+module clang:impl.Sema.SemaMSP430.tu;
+
+import std.compat;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.DeclBase;
+import :Basic.DiagnosticSema;
+import :Sema.Attr;
+import :Sema.ParsedAttr;
+import :Sema.SemaMSP430;
+
 //===------ SemaMSP430.cpp ----- MSP430 target-specific routines ----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,13 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/SemaMSP430.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DeclBase.h"
-#include "clang/Basic/DiagnosticSema.h"
-#include "clang/Sema/Attr.h"
-#include "clang/Sema/ParsedAttr.h"
 
 namespace clang {
 

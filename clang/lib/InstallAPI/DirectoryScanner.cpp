@@ -1,3 +1,12 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.InstallAPI.DirectoryScanner.tu;
+
+import std.compat;
+import llvm.core;
+import :InstallAPI.DirectoryScanner;
+
 //===- DirectoryScanner.cpp -----------------------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,10 +15,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/InstallAPI/DirectoryScanner.h"
-#include "llvm/ADT/StringRef.h"
-#include "llvm/ADT/StringSwitch.h"
-#include "llvm/Support/VirtualFileSystem.h"
 
 using namespace llvm;
 using namespace llvm::MachO;

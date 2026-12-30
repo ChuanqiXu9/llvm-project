@@ -1,3 +1,15 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.AST.ODRHash.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.DeclVisitor;
+import :AST.NestedNameSpecifier;
+import :AST.ODRHash;
+import :AST.TypeVisitor;
+
 //===-- ODRHash.cpp - Hashing to diagnose ODR failures ----------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -12,11 +24,7 @@
 ///
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ODRHash.h"
 
-#include "clang/AST/DeclVisitor.h"
-#include "clang/AST/NestedNameSpecifier.h"
-#include "clang/AST/TypeVisitor.h"
 
 using namespace clang;
 

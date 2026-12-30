@@ -1,3 +1,26 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.InitPreprocessor.tu;
+
+import std.compat;
+import llvm.core;
+import llvm.ir;
+import :Basic.DiagnosticFrontend;
+import :Basic.DiagnosticLex;
+import :Basic.HLSLRuntime;
+import :Basic.MacroBuilder;
+import :Basic.SourceManager;
+import :Basic.SyncScope;
+import :Basic.TargetInfo;
+import :Basic.Version;
+import :Frontend.FrontendOptions;
+import :Frontend.Utils;
+import :Lex.HeaderSearch;
+import :Lex.Preprocessor;
+import :Lex.PreprocessorOptions;
+import :Serialization.ASTReader;
+
 //===--- InitPreprocessor.cpp - PP initialization code. ---------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,22 +33,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/DiagnosticLex.h"
-#include "clang/Basic/HLSLRuntime.h"
-#include "clang/Basic/MacroBuilder.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Basic/SyncScope.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Basic/Version.h"
-#include "clang/Frontend/FrontendOptions.h"
-#include "clang/Frontend/Utils.h"
-#include "clang/Lex/HeaderSearch.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Lex/PreprocessorOptions.h"
-#include "clang/Serialization/ASTReader.h"
-#include "llvm/ADT/APFloat.h"
-#include "llvm/IR/DerivedTypes.h"
 using namespace clang;
 
 static bool MacroBodyEndsInBackslash(StringRef MacroBody) {

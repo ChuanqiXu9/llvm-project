@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.TextDiagnosticPrinter.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticOptions;
+import :Basic.SourceManager;
+import :Frontend.TextDiagnostic;
+import :Frontend.TextDiagnosticPrinter;
+import :Lex.Lexer;
+
 //===--- TextDiagnosticPrinter.cpp - Diagnostic Printer -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,13 +23,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Frontend/TextDiagnosticPrinter.h"
-#include "clang/Basic/DiagnosticOptions.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Frontend/TextDiagnostic.h"
-#include "clang/Lex/Lexer.h"
-#include "llvm/Support/ErrorHandling.h"
-#include "llvm/Support/raw_ostream.h"
 using namespace clang;
 
 TextDiagnosticPrinter::TextDiagnosticPrinter(raw_ostream &os,

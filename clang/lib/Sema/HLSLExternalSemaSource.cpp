@@ -1,3 +1,27 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.HLSLExternalSemaSource.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.Attr;
+import :AST.Decl;
+import :AST.DeclCXX;
+import :AST.DeclTemplate;
+import :AST.Expr;
+import :AST.Type;
+import :Basic.AddressSpaces;
+import :Basic.SourceLocation;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Sema.HLSLExternalSemaSource;
+import :Sema.Lookup;
+import :Sema.Sema;
+import :Sema.SemaHLSL;
+import :impl.Sema.HLSLBuiltinTypeDeclBuilder;
+
 //===--- HLSLExternalSemaSource.cpp - HLSL Sema Source --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -9,25 +33,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Sema/HLSLExternalSemaSource.h"
-#include "HLSLBuiltinTypeDeclBuilder.h"
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/Decl.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/DeclTemplate.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/Type.h"
-#include "clang/Basic/AddressSpaces.h"
-#include "clang/Basic/SourceLocation.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Lookup.h"
-#include "clang/Sema/Sema.h"
-#include "clang/Sema/SemaHLSL.h"
-#include "llvm/ADT/BitmaskEnum.h"
-#include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SmallVector.h"
 
 using namespace clang;
 using namespace llvm::hlsl;

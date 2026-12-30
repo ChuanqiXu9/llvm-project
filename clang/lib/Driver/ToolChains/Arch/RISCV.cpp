@@ -1,3 +1,16 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Driver.ToolChains.Arch.RISCV.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticDriver;
+import :Driver.CommonArgs;
+import :Driver.Driver;
+import :Options.Options;
+import :impl.Driver.ToolChains.Arch.RISCV;
+
 //===--- RISCV.cpp - RISC-V Helpers for Tools -------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -6,16 +19,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "RISCV.h"
-#include "clang/Basic/DiagnosticDriver.h"
-#include "clang/Driver/CommonArgs.h"
-#include "clang/Driver/Driver.h"
-#include "clang/Options/Options.h"
-#include "llvm/Option/ArgList.h"
-#include "llvm/Support/Error.h"
-#include "llvm/TargetParser/Host.h"
-#include "llvm/TargetParser/RISCVISAInfo.h"
-#include "llvm/TargetParser/RISCVTargetParser.h"
 
 using namespace clang::driver;
 using namespace clang::driver::tools;

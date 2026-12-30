@@ -1,3 +1,19 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Sema.SemaAttr.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTConsumer;
+import :AST.Attr;
+import :AST.DeclCXX;
+import :AST.Expr;
+import :Analysis.Analyses.LifetimeSafety.LifetimeAnnotations;
+import :Basic.TargetInfo;
+import :Lex.Preprocessor;
+import :Sema.Lookup;
+
 //===--- SemaAttr.cpp - Semantic Analysis for Attributes ------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,15 +27,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTConsumer.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DeclCXX.h"
-#include "clang/AST/Expr.h"
-#include "clang/Analysis/Analyses/LifetimeSafety/LifetimeAnnotations.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/Lookup.h"
-#include <optional>
 using namespace clang;
 
 //===----------------------------------------------------------------------===//

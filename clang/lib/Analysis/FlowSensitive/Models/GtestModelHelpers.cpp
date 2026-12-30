@@ -1,3 +1,14 @@
+module clang:impl.Analysis.FlowSensitive.Models.GtestModelHelpers.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :ASTMatchers.ASTMatchers;
+import :Analysis.FlowSensitive.DataflowEnvironment;
+import :Analysis.FlowSensitive.StorageLocation;
+import :impl.Analysis.FlowSensitive.Models.GtestModelHelpers;
+
 //===-- GtestModelHelpers.cpp -----------------------------------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "GtestModelHelpers.h"
-#include "clang/ASTMatchers/ASTMatchers.h"
-#include "clang/Analysis/FlowSensitive/StorageLocation.h"
-#include "llvm/ADT/STLFunctionalExtras.h"
 
 using namespace clang::dataflow::gtest;
 using namespace clang::dataflow;

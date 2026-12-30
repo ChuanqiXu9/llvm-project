@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Analysis.ReachableCode.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.Attr;
+import :AST.DynamicRecursiveASTVisitor;
+import :AST.Expr;
+import :AST.ExprCXX;
+import :AST.ExprObjC;
+import :AST.ParentMap;
+import :AST.StmtCXX;
+import :Analysis.Analyses.ReachableCode;
+import :Analysis.AnalysisDeclContext;
+import :Analysis.CFG;
+import :Basic.Builtins;
+import :Basic.SourceManager;
+import :Lex.Preprocessor;
+
 //===-- ReachableCode.cpp - Code Reachability Analysis --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -11,21 +32,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Analysis/Analyses/ReachableCode.h"
-#include "clang/AST/Attr.h"
-#include "clang/AST/DynamicRecursiveASTVisitor.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/ParentMap.h"
-#include "clang/AST/StmtCXX.h"
-#include "clang/Analysis/AnalysisDeclContext.h"
-#include "clang/Analysis/CFG.h"
-#include "clang/Basic/Builtins.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Lex/Preprocessor.h"
-#include "llvm/ADT/BitVector.h"
-#include <optional>
 
 using namespace clang;
 

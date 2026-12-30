@@ -1,3 +1,24 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Parse.ParseObjc.tu;
+
+import std.compat;
+import llvm.core;
+import :AST.ASTContext;
+import :AST.ExprObjC;
+import :AST.ODRDiagsEmitter;
+import :AST.PrettyDeclStackTrace;
+import :Basic.CharInfo;
+import :Basic.DiagnosticParse;
+import :Basic.TargetInfo;
+import :Parse.Parser;
+import :Parse.RAIIObjectsForParser;
+import :Sema.DeclSpec;
+import :Sema.Scope;
+import :Sema.SemaCodeCompletion;
+import :Sema.SemaObjC;
+
 //===--- ParseObjC.cpp - Objective C Parsing ------------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,21 +31,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/AST/ASTContext.h"
-#include "clang/AST/ExprObjC.h"
-#include "clang/AST/ODRDiagsEmitter.h"
-#include "clang/AST/PrettyDeclStackTrace.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Basic/DiagnosticParse.h"
-#include "clang/Basic/TargetInfo.h"
-#include "clang/Parse/Parser.h"
-#include "clang/Parse/RAIIObjectsForParser.h"
-#include "clang/Sema/DeclSpec.h"
-#include "clang/Sema/Scope.h"
-#include "clang/Sema/SemaCodeCompletion.h"
-#include "clang/Sema/SemaObjC.h"
-#include "llvm/ADT/STLForwardCompat.h"
-#include "llvm/ADT/SmallVector.h"
 
 using namespace clang;
 

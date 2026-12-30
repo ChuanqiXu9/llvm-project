@@ -1,3 +1,14 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Lex.TokenConcatenation.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.CharInfo;
+import :Lex.Preprocessor;
+import :Lex.TokenConcatenation;
+
 //===--- TokenConcatenation.cpp - Token Concatenation Avoidance -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,10 +21,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Lex/TokenConcatenation.h"
-#include "clang/Basic/CharInfo.h"
-#include "clang/Lex/Preprocessor.h"
-#include "llvm/Support/ErrorHandling.h"
 using namespace clang;
 
 

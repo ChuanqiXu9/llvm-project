@@ -1,3 +1,22 @@
+module;
+#include "LLVMMacros.h"
+
+module clang:impl.Frontend.DependencyFile.tu;
+
+import std.compat;
+import llvm.core;
+import :Basic.DiagnosticFrontend;
+import :Basic.FileManager;
+import :Basic.MakeSupport;
+import :Basic.SourceManager;
+import :Frontend.DependencyOutputOptions;
+import :Frontend.Utils;
+import :Lex.DirectoryLookup;
+import :Lex.ModuleMap;
+import :Lex.PPCallbacks;
+import :Lex.Preprocessor;
+import :Serialization.ASTReader;
+
 //===--- DependencyFile.cpp - Generate dependency file --------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -10,22 +29,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Basic/DiagnosticFrontend.h"
-#include "clang/Basic/FileManager.h"
-#include "clang/Basic/MakeSupport.h"
-#include "clang/Basic/SourceManager.h"
-#include "clang/Frontend/DependencyOutputOptions.h"
-#include "clang/Frontend/Utils.h"
-#include "clang/Lex/DirectoryLookup.h"
-#include "clang/Lex/ModuleMap.h"
-#include "clang/Lex/PPCallbacks.h"
-#include "clang/Lex/Preprocessor.h"
-#include "clang/Serialization/ASTReader.h"
-#include "llvm/ADT/StringSet.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/Path.h"
-#include "llvm/Support/raw_ostream.h"
-#include <optional>
 
 using namespace clang;
 
